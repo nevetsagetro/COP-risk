@@ -119,6 +119,23 @@ class HomeCreditService:
         baseline = _json(self._run_directory / "results.json")
         model_lab = _json(self._run_directory.parent / "model-lab-results.json")
         policy = _json(self._run_directory.parent / "policy-results.json")
+        representation_root = (
+            self._comparison_run_directory.parent
+            if self._comparison_run_directory is not None
+            else self._run_directory.parent
+        )
+        representation_path = representation_root / "model-representation.json"
+        model_representation = (
+            _json(representation_path)
+            if representation_path.exists()
+            else {
+                "status": "unavailable",
+                "reason": (
+                    "Artifact-backed model representation has not been materialized."
+                ),
+                "test_status": "unopened",
+            }
+        )
         validation_predictions = pd.read_csv(
             self._run_directory / "validation-predictions.csv"
         )
@@ -309,6 +326,7 @@ class HomeCreditService:
             "iterations": iterations,
             "classical_benchmark": self._classical_benchmark(),
             "deep_learning": self._deep_learning_benchmark(),
+            "model_representation": model_representation,
             "v3_model_improvement": self._v3_model_improvement(),
             "policy": {
                 "capacities": policy["capacities"],

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from typing import Any
 
 import httpx
@@ -54,6 +55,7 @@ def test_health_and_static_frontend() -> None:
 
     frontend = request("GET", "/")
     assert frontend.status_code == 200
+    assert frontend.headers["cache-control"] == "no-store"
     assert "COP · Credit Risk Model Labs" in frontend.text
     assert 'id="roc-chart"' in frontend.text
     assert (
@@ -104,11 +106,18 @@ def test_health_and_static_frontend() -> None:
     assert 'id="home-v3-resampling-chart"' in frontend.text
     assert 'id="home-v3-errors-chart"' in frontend.text
     assert 'id="home-v3-capacity-chart"' in frontend.text
+    assert "Which feature families add signal?" in frontend.text
+    assert "Does the ranking survive different seeds?" in frontend.text
+    assert "What changes when review capacity changes?" in frontend.text
+    assert 'id="home-explainer"' not in frontend.text
+    assert 'id="home-explainer-scenes"' not in frontend.text
+    assert 'id="home-evidence-map"' in frontend.text
+    assert 'data-home-view-jump="home-eda-view"' in frontend.text
     assert 'id="home-reproducibility"' in frontend.text
     assert "academic-process" in frontend.text
     assert 'id="home-audit-only"' in frontend.text
     assert 'id="home-policy-chart"' in frontend.text
-    assert 'id="home-policy-chart" class="home-chart chart-wide"' in frontend.text
+    assert 'id="home-policy-chart" class="chart chart-wide"' in frontend.text
     assert 'id="home-validation-chart"' in frontend.text
     assert 'id="home-calibration-chart"' in frontend.text
     assert 'id="home-policy-lift-chart"' in frontend.text
@@ -125,8 +134,20 @@ def test_health_and_static_frontend() -> None:
     assert "Which trial performed best?" in frontend.text
     assert 'id="journey-panel"' in frontend.text
     assert "From dataset to final model decision" in frontend.text
-    assert "/assets/app.js?v=model-lab-79" in frontend.text
-    assert 'href="/assets/styles.css?v=home-layout-71"' in frontend.text
+    assert "/assets/app.js?v=frontend-modular-2" in frontend.text
+    assert "/assets/core/plotly-layout.js?v=core-5" in frontend.text
+    assert "/assets/core/chart-lifecycle.js?v=core-5" in frontend.text
+    assert "/assets/home/chart-lifecycle.js?v=home-3" in frontend.text
+    assert "/assets/uci/chart-lifecycle.js?v=uci-3" in frontend.text
+    assert "/assets/core/presentation.js?v=core-2" in frontend.text
+    assert "/assets/core/runtime.js?v=core-2" in frontend.text
+    assert "/assets/shared/model-lab.js?v=shared-2" in frontend.text
+    assert "/assets/uci/controller.js?v=uci-2" in frontend.text
+    assert "/assets/home/overview.js?v=home-2" in frontend.text
+    assert "/assets/home/eda.js?v=home-2" in frontend.text
+    assert "/assets/home/academic.js?v=home-2" in frontend.text
+    assert "/assets/home/controller.js?v=home-2" in frontend.text
+    assert 'href="/assets/styles.css?v=home-layout-86"' in frontend.text
     assert 'class="model-contract-flow"' in frontend.text
     assert "TARGET probability" in frontend.text
     assert 'id="roc-chart" class="chart uci-chart chart-wide"' in frontend.text
@@ -140,48 +161,94 @@ def test_health_and_static_frontend() -> None:
     assert "/assets/language.js?v=toggle-5" in frontend.text
     app_script = request("GET", "/assets/app.js?v=model-lab-5")
     assert app_script.status_code == 200
-    assert "Plotly.newPlot" in app_script.text
-    assert "function resizeCharts(scope)" in app_script.text
-    assert "readableTestStatus" in app_script.text
-    assert 'resizeCharts("#tab-home")' not in app_script.text
+    plotly_layout = request("GET", "/assets/core/plotly-layout.js?v=core-5")
+    assert plotly_layout.status_code == 200
+    assert "CopPlotlyLayout" in plotly_layout.text
+    assert "js-plotly-plot" in plotly_layout.text
+    assert '":scope > .plot-container"' in plotly_layout.text
+    assert "_fullLayout?.height" in plotly_layout.text
+    assert "minHeight" in plotly_layout.text
+    chart_lifecycle = request("GET", "/assets/core/chart-lifecycle.js?v=core-5")
+    assert chart_lifecycle.status_code == 200
+    assert "CopChartLifecycle" in chart_lifecycle.text
+    assert "CopPlotlyLayout.sync" in chart_lifecycle.text
+    home_charts = request("GET", "/assets/home/chart-lifecycle.js?v=home-3")
+    assert home_charts.status_code == 200
+    assert "CopHomeCharts" in home_charts.text
+    assert "home-chapter .chart" in home_charts.text
+    uci_charts = request("GET", "/assets/uci/chart-lifecycle.js?v=uci-3")
+    assert uci_charts.status_code == 200
+    assert "CopUciCharts" in uci_charts.text
+    presentation = request("GET", "/assets/core/presentation.js?v=core-2")
+    assert presentation.status_code == 200
+    assert "CopPresentation" in presentation.text
+    runtime = request("GET", "/assets/core/runtime.js?v=core-2")
+    assert runtime.status_code == 200
+    assert "CopRuntime" in runtime.text
+    model_lab = request("GET", "/assets/shared/model-lab.js?v=shared-2")
+    assert model_lab.status_code == 200
+    assert "CopModelLab" in model_lab.text
+    uci_controller = request("GET", "/assets/uci/controller.js?v=uci-2")
+    assert uci_controller.status_code == 200
+    assert "CopUci" in uci_controller.text
+    for path, marker in (
+        ("overview", "CopHomeOverview"),
+        ("eda", "CopHomeEda"),
+        ("academic", "CopHomeAcademic"),
+        ("controller", "CopHomeController"),
+    ):
+        home_module = request("GET", f"/assets/home/{path}.js?v=home-2")
+        assert home_module.status_code == 200
+        assert marker in home_module.text
+    assert "function resize(scope)" in chart_lifecycle.text
+    assert "readableTestStatus" in presentation.text
+    assert "function observeHome()" not in chart_lifecycle.text
+    assert "CopHomeCharts.observe()" in uci_controller.text
     assert "resizeCharts(`#${entry.target.id}`)" not in app_script.text
     assert (
-        'if (target === "tab-uci") { loadUciReference(); resizeCharts("#tab-uci"); }'
-        in app_script.text
+        'if (target === "tab-uci") { loadUciReference(); resizeUciCharts(); }'
+        in uci_controller.text
     )
-    assert "function resizeUciCharts()" in app_script.text
-    assert "function loadHomeEda()" in app_script.text
+    assert "const resizeUciCharts" in uci_controller.text
+    home_eda = request("GET", "/assets/home/eda.js?v=home-2")
+    assert "function loadHomeEda()" in home_eda.text
     assert (
         "status.textContent = `UCI evidence unavailable: ${error.message}`"
-        in app_script.text
+        in uci_controller.text
     )
-    assert 'api("/api/home-credit/eda")' in app_script.text
-    assert 'window.location.hash==="#home-eda-panel"' in app_script.text
+    assert 'api("/api/home-credit/eda")' in home_eda.text
+    assert 'window.location.hash==="#home-eda-panel"' in home_eda.text
     assert (
         'chapters.forEach(chapter=>chapter.classList.add("is-visible"))'
-        in app_script.text
+        in request("GET", "/assets/home/controller.js?v=home-2").text
     )
-    assert "testUnopened" in app_script.text
-    assert "iteration-result-line" in app_script.text
-    assert "function persistDataset(target)" in app_script.text
-    assert 'searchParams.set("dataset"' in app_script.text
-    assert 'xanchor:"center"' in app_script.text
-    assert "chartRows.length * 38 + 100" in app_script.text
-    assert "xshift: 12" in app_script.text
-    assert 'type:"scatter",mode:"markers+text"' in app_script.text
-    assert "Validation Average Precision · zoomed comparison" in app_script.text
-    assert "Zoomed scale · exact values shown" in app_script.text
-    assert "benchmark-meta" in app_script.text
-    assert "benchmark-results" in app_script.text
-    assert "Resampling check" in app_script.text
-    assert "function renderHomeV3DiagnosticCharts(v3, homePlot)" in app_script.text
+    home_academic = request("GET", "/assets/home/academic.js?v=home-2")
+    assert "testUnopened" in home_academic.text
+    assert "iteration-result-line" in home_academic.text
+    assert "function persistDataset(target)" in uci_controller.text
+    assert 'searchParams.set("dataset"' in uci_controller.text
+    assert 'xanchor:"center"' in home_academic.text
+    assert "chartRows.length * 38 + 100" in model_lab.text
+    assert "xshift: 12" in model_lab.text
+    assert 'type:"scatter",mode:"markers+text"' in home_academic.text
+    assert "Validation Average Precision · zoomed comparison" in home_academic.text
+    assert "Zoomed scale · exact values shown" in home_academic.text
+    assert "benchmark-meta" in home_academic.text
+    assert "benchmark-results" in home_academic.text
+    assert "Resampling check" in home_academic.text
+    assert "function renderHomeV3DiagnosticCharts(v3, homePlot)" in home_academic.text
     assert (
-        "Error review · concentration by permitted analysis segment" in app_script.text
+        "Error review · concentration by permitted analysis segment"
+        in home_academic.text
     )
     assert (
         "Stability check · whiskers show variation across experiment seeds"
-        in app_script.text
+        in home_academic.text
     )
+    assert "/assets/app.js?v=frontend-modular-2" in frontend.text
+    assert 'href="/assets/styles.css?v=home-layout-86"' in frontend.text
+    assert "data-home-view-jump" in home_eda.text
+    assert "Seven questions, one visual journey" not in frontend.text
     language_script = request("GET", "/assets/language.js?v=toggle-3")
     assert language_script.status_code == 200
     assert "language-toggle" in language_script.text
@@ -192,14 +259,19 @@ def test_health_and_static_frontend() -> None:
     assert ".home-chapter.is-visible" in styles.text
     assert ".model-lab-chart-shell {" in styles.text
     assert ".home-chart {" in styles.text
-    assert ".chart {" in styles.text
     assert "overflow:hidden;" in styles.text
+    assert ".chart {" in styles.text
+    assert ".plotly-notifier" in styles.text
+    assert ".modebar" in styles.text
+    assert "home-signal-travel" in styles.text
+    assert "home-residual-correct" in styles.text
     assert "#home-iteration-table { table-layout:fixed" in styles.text
-    assert "You can apply more changes before calculating" in app_script.text
-    assert "renderCaseSummary" in app_script.text
-    assert "await setupExamples()" in app_script.text
-    assert "Academic evidence unavailable" in app_script.text
-    assert "Academic evidence loaded" in app_script.text
+    assert "You can apply more changes before calculating" in uci_controller.text
+    assert "renderCaseSummary" in uci_controller.text
+    assert "await setupExamples()" in uci_controller.text
+    home_controller = request("GET", "/assets/home/controller.js?v=home-2")
+    assert "Academic evidence unavailable" in home_controller.text
+    assert "Academic evidence loaded" in home_academic.text
     plotly_asset = request("GET", "/assets/plotly.min.js?v=english-1")
     assert plotly_asset.status_code == 200
     assert len(plotly_asset.content) > 1_000_000
@@ -287,10 +359,48 @@ def test_read_only_analytical_endpoints_keep_test_closed() -> None:
     assert academic["v3_model_improvement"]["stability"]["seed_count"] == 2
     assert academic["v3_model_improvement"]["resampling"]["status"] == "available"
     assert academic["v3_model_improvement"]["resampling"]["test_status"] == "unopened"
+    decision_quality = academic["v3_model_improvement"]["decision_quality"]
+    assert set(decision_quality["models"]) == {
+        "logistic_regression",
+        "lightgbm",
+        "xgboost",
+        "catboost",
+    }
+    assert all(
+        {0.05, 0.1, 0.2, 0.3}
+        == {row["capacity"] for row in payload["raw_capacity"]}
+        for payload in decision_quality["models"].values()
+    )
+    assert decision_quality["evaluation_split"] == "validation"
     assert (
         academic["v3_model_improvement"]["resampling"]["findings"][0]["decision"]
         == "keep_default_without_smote_tomek"
     )
+    assert academic["model_representation"]["status"] == "available"
+    assert academic["model_representation"]["test_status"] == "unopened"
+    assert (
+        academic["model_representation"]["models"]["logistic_regression"][
+            "representation"
+        ]
+        == "fitted_linear_coefficients"
+    )
+    assert academic["model_representation"]["models"]["lightgbm"]["tree_count"] > 0
+    representative_tree = academic["model_representation"]["models"]["lightgbm"][
+        "representative_tree"
+    ]
+    assert representative_tree["display_depth"] == 3
+    assert representative_tree["structure"]["kind"] == "split"
+    assert academic["model_representation"]["models"]["mlp"]["architecture"] == [
+        128,
+        64,
+    ]
+    assert [
+        layer["units"]
+        for layer in academic["model_representation"]["models"]["mlp"]["layers"]
+    ] == [77, 128, 64, 1]
+    representation_text = json.dumps(academic["model_representation"])
+    assert '"predictions"' not in representation_text
+    assert '"rows"' not in representation_text
     assert (
         academic["v3_model_improvement"]["ensemble"]["models"]["blend"]["validation"][
             "metrics"

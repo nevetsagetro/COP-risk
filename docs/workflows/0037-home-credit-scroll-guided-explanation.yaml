@@ -1,0 +1,206 @@
+workflow_version: 1
+workflow_id: home-credit-scroll-guided-explanation
+language: en
+project: COP Home Credit Scroll-Guided Explanation
+objective: >-
+  Add an optional scroll-progress walkthrough that explains the cached Home
+  Credit model-development flow to non-technical reviewers while preserving
+  academic metrics, technical detail, test closure, and UCI separation.
+status: active
+waves:
+  - id: wave-01-narrative-contract
+    name: Narrative and evidence contract
+    purpose: Define scenes, claims, cached fields, and limitations before coding.
+    exit_criteria:
+      - Each scene has one human-readable question and one controlled change.
+      - Every factual value maps to an existing cached Home Credit field.
+      - Schematic model explanations are labelled and do not claim literal internals.
+      - UCI and final-test boundaries are explicit.
+    tasks:
+      - id: HC37-001
+        title: Write the five-scene storyboard and copy contract
+        agent: coordinator
+        depends_on: []
+        allowed_paths: [docs/plans/, docs/workflows/]
+        prohibited_paths: [src/cop/, data/, runs/, app/web/]
+        status: complete_pending_review
+      - id: HC37-002
+        title: Map scenes to cached evidence and limitations
+        agent: data_ml
+        depends_on: [HC37-001]
+        allowed_paths: [docs/plans/, docs/datasets/, docs/model-cards/]
+        prohibited_paths: [src/cop/training/, data/, runs/, app/web/]
+        status: complete_pending_review
+      - id: HC37-003
+        title: Review narrative claims and dataset boundaries
+        agent: reviewer
+        depends_on: [HC37-001, HC37-002]
+        allowed_paths: [docs/]
+        prohibited_paths: [data/, runs/, .git/]
+        status: complete_pending_review
+  - id: wave-02-scroll-primitives
+    name: Scroll-story component primitives
+    purpose: Add bounded progress, disclosure, accessibility, and chart isolation.
+    exit_criteria:
+      - Scenes respond to small scroll movements and reverse scrolling.
+      - Reduced-motion and skip states render stable final content.
+      - Existing Plotly instances remain independent and UCI is untouched.
+    tasks:
+      - id: HC37-004
+        title: Implement scene progress and sticky-stage hooks
+        agent: frontend
+        depends_on: [HC37-003]
+        allowed_paths: [app/web/index.html, app/web/app.js, app/web/styles.css]
+        prohibited_paths: [src/cop/training/, data/, runs/]
+        status: complete_pending_review
+      - id: HC37-005
+        title: Implement What changed, Result, Limitation, and Technical detail blocks
+        agent: frontend
+        depends_on: [HC37-004]
+        allowed_paths: [app/web/index.html, app/web/app.js, app/web/styles.css]
+        prohibited_paths: [src/cop/training/, data/, runs/]
+        status: complete_pending_review
+      - id: HC37-006
+        title: Add keyboard, focus, skip, and responsive behavior tests
+        agent: frontend
+        depends_on: [HC37-005]
+        allowed_paths: [tests/integration/, tests/unit/, app/web/]
+        prohibited_paths: [src/cop/training/, data/, runs/]
+        status: complete_pending_review
+      - id: HC37-007
+        title: Review scroll lifecycle and chart isolation
+        agent: reviewer
+        depends_on: [HC37-006]
+        allowed_paths: [app/web/, tests/, docs/]
+        prohibited_paths: [data/, runs/, .git/]
+        status: complete_pending_review
+  - id: wave-03-model-scenes
+    name: Data, features, and model scenes
+    purpose: Explain what changes from source data to candidate models and trials.
+    exit_criteria:
+      - Data-to-feature transitions use existing cached feature groups.
+      - Model-family animations are clearly schematic or artifact-backed.
+      - Cached trials are replayed without running Optuna or model code.
+    tasks:
+      - id: HC37-008
+        title: Implement the data-to-features scene
+        agent: frontend
+        depends_on: [HC37-007]
+        allowed_paths: [app/web/index.html, app/web/app.js, app/web/styles.css, tests/integration/]
+        prohibited_paths: [src/cop/training/, data/, runs/]
+        status: complete_pending_review
+      - id: HC37-009
+        title: Implement same-input model-family schematic scene
+        agent: frontend
+        depends_on: [HC37-008]
+        allowed_paths: [app/web/index.html, app/web/app.js, app/web/styles.css, tests/integration/]
+        prohibited_paths: [src/cop/training/, data/, runs/]
+        status: complete_pending_review
+      - id: HC37-010
+        title: Replay cached tuning trials as scroll states
+        agent: frontend
+        depends_on: [HC37-009]
+        allowed_paths: [app/web/index.html, app/web/app.js, tests/integration/]
+        prohibited_paths: [src/cop/training/, data/, runs/]
+        status: complete_pending_review
+      - id: HC37-011
+        title: Review schematic claims and academic fidelity
+        agent: reviewer
+        depends_on: [HC37-010]
+        allowed_paths: [app/web/, docs/, tests/]
+        prohibited_paths: [data/, runs/, .git/]
+        status: complete_pending_review
+  - id: wave-04-decision-scenes
+    name: Evidence and decision walkthrough
+    purpose: Connect scores, thresholds, validation, errors, and bounded conclusions.
+    exit_criteria:
+      - Threshold movement explains captured cases and false alarms using cached values.
+      - Validation, calibration, stability, resampling, and capacity retain split labels.
+      - Error analysis and conclusion do not become production recommendations.
+    tasks:
+      - id: HC37-012
+        title: Animate score ordering and review threshold
+        agent: frontend
+        depends_on: [HC37-011]
+        allowed_paths: [app/web/index.html, app/web/app.js, app/web/styles.css, tests/integration/]
+        prohibited_paths: [src/cop/training/, data/, runs/]
+        status: complete_pending_review
+      - id: HC37-013
+        title: Connect validation, calibration, stability, and resampling evidence
+        agent: frontend
+        depends_on: [HC37-012]
+        allowed_paths: [app/web/index.html, app/web/app.js, tests/integration/]
+        prohibited_paths: [src/cop/training/, data/, runs/]
+        status: complete_pending_review
+      - id: HC37-014
+        title: Connect permitted-segment errors and bounded conclusion
+        agent: frontend
+        depends_on: [HC37-013]
+        allowed_paths: [app/web/index.html, app/web/app.js, tests/integration/]
+        prohibited_paths: [src/cop/training/, data/, runs/]
+        status: complete_pending_review
+      - id: HC37-015
+        title: Verify displayed values against cached reports and test boundary
+        agent: data_ml
+        depends_on: [HC37-014]
+        allowed_paths: [docs/, app/web/, tests/]
+        prohibited_paths: [src/cop/training/, data/, runs/]
+        status: complete_pending_review
+  - id: wave-05-integration-regression
+    name: Integration, accessibility, and regression protection
+    purpose: Make the walkthrough optional and protect the existing labs.
+    exit_criteria:
+      - The current story remains the default and the walkthrough is explicit.
+      - Home Credit and UCI remain isolated after refresh and tab changes.
+      - Accessibility and unavailable states are covered by tests and review.
+    tasks:
+      - id: HC37-016
+        title: Add the optional Follow the model development disclosure
+        agent: frontend
+        depends_on: [HC37-015]
+        allowed_paths: [app/web/index.html, app/web/app.js, app/web/styles.css]
+        prohibited_paths: [src/cop/training/, data/, runs/]
+        status: complete_pending_review
+      - id: HC37-017
+        title: Add static/API contracts for scene order and cache-only behavior
+        agent: frontend
+        depends_on: [HC37-016]
+        allowed_paths: [tests/integration/, tests/unit/, app/web/]
+        prohibited_paths: [src/cop/training/, data/, runs/]
+        status: complete_pending_review
+      - id: HC37-018
+        title: Perform visual, responsive, keyboard, and reduced-motion review
+        agent: reviewer
+        depends_on: [HC37-017]
+        allowed_paths: [app/web/, tests/, docs/reviews/]
+        prohibited_paths: [data/, runs/, .git/]
+        status: complete_pending_review
+  - id: wave-06-closure
+    name: Validation and milestone closure
+    purpose: Record evidence and close the guided explanation milestone safely.
+    exit_criteria:
+      - Fixed validations and full regression tests pass.
+      - Human browser review is recorded, including any unavailable automation.
+      - Read-only reviewer and milestone finisher complete the allowlist check.
+    tasks:
+      - id: HC37-019
+        title: Run frontend, API, and repository validation
+        agent: coordinator
+        depends_on: [HC37-018]
+        allowed_paths: [tests/, docs/plans/, docs/workflows/]
+        prohibited_paths: [data/, runs/, .git/]
+        status: ready
+      - id: HC37-020
+        title: Perform final read-only review
+        agent: reviewer
+        depends_on: [HC37-019]
+        allowed_paths: [docs/, src/, app/, tests/]
+        prohibited_paths: [data/, runs/, .git/]
+        status: blocked_on_HC37-019
+      - id: HC37-021
+        title: Validate allowlist and prepare closure report
+        agent: milestone_finisher
+        depends_on: [HC37-020]
+        allowed_paths: [docs/plans/, docs/workflows/, scripts/finish_milestone.py]
+        prohibited_paths: [data/, runs/, models/, .git/]
+        status: blocked_on_HC37-020

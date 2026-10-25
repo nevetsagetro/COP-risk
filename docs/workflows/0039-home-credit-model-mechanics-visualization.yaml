@@ -1,0 +1,177 @@
+workflow_version: 1
+workflow_id: home-credit-model-mechanics-visualization
+language: en
+project: COP Home Credit Model Mechanics Visualization
+objective: >-
+  Add factual, cached model-family visuals and a dataset-split animation to
+  the Home Credit scroll deep dive without changing scientific results or
+  mixing the UCI project.
+status: active
+waves:
+  - id: wave-01-evidence-contract
+    name: Evidence contract
+    purpose: Freeze the artifact schema and representation boundaries.
+    exit_criteria:
+      - Split, coefficient, tree-sample, and MLP-layer schemas are documented.
+      - Representative-tree selection is deterministic and justified.
+      - The contract excludes raw rows, IDs, predictions, and closed-test data.
+    tasks:
+      - id: HC39-001
+        title: Audit fitted artifacts and choose representative-tree rule
+        agent: data_ml
+        depends_on: []
+        allowed_paths: [docs/plans/, docs/reviews/]
+        prohibited_paths: [data/, app/web/, .git/]
+        status: complete_pending_review
+      - id: HC39-002
+        title: Define cached mechanics JSON schema and privacy assertions
+        agent: coordinator
+        depends_on: [HC39-001]
+        allowed_paths: [docs/plans/, docs/reviews/, tests/]
+        prohibited_paths: [data/, runs/, app/web/, .git/]
+        status: complete_pending_review
+      - id: HC39-003
+        title: Review model-family terminology and limitations
+        agent: reviewer
+        depends_on: [HC39-001, HC39-002]
+        allowed_paths: [docs/reviews/, docs/plans/]
+        prohibited_paths: [data/, runs/, app/web/, .git/]
+        status: ready
+  - id: wave-02-offline-representation
+    name: Offline model-representation materialization
+    purpose: Materialize only factual local artifacts for the read-only API.
+    exit_criteria:
+      - Logistic coefficients, tree sample, MLP layers, and split counts are cached.
+      - Artifact contains no raw rows, IDs, predictions, or test evidence.
+      - API exposes the new fields with test status unopened.
+    tasks:
+      - id: HC39-004
+        title: Materialize deterministic LightGBM tree sample
+        agent: data_ml
+        depends_on: [HC39-003]
+        allowed_paths: [scripts/materialize_home_credit_model_representation.py, tests/]
+        prohibited_paths: [data/, app/web/, src/cop/training/, .git/]
+        status: complete_pending_review
+      - id: HC39-005
+        title: Materialize MLP layer and split-flow contracts
+        agent: data_ml
+        depends_on: [HC39-003]
+        allowed_paths: [scripts/materialize_home_credit_model_representation.py, tests/]
+        prohibited_paths: [data/, app/web/, src/cop/training/, .git/]
+        status: complete_pending_review
+      - id: HC39-006
+        title: Expose mechanics artifact through Home Credit academic API
+        agent: frontend
+        depends_on: [HC39-004, HC39-005]
+        allowed_paths: [src/cop/serving/home_credit.py, tests/integration/]
+        prohibited_paths: [data/, runs/, app/web/*uci*, .git/]
+        status: complete_pending_review
+      - id: HC39-007
+        title: Audit cached artifact values and test closure
+        agent: reviewer
+        depends_on: [HC39-006]
+        allowed_paths: [docs/reviews/, tests/]
+        prohibited_paths: [data/, runs/, app/web/, .git/]
+        status: ready
+  - id: wave-03-model-mechanics
+    name: Factual model mechanics visuals
+    purpose: Show coefficients, a fitted tree sample, neural layers, and split allocation.
+    exit_criteria:
+      - Dataset split animation shows exact counts and closed test state.
+      - Logistic view uses signed fitted coefficients and equation context.
+      - LightGBM view uses a real representative tree and ensemble context.
+      - MLP view uses factual dimensions and controlled forward-flow motion.
+    tasks:
+      - id: HC39-008
+        title: Build animated dataset split component
+        agent: frontend
+        depends_on: [HC39-007]
+        allowed_paths: [app/web/index.html, app/web/app.js, app/web/styles.css, tests/integration/]
+        prohibited_paths: [data/, runs/, src/cop/training/, app/web/*uci*]
+        status: complete_pending_review
+      - id: HC39-009
+        title: Build fitted Logistic Regression coefficient visual
+        agent: frontend
+        depends_on: [HC39-007]
+        allowed_paths: [app/web/app.js, app/web/styles.css, tests/integration/]
+        prohibited_paths: [data/, runs/, src/cop/training/]
+        status: complete_pending_review
+      - id: HC39-010
+        title: Build representative LightGBM tree visual
+        agent: frontend
+        depends_on: [HC39-007]
+        allowed_paths: [app/web/app.js, app/web/styles.css, tests/integration/]
+        prohibited_paths: [data/, runs/, src/cop/training/]
+        status: complete_pending_review
+      - id: HC39-011
+        title: Build factual MLP layer-flow visual
+        agent: frontend
+        depends_on: [HC39-007]
+        allowed_paths: [app/web/app.js, app/web/styles.css, tests/integration/]
+        prohibited_paths: [data/, runs/, src/cop/training/]
+        status: complete_pending_review
+      - id: HC39-012
+        title: Review visual truthfulness and model-family boundaries
+        agent: reviewer
+        depends_on: [HC39-008, HC39-009, HC39-010, HC39-011]
+        allowed_paths: [docs/reviews/, app/web/, tests/]
+        prohibited_paths: [data/, runs/, .git/]
+        status: ready
+  - id: wave-04-scroll-ux
+    name: Scroll integration and accessible interaction
+    purpose: Connect the mechanics visuals to the Home Credit narrative.
+    exit_criteria:
+      - Forward and reverse scroll reveal the same truthful states.
+      - Reduced motion, keyboard, mobile, language toggle, and unavailable states work.
+      - Plotly charts remain independent and Home/UCI CSS remains isolated.
+    tasks:
+      - id: HC39-013
+        title: Integrate mechanics components into v2 scroll stages
+        agent: frontend
+        depends_on: [HC39-012]
+        allowed_paths: [app/web/index.html, app/web/app.js, app/web/language.js, app/web/styles.css]
+        prohibited_paths: [data/, runs/, src/cop/training/, app/web/*uci*]
+        status: blocked_on_HC39-012
+      - id: HC39-014
+        title: Add regression and accessibility contracts
+        agent: frontend
+        depends_on: [HC39-013]
+        allowed_paths: [tests/integration/, tests/unit/]
+        prohibited_paths: [data/, runs/, src/cop/training/]
+        status: blocked_on_HC39-013
+      - id: HC39-015
+        title: Perform read-only visual review
+        agent: reviewer
+        depends_on: [HC39-014]
+        allowed_paths: [docs/reviews/, app/web/, tests/]
+        prohibited_paths: [data/, runs/, .git/]
+        status: blocked_on_HC39-014
+  - id: wave-05-closure
+    name: Validation and closure
+    purpose: Validate the implementation and prepare a reviewable milestone.
+    exit_criteria:
+      - Fixed repository validations pass.
+      - Review records visual behavior and any environment limitation.
+      - Commit remains pending explicit human authorization.
+    tasks:
+      - id: HC39-016
+        title: Run fixed validation suite and inspect diff
+        agent: milestone_finisher
+        depends_on: [HC39-015]
+        allowed_paths: [docs/plans/, docs/reviews/]
+        prohibited_paths: [data/, runs/, .git/]
+        status: blocked_on_HC39-015
+      - id: HC39-017
+        title: Record final model-mechanics review
+        agent: reviewer
+        depends_on: [HC39-016]
+        allowed_paths: [docs/reviews/, docs/plans/]
+        prohibited_paths: [data/, runs/, app/web/, .git/]
+        status: blocked_on_HC39-016
+      - id: HC39-018
+        title: Verify allowlist and prepare human-authorized closure
+        agent: milestone_finisher
+        depends_on: [HC39-017]
+        allowed_paths: [docs/plans/, docs/reviews/]
+        prohibited_paths: [data/, runs/, .git/]
+        status: blocked_on_HC39-017

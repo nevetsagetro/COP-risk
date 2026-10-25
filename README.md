@@ -82,6 +82,21 @@ This is the model-development story. It explains:
 
 Home Credit results are materialized offline under `runs/`. The browser only presents those cached JSON/CSV artifacts.
 
+The static frontend is split into explicit local modules rather than using
+`app.js` as a second backend. `app/web/app.js` is only the bootstrap entrypoint.
+Shared runtime state and formatting live in `app/web/core/`, the cached model
+lab in `app/web/shared/model-lab.js`, and the two dataset boundaries are kept
+independent in `app/web/home/` and `app/web/uci/`. The browser loads these
+scoped classic modules in a fixed order through the FastAPI allowlist; this
+keeps the local deployment dependency-free while preventing Home and UCI
+rendering state from being mixed. None of these modules trains a model or
+fetches a CDN asset.
+
+The Home Credit panel presents the cached model-development evidence and its
+optional Data Audit / EDA tab. The UCI panel presents the compact baseline and
+what-if simulator. Both are read-only in the browser and use only materialized
+artifacts.
+
 The optional Data Audit / EDA tab is also cache-backed. Materialize it before
 opening the tab:
 

@@ -1,0 +1,245 @@
+workflow_version: 1
+workflow_id: home-credit-scroll-deep-dive-v2
+language: en
+project: COP Home Credit Scroll Deep Dive v2
+objective: >-
+  Replace the weakly oriented Home Credit walkthrough with a persistent
+  workflow spine and a factual cached ML deep dive. The browser remains
+  read-only, does not train models, and does not mix UCI content.
+status: active
+waves:
+  - id: wave-01-narrative-contract
+    name: Workflow narrative and evidence contract
+    purpose: Freeze the story and map every claim to cached Home Credit evidence.
+    exit_criteria:
+      - The full workflow is visible in the first orientation frame.
+      - Every scene has a question, controlled change, evidence, and limitation.
+      - Trial, ablation, learning-curve, validation, and test-closure semantics are documented.
+      - No claim depends on a live computation or an unavailable artifact.
+    tasks:
+      - id: HC38-001
+        title: Define the seven-stage workflow storyboard
+        agent: coordinator
+        depends_on: []
+        allowed_paths: [docs/plans/, docs/reviews/]
+        prohibited_paths: [data/, runs/, app/web/]
+        status: complete_pending_review
+      - id: HC38-002
+        title: Map cached reports to deep-dive evidence fields
+        agent: data_ml
+        depends_on: []
+        allowed_paths: [docs/plans/, docs/reviews/]
+        prohibited_paths: [data/, runs/, app/web/, src/cop/training/]
+        status: complete_pending_review
+      - id: HC38-003
+        title: Review scientific wording and dataset boundaries
+        agent: reviewer
+        depends_on: [HC38-001, HC38-002]
+        allowed_paths: [docs/plans/, docs/reviews/]
+        prohibited_paths: [data/, runs/, .git/]
+        status: ready
+  - id: wave-02-orientation-spine
+    name: Orientation spine and scene state machine
+    purpose: Make the workflow legible from the first viewport and reversible through scroll.
+    exit_criteria:
+      - Home Credit has a persistent stage spine and active substep state.
+      - Small scroll movements advance and reverse without autoplay.
+      - Direct fragments, keyboard navigation, reduced motion, and mobile remain readable.
+      - Existing charts are not recreated, resized by another chart, or mixed with UCI.
+    tasks:
+      - id: HC38-004
+        title: Implement the Home Credit workflow spine and stage markers
+        agent: frontend
+        depends_on: [HC38-003]
+        allowed_paths: [app/web/index.html, app/web/app.js, app/web/language.js, app/web/styles.css]
+        prohibited_paths: [data/, runs/, src/cop/training/, app/web/*uci*]
+        status: complete_pending_review
+      - id: HC38-005
+        title: Implement reversible scroll scene and substep state
+        agent: frontend
+        depends_on: [HC38-004]
+        allowed_paths: [app/web/app.js, app/web/styles.css, tests/integration/]
+        prohibited_paths: [data/, runs/, src/cop/training/]
+        status: complete_pending_review
+      - id: HC38-006
+        title: Add accessibility and resilient unavailable states
+        agent: frontend
+        depends_on: [HC38-004]
+        allowed_paths: [app/web/index.html, app/web/app.js, app/web/language.js, app/web/styles.css, tests/integration/]
+        prohibited_paths: [data/, runs/, src/cop/training/]
+        status: complete_pending_review
+      - id: HC38-007
+        title: Review DOM scope and Plotly lifecycle isolation
+        agent: reviewer
+        depends_on: [HC38-005, HC38-006]
+        allowed_paths: [docs/reviews/, app/web/, tests/]
+        prohibited_paths: [data/, runs/, .git/]
+        status: ready
+  - id: wave-03-ml-deep-dive
+    name: Factual ML deep-dive visuals
+    purpose: Explain candidate selection and MLP training with measured cached evidence.
+    exit_criteria:
+      - Candidate-selection chart separates train-CV AP, fold variation, and validation AP.
+      - MLP chart separates training loss from internal holdout AP and marks best epoch.
+      - Feature ablation shows what changed and records non-improvements.
+      - Chart animations reveal cached evidence in a deterministic baseline-to-selection order.
+      - Final static chart state is complete after reverse scroll, refresh, or reduced motion.
+      - Schematic model diagrams are explicitly labelled and not presented as learned internals.
+    tasks:
+      - id: HC38-008
+        title: Build the same-input model-family explainer
+        agent: frontend
+        depends_on: [HC38-007]
+        allowed_paths: [app/web/index.html, app/web/app.js, app/web/styles.css]
+        prohibited_paths: [data/, runs/, src/cop/training/]
+        status: complete_pending_review
+      - id: HC38-009
+        title: Build the cached candidate-selection chart and reveal sequence
+        agent: frontend
+        depends_on: [HC38-007]
+        allowed_paths: [app/web/app.js, app/web/styles.css, tests/integration/]
+        prohibited_paths: [data/, runs/, src/cop/training/]
+        status: complete_pending_review
+      - id: HC38-010
+        title: Build the MLP learning-history chart and epoch animation
+        agent: frontend
+        depends_on: [HC38-007]
+        allowed_paths: [app/web/app.js, app/web/styles.css, tests/integration/]
+        prohibited_paths: [data/, runs/, src/cop/training/]
+        status: complete_pending_review
+      - id: HC38-011
+        title: Connect feature ablation and animate baseline-to-challenger evidence
+        agent: frontend
+        depends_on: [HC38-009]
+        allowed_paths: [app/web/app.js, app/web/styles.css, tests/integration/]
+        prohibited_paths: [data/, runs/, src/cop/training/]
+        status: complete_pending_review
+      - id: HC38-012
+        title: Materialize artifact-backed model representations
+        agent: data_ml
+        depends_on: [HC38-008, HC38-009, HC38-010, HC38-011]
+        allowed_paths: [scripts/materialize_home_credit_model_representation.py, docs/reviews/, tests/]
+        prohibited_paths: [data/, app/web/, src/cop/training/, .git/]
+        status: complete_pending_review
+      - id: HC38-013
+        title: Render artifact-backed representation panels and animations
+        agent: frontend
+        depends_on: [HC38-009, HC38-010, HC38-011, HC38-012]
+        allowed_paths: [app/web/app.js, app/web/styles.css, tests/integration/]
+        prohibited_paths: [data/, runs/, src/cop/training/]
+        status: complete_pending_review
+      - id: HC38-014
+        title: Verify deep-dive values and split terminology
+        agent: data_ml
+        depends_on: [HC38-013]
+        allowed_paths: [docs/reviews/, tests/]
+        prohibited_paths: [data/, runs/, app/web/, .git/]
+        status: ready
+      - id: HC38-015
+        title: Review schematic versus factual interpretation
+        agent: reviewer
+        depends_on: [HC38-014]
+        allowed_paths: [docs/reviews/, app/web/, tests/]
+        prohibited_paths: [data/, runs/, .git/]
+        status: blocked_on_HC38-014
+  - id: wave-04-evidence-policy
+    name: Evidence-to-decision continuation
+    purpose: Connect model learning evidence to robustness and bounded policy interpretation.
+    exit_criteria:
+      - Validation, calibration, stability, resampling, ensemble, errors, and capacity roles are explicit.
+      - Negative findings and limitations appear in the story.
+      - No metric is presented as an automatic production winner.
+    tasks:
+      - id: HC38-016
+        title: Connect validation and robustness evidence
+        agent: frontend
+        depends_on: [HC38-015]
+        allowed_paths: [app/web/app.js, app/web/styles.css, tests/integration/]
+        prohibited_paths: [data/, runs/, src/cop/training/]
+        status: blocked_on_HC38-013
+      - id: HC38-017
+        title: Connect capacity and aggregate error evidence
+        agent: frontend
+        depends_on: [HC38-015]
+        allowed_paths: [app/web/app.js, app/web/styles.css, tests/integration/]
+        prohibited_paths: [data/, runs/, src/cop/training/]
+        status: blocked_on_HC38-013
+      - id: HC38-018
+        title: Add change, learning, and limitation annotations
+        agent: frontend
+        depends_on: [HC38-016, HC38-017]
+        allowed_paths: [app/web/app.js, app/web/language.js, app/web/styles.css]
+        prohibited_paths: [data/, runs/, src/cop/training/]
+        status: blocked_on_HC38-016_HC38-017
+      - id: HC38-019
+        title: Audit visual evidence against test closure
+        agent: data_ml
+        depends_on: [HC38-018]
+        allowed_paths: [docs/reviews/, tests/]
+        prohibited_paths: [data/, runs/, app/web/, .git/]
+        status: blocked_on_HC38-018
+      - id: HC38-020
+        title: Review decision-quality claims
+        agent: reviewer
+        depends_on: [HC38-019]
+        allowed_paths: [docs/reviews/, app/web/, tests/]
+        prohibited_paths: [data/, runs/, .git/]
+        status: blocked_on_HC38-019
+  - id: wave-05-regression-accessibility
+    name: Regression, accessibility, and visual integration
+    purpose: Protect the existing technical application while integrating the clearer story.
+    exit_criteria:
+      - Static/API contracts cover stage order, deep-dive IDs, cache-only behavior, and UCI isolation.
+      - Responsive, keyboard, language-toggle, hard-refresh, and reduced-motion checks are documented.
+      - Existing charts and simulator behavior remain covered.
+    tasks:
+      - id: HC38-021
+        title: Add deep-dive and isolation regression tests
+        agent: frontend
+        depends_on: [HC38-020]
+        allowed_paths: [tests/integration/, tests/unit/]
+        prohibited_paths: [data/, runs/, src/cop/training/]
+        status: blocked_on_HC38-020
+      - id: HC38-022
+        title: Refine responsive and accessible presentation
+        agent: frontend
+        depends_on: [HC38-021]
+        allowed_paths: [app/web/index.html, app/web/app.js, app/web/language.js, app/web/styles.css]
+        prohibited_paths: [data/, runs/, src/cop/training/]
+        status: blocked_on_HC38-021
+      - id: HC38-023
+        title: Perform read-only visual and interaction review
+        agent: reviewer
+        depends_on: [HC38-022]
+        allowed_paths: [docs/reviews/, app/web/, tests/]
+        prohibited_paths: [data/, runs/, .git/]
+        status: blocked_on_HC38-022
+  - id: wave-06-closure
+    name: Validation and milestone closure
+    purpose: Record verified behavior and prepare a reviewable milestone.
+    exit_criteria:
+      - Documentation describes only verified capabilities.
+      - Fixed validations pass and the final test remains unopened.
+      - The allowlist is valid and no commit is created without explicit authorization.
+    tasks:
+      - id: HC38-024
+        title: Update README and plan progress
+        agent: coordinator
+        depends_on: [HC38-023]
+        allowed_paths: [README.md, docs/plans/, docs/reviews/]
+        prohibited_paths: [data/, runs/, app/web/]
+        status: blocked_on_HC38-023
+      - id: HC38-025
+        title: Complete scientific and product read-only review
+        agent: reviewer
+        depends_on: [HC38-024]
+        allowed_paths: [docs/reviews/, docs/plans/, app/web/, tests/]
+        prohibited_paths: [data/, runs/, .git/]
+        status: blocked_on_HC38-024
+      - id: HC38-026
+        title: Run fixed validations and milestone finisher
+        agent: milestone_finisher
+        depends_on: [HC38-025]
+        allowed_paths: [docs/plans/, docs/workflows/, docs/reviews/, scripts/finish_milestone.py]
+        prohibited_paths: [data/, runs/, models/, .git/]
+        status: blocked_on_HC38-025

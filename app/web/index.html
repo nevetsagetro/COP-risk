@@ -4,8 +4,20 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>COP · Credit Risk Model Labs</title>
-    <link rel="stylesheet" href="/assets/styles.css?v=home-layout-71" />
+    <link rel="stylesheet" href="/assets/styles.css?v=home-layout-86" />
     <script src="/assets/plotly.min.js?v=english-1"></script>
+    <script src="/assets/core/runtime.js?v=core-2"></script>
+    <script src="/assets/core/presentation.js?v=core-2"></script>
+    <script src="/assets/core/plotly-layout.js?v=core-5"></script>
+    <script src="/assets/core/chart-lifecycle.js?v=core-5"></script>
+    <script src="/assets/home/chart-lifecycle.js?v=home-3"></script>
+    <script src="/assets/uci/chart-lifecycle.js?v=uci-3"></script>
+    <script src="/assets/shared/model-lab.js?v=shared-2"></script>
+    <script src="/assets/uci/controller.js?v=uci-2"></script>
+    <script src="/assets/home/overview.js?v=home-2"></script>
+    <script src="/assets/home/eda.js?v=home-2"></script>
+    <script src="/assets/home/academic.js?v=home-2"></script>
+    <script src="/assets/home/controller.js?v=home-2"></script>
   </head>
   <body>
     <header class="hero">
@@ -44,6 +56,17 @@
         <h2>If you only have two minutes</h2>
         <ol><li>Read the three metrics: <b>coverage</b>, <b>alert accuracy</b> and <b>balance</b>.</li><li>Compare both models in their cards without mixing their curves.</li><li>Move the threshold and watch what each model gains and loses.</li></ol>
         <div class="jump-links"><a href="#journey-panel">0 · Follow the journey</a><a href="#home-credit-panel">1 · Home Credit results</a><a href="#home-credit-policy-panel">2 · Decide under capacity</a></div>
+      </section>
+
+      <section class="home-evidence-map panel" id="home-evidence-map" aria-labelledby="home-evidence-map-title">
+        <div class="section-heading"><div><div class="eyebrow">MODEL DEVELOPMENT EVIDENCE</div><h2 id="home-evidence-map-title">What has already been investigated?</h2></div><span class="pill">Cached offline evidence</span></div>
+        <p class="lead">The Home Credit study is more than a final score. Use this map to jump directly to the data audit, feature construction, controlled tuning, and neural challenger evidence.</p>
+        <div class="home-evidence-map-grid">
+          <article class="home-evidence-map-card"><span>01 · EDA</span><h3>Audit the dataset first</h3><p>Target prevalence, missingness, distributions, correlations, fingerprints, and audit-only boundaries.</p><small id="home-map-eda-meta">Cached train-only audit</small><a href="#home-eda-panel" data-home-view-jump="home-eda-view">Open data audit</a></article>
+          <article class="home-evidence-map-card"><span>02 · FEATURES</span><h3>Construct and ablate inputs</h3><p>Application data is combined with bureau, previous-application, and installment aggregates. Ablation shows what changed.</p><small id="home-map-features-meta">Loading feature evidence…</small><a href="#home-chapter-features">View feature analysis</a></article>
+          <article class="home-evidence-map-card"><span>03 · TUNING</span><h3>Compare controlled trials</h3><p>Cross-validation ranks candidates by Average Precision, reports fold variation, and keeps validation for a separate check.</p><small id="home-map-tuning-meta">Loading trial evidence…</small><a href="#home-chapter-models">View model tuning</a></article>
+          <article class="home-evidence-map-card"><span>04 · CHALLENGER</span><h3>Test a neural alternative</h3><p>The MLP uses the same snapshot and seed. Its learning curve and validation comparison show whether extra complexity adds evidence.</p><small id="home-map-neural-meta">Loading neural evidence…</small><a href="#home-chapter-neural">View neural challenger</a></article>
+        </div>
       </section>
 
       <section class="panel journey-panel" id="journey-panel">
@@ -92,17 +115,17 @@
 
         <article class="home-chapter" id="home-chapter-v3" data-story-chapter tabindex="-1">
           <div class="home-chapter-copy"><span class="chapter-number">06 · MODEL IMPROVEMENT V3</span><h2>Did engineering improve the decision?</h2><p>This chapter records the next controlled iteration: feature-family ablation, Optuna search, calibration, review-capacity evidence, error analysis, and an out-of-fold blend.</p><div class="story-checkpoint"><b>How to read it</b><span>A higher Average Precision is evidence about ranking. Calibration, capacity, and error concentration answer different questions.</span></div></div>
-          <div class="home-chapter-stage"><div id="home-v3-development" class="reproducibility-card" aria-live="polite">Loading v3 model-development evidence…</div><div id="home-v3-ablation-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit v3 feature-family ablation"></div><div id="home-v3-benchmark-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit v3 tuned model comparison"></div><div id="home-v3-stability-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit v3 cross-validation seed stability"></div><div id="home-v3-resampling-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit v3 resampling comparison"></div><div id="home-v3-errors-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit v3 error concentration by segment"></div><div id="home-v3-capacity-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit v3 review-capacity comparison"></div></div>
+          <div class="home-chapter-stage"><div id="home-v3-development" class="reproducibility-card" aria-live="polite">Loading v3 model-development evidence…</div><div class="home-v3-chart-block"><div class="home-v3-chart-heading"><span class="eyebrow">FEATURE ABLATION</span><h3>Which feature families add signal?</h3><p>Each point adds one feature family to the baseline. Read the validation Average Precision as a controlled comparison, not as feature importance.</p></div><div id="home-v3-ablation-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit v3 feature-family ablation"></div></div><div class="home-v3-chart-block"><div class="home-v3-chart-heading"><span class="eyebrow">MODEL BENCHMARK</span><h3>Which tuned candidate held up on validation?</h3><p>These candidates were selected from train cross-validation and then checked once on the separate validation split.</p></div><div id="home-v3-benchmark-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit v3 tuned model comparison"></div></div><div class="home-v3-chart-block"><div class="home-v3-chart-heading"><span class="eyebrow">STABILITY</span><h3>Does the ranking survive different seeds?</h3><p>The mean and spread show whether the cross-validation result is stable across repeated experiment seeds.</p></div><div id="home-v3-stability-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit v3 cross-validation seed stability"></div></div><div class="home-v3-chart-block"><div class="home-v3-chart-heading"><span class="eyebrow">RESAMPLING</span><h3>Did changing the training balance help?</h3><p>Compare the same modelling protocol with and without SMOTE-Tomek; the validation result remains the external check.</p></div><div id="home-v3-resampling-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit v3 resampling comparison"></div></div><div class="home-v3-chart-block"><div class="home-v3-chart-heading"><span class="eyebrow">ERROR ANALYSIS</span><h3>Where does the model make mistakes?</h3><p>Segment rates show where false positives and false negatives concentrate in the permitted analysis groups.</p></div><div id="home-v3-errors-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit v3 error concentration by segment"></div></div><div class="home-v3-chart-block"><div class="home-v3-chart-heading"><span class="eyebrow">REVIEW CAPACITY</span><h3>What changes when review capacity changes?</h3><p>Precision answers how useful the selected queue is; recall answers how many observed positives it captures.</p></div><div id="home-v3-capacity-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit v3 review-capacity comparison"></div></div></div>
         </article>
 
         <article class="home-chapter" id="home-chapter-validation" data-story-chapter tabindex="-1">
           <div class="home-chapter-copy"><span class="chapter-number">07 · VALIDATION</span><h2>Did the selected candidates hold outside cross-validation?</h2><p>Train-CV supports selection; validation is the separate check. Ranking metrics and probability-error metrics answer different questions, so they are shown with their own scales.</p><div class="story-checkpoint"><b>Read it carefully</b><span>A validation result is evidence for this static split, not a production guarantee.</span></div></div>
-          <div class="home-chapter-stage"><div id="home-validation-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit validation metric comparison"></div><div id="home-calibration-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit validation calibration chart"></div><p id="home-calibration-note" class="technical-note" aria-live="polite"></p></div>
+          <div class="home-chapter-stage"><div id="home-validation-chart" class="chart chart-wide" role="img" aria-label="Home Credit validation metric comparison"></div><div id="home-calibration-chart" class="chart chart-wide" role="img" aria-label="Home Credit validation calibration chart"></div><p id="home-calibration-note" class="technical-note" aria-live="polite"></p></div>
         </article>
 
         <article class="home-chapter" id="home-chapter-policy" data-story-chapter tabindex="-1">
           <div class="home-chapter-copy"><span class="chapter-number">08 · POLICY</span><h2>What changes when review capacity changes?</h2><p>Instead of pretending one threshold is universal, we rank validation cases and vary the fraction available for review. More capacity usually finds more target-positive cases while reducing precision.</p><div class="story-checkpoint"><b>Policy reading</b><span>Capacity is an operating assumption, not a model metric.</span></div></div>
-          <div class="home-chapter-stage"><div id="home-policy-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit precision and recall by review capacity"></div><div id="home-policy-lift-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit lift by review capacity"></div></div>
+          <div class="home-chapter-stage"><div id="home-policy-chart" class="chart chart-wide" role="img" aria-label="Home Credit precision and recall by review capacity"></div><div id="home-policy-lift-chart" class="chart chart-wide" role="img" aria-label="Home Credit lift by review capacity"></div></div>
         </article>
 
         <article class="home-chapter" id="home-chapter-conclusion" data-story-chapter tabindex="-1">
@@ -231,7 +254,7 @@
       </div>
     </main>
     <footer>COP · two independent public academic benchmarks · final tests closed</footer>
-    <script src="/assets/app.js?v=model-lab-79"></script>
+    <script src="/assets/app.js?v=frontend-modular-2"></script>
     <script src="/assets/language.js?v=toggle-5"></script>
   </body>
 </html>

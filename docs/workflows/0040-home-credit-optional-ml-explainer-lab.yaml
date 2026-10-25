@@ -1,0 +1,198 @@
+workflow_version: 1
+workflow_id: home-credit-optional-ml-explainer-lab
+language: en
+project: COP Home Credit Optional ML Explainer Lab
+objective: >-
+  Replace the redundant mechanics walkthrough with a closed, bottom-of-page
+  D3-assisted explainer that teaches different non-ML concepts without
+  changing the academic report or mixing UCI.
+status: proposed
+waves:
+  - id: wave-01-learning-contract
+    name: Learning contract and duplication audit
+    purpose: Define new questions and prevent repetition of chapters 01–09.
+    exit_criteria:
+      - Five distinct non-ML questions are mapped to distinct encodings.
+      - The optional layer is specified below the conclusion and closed by default.
+      - Existing academic content is explicitly protected.
+    tasks:
+      - id: HC40-001
+        title: Audit current explainer against chapters 01–09
+        agent: coordinator
+        depends_on: []
+        allowed_paths: [docs/plans/, docs/reviews/]
+        prohibited_paths: [data/, runs/, app/web/]
+        status: ready
+      - id: HC40-002
+        title: Define five non-ML learning questions and visual encodings
+        agent: coordinator
+        depends_on: [HC40-001]
+        allowed_paths: [docs/plans/, docs/reviews/]
+        prohibited_paths: [data/, runs/, app/web/]
+        status: blocked_on_HC40-001
+      - id: HC40-003
+        title: Review scientific boundaries and non-technical wording
+        agent: reviewer
+        depends_on: [HC40-002]
+        allowed_paths: [docs/reviews/, docs/plans/]
+        prohibited_paths: [data/, runs/, app/web/, .git/]
+        status: blocked_on_HC40-002
+  - id: wave-02-d3-evidence-adapter
+    name: D3 runtime and cached evidence adapter
+    purpose: Add local-first D3 and a safe read-only scene data contract.
+    exit_criteria:
+      - D3 is locally served and pinned, or the decision is documented to use a fallback.
+      - Scene data contains no rows, IDs, predictions, protected attributes, or test data.
+      - Unavailable and no-D3 states are explicit.
+    tasks:
+      - id: HC40-004
+        title: Select and verify local D3 delivery
+        agent: frontend
+        depends_on: [HC40-003]
+        allowed_paths: [app/web/d3.v7.min.js, docs/reviews/]
+        prohibited_paths: [data/, runs/, .git/]
+        status: blocked_on_HC40-003
+      - id: HC40-005
+        title: Build sanitized explainer evidence adapter
+        agent: data_ml
+        depends_on: [HC40-003]
+        allowed_paths: [app/web/app.js, tests/]
+        prohibited_paths: [data/, runs/, src/cop/training/, .git/]
+        status: blocked_on_HC40-003
+      - id: HC40-006
+        title: Test cache-only and closed-test invariants
+        agent: reviewer
+        depends_on: [HC40-005]
+        allowed_paths: [tests/, docs/reviews/]
+        prohibited_paths: [data/, runs/, app/web/, .git/]
+        status: blocked_on_HC40-005
+  - id: wave-03-explanatory-scenes
+    name: New explanatory visual scenes
+    purpose: Implement distinct visual questions instead of repeated metrics.
+    exit_criteria:
+      - Transformation, evidence-gate, model-lens, fold-rotation, and ranking-queue scenes exist.
+      - Each scene has a distinct encoding and a static fallback.
+      - All values are derived from cached Home Credit evidence.
+    tasks:
+      - id: HC40-007
+        title: Build transformation pipeline scene
+        agent: frontend
+        depends_on: [HC40-004, HC40-005]
+        allowed_paths: [app/web/app.js, app/web/styles.css, tests/integration/]
+        prohibited_paths: [data/, runs/, app/web/*uci*]
+        status: blocked_on_HC40-004_HC40-005
+      - id: HC40-008
+        title: Build evidence-gate split scene
+        agent: frontend
+        depends_on: [HC40-004, HC40-005]
+        allowed_paths: [app/web/app.js, app/web/styles.css, tests/integration/]
+        prohibited_paths: [data/, runs/, app/web/*uci*]
+        status: blocked_on_HC40-004_HC40-005
+      - id: HC40-009
+        title: Build same-input model-lens scene
+        agent: frontend
+        depends_on: [HC40-004, HC40-005]
+        allowed_paths: [app/web/app.js, app/web/styles.css, tests/integration/]
+        prohibited_paths: [data/, runs/, app/web/*uci*]
+        status: blocked_on_HC40-004_HC40-005
+      - id: HC40-010
+        title: Build cross-validation fold-rotation scene
+        agent: frontend
+        depends_on: [HC40-004, HC40-005]
+        allowed_paths: [app/web/app.js, app/web/styles.css, tests/integration/]
+        prohibited_paths: [data/, runs/, app/web/*uci*]
+        status: blocked_on_HC40-004_HC40-005
+      - id: HC40-011
+        title: Build probability-ranking and capacity scene
+        agent: frontend
+        depends_on: [HC40-004, HC40-005]
+        allowed_paths: [app/web/app.js, app/web/styles.css, tests/integration/]
+        prohibited_paths: [data/, runs/, app/web/*uci*]
+        status: blocked_on_HC40-004_HC40-005
+      - id: HC40-012
+        title: Review scene novelty and scientific claims
+        agent: reviewer
+        depends_on: [HC40-007, HC40-008, HC40-009, HC40-010, HC40-011]
+        allowed_paths: [docs/reviews/, app/web/, tests/]
+        prohibited_paths: [data/, runs/, .git/]
+        status: blocked_on_HC40-007_HC40-008_HC40-009_HC40-010_HC40-011
+  - id: wave-04-optional-integration
+    name: Bottom-of-page optional integration
+    purpose: Make the explainer request-driven and preserve the academic report.
+    exit_criteria:
+      - Explainer is below chapter 09 and closed by default.
+      - Opening and closing preserve scroll position and existing chart state.
+      - D3 is lazy-rendered only after explicit user action.
+    tasks:
+      - id: HC40-013
+        title: Add closed optional explainer section after conclusion
+        agent: frontend
+        depends_on: [HC40-012]
+        allowed_paths: [app/web/index.html, app/web/app.js, app/web/styles.css]
+        prohibited_paths: [data/, runs/, app/web/*uci*]
+        status: blocked_on_HC40-012
+      - id: HC40-014
+        title: Add lazy rendering and stable fragment behavior
+        agent: frontend
+        depends_on: [HC40-013]
+        allowed_paths: [app/web/app.js, tests/integration/]
+        prohibited_paths: [data/, runs/, src/cop/training/]
+        status: blocked_on_HC40-013
+      - id: HC40-015
+        title: Verify no regression in chapters 01–09 and UCI
+        agent: reviewer
+        depends_on: [HC40-014]
+        allowed_paths: [tests/, docs/reviews/]
+        prohibited_paths: [data/, runs/, .git/]
+        status: blocked_on_HC40-014
+  - id: wave-05-accessibility-language
+    name: Accessibility, language, and responsive behavior
+    purpose: Make the optional teaching layer usable for every supported state.
+    exit_criteria:
+      - English/Spanish copy, keyboard controls, reduced motion, fallbacks, and mobile layout work.
+      - No horizontal overflow or clipped explanatory labels.
+      - Home/UCI styles remain isolated.
+    tasks:
+      - id: HC40-016
+        title: Add translated copy and accessible text summaries
+        agent: frontend
+        depends_on: [HC40-014]
+        allowed_paths: [app/web/language.js, app/web/index.html, app/web/app.js]
+        prohibited_paths: [data/, runs/, app/web/*uci*]
+        status: blocked_on_HC40-014
+      - id: HC40-017
+        title: Add keyboard, reduced-motion, and responsive tests
+        agent: frontend
+        depends_on: [HC40-016]
+        allowed_paths: [tests/integration/, tests/unit/]
+        prohibited_paths: [data/, runs/, src/cop/training/]
+        status: blocked_on_HC40-016
+      - id: HC40-018
+        title: Perform read-only interaction and visual review
+        agent: reviewer
+        depends_on: [HC40-017]
+        allowed_paths: [docs/reviews/, app/web/, tests/]
+        prohibited_paths: [data/, runs/, .git/]
+        status: blocked_on_HC40-017
+  - id: wave-06-closure
+    name: Validation and closure
+    purpose: Verify the optional explainer and prepare a reviewable milestone.
+    exit_criteria:
+      - Fixed validation suite passes.
+      - Review confirms the explainer teaches new concepts and remains optional.
+      - Commit remains pending explicit human authorization.
+    tasks:
+      - id: HC40-019
+        title: Run fixed validations and inspect the full diff
+        agent: milestone_finisher
+        depends_on: [HC40-018]
+        allowed_paths: [docs/plans/, docs/reviews/]
+        prohibited_paths: [data/, runs/, .git/]
+        status: blocked_on_HC40-018
+      - id: HC40-020
+        title: Record final explainer review and remaining risks
+        agent: reviewer
+        depends_on: [HC40-019]
+        allowed_paths: [docs/reviews/, docs/plans/]
+        prohibited_paths: [data/, runs/, app/web/, .git/]
+        status: blocked_on_HC40-019

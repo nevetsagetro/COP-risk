@@ -219,7 +219,7 @@ async def predict(request: PredictionRequest) -> dict[str, Any]:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
 
-@app.get("/assets/{asset_name}", include_in_schema=False)
+@app.get("/assets/{asset_name:path}", include_in_schema=False)
 async def asset(asset_name: str) -> PlainTextResponse:
     assets = {
         "app.js": ("application/javascript; charset=utf-8", WEB_DIRECTORY / "app.js"),
@@ -229,6 +229,54 @@ async def asset(asset_name: str) -> PlainTextResponse:
         ),
         "styles.css": ("text/css; charset=utf-8", WEB_DIRECTORY / "styles.css"),
         "plotly.min.js": ("application/javascript; charset=utf-8", PLOTLY_ASSET),
+        "core/chart-lifecycle.js": (
+            "application/javascript; charset=utf-8",
+            WEB_DIRECTORY / "core" / "chart-lifecycle.js",
+        ),
+        "core/plotly-layout.js": (
+            "application/javascript; charset=utf-8",
+            WEB_DIRECTORY / "core" / "plotly-layout.js",
+        ),
+        "home/chart-lifecycle.js": (
+            "application/javascript; charset=utf-8",
+            WEB_DIRECTORY / "home" / "chart-lifecycle.js",
+        ),
+        "uci/chart-lifecycle.js": (
+            "application/javascript; charset=utf-8",
+            WEB_DIRECTORY / "uci" / "chart-lifecycle.js",
+        ),
+        "core/presentation.js": (
+            "application/javascript; charset=utf-8",
+            WEB_DIRECTORY / "core" / "presentation.js",
+        ),
+        "core/runtime.js": (
+            "application/javascript; charset=utf-8",
+            WEB_DIRECTORY / "core" / "runtime.js",
+        ),
+        "shared/model-lab.js": (
+            "application/javascript; charset=utf-8",
+            WEB_DIRECTORY / "shared" / "model-lab.js",
+        ),
+        "uci/controller.js": (
+            "application/javascript; charset=utf-8",
+            WEB_DIRECTORY / "uci" / "controller.js",
+        ),
+        "home/overview.js": (
+            "application/javascript; charset=utf-8",
+            WEB_DIRECTORY / "home" / "overview.js",
+        ),
+        "home/eda.js": (
+            "application/javascript; charset=utf-8",
+            WEB_DIRECTORY / "home" / "eda.js",
+        ),
+        "home/academic.js": (
+            "application/javascript; charset=utf-8",
+            WEB_DIRECTORY / "home" / "academic.js",
+        ),
+        "home/controller.js": (
+            "application/javascript; charset=utf-8",
+            WEB_DIRECTORY / "home" / "controller.js",
+        ),
     }
     content_type, path = assets.get(asset_name, ("", Path("")))
     if not content_type or not path.is_file():
@@ -236,7 +284,7 @@ async def asset(asset_name: str) -> PlainTextResponse:
     return PlainTextResponse(
         path.read_text(encoding="utf-8"),
         media_type=content_type,
-        headers={"Cache-Control": "public, max-age=86400"},
+        headers={"Cache-Control": "no-cache, must-revalidate"},
     )
 
 
@@ -274,4 +322,4 @@ async def index(request: Request) -> HTMLResponse:
                 'aria-labelledby="tab-uci-button">',
             )
         )
-    return HTMLResponse(markup)
+    return HTMLResponse(markup, headers={"Cache-Control": "no-store"})
