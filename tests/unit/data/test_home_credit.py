@@ -7,6 +7,7 @@ from cop.data.home_credit import (
     aggregate_bureau,
     aggregate_installments,
     aggregate_previous_applications,
+    aggregate_recent_installments,
     build_static_feature_frame,
     build_static_feature_frame_v2,
     build_static_feature_frame_v3,
@@ -172,6 +173,26 @@ def test_feature_engineering_v3_adds_safe_transform_and_missingness_families() -
     assert row["APPLICATION_MISSING_COUNT"] >= 1
     assert row["BUREAU_DEBT_PER_ACTIVE"] == pytest.approx(50.0)
     assert row["PREVIOUS_RECENCY_DAYS"] == pytest.approx(2.0)
+
+
+def test_recent_installment_windows_exclude_future_rows() -> None:
+    installments = pd.DataFrame(
+        {
+            "SK_ID_CURR": [10, 10, 10, 11],
+            "DAYS_INSTALMENT": [-30, -120, -500, 5],
+            "DAYS_ENTRY_PAYMENT": [-29, -119, -499, 6],
+            "AMT_INSTALMENT": [100, 200, 300, 999],
+            "AMT_PAYMENT": [80, 200, 100, 999],
+        }
+    )
+
+    result = aggregate_recent_installments(installments)
+    row = result.loc[result["SK_ID_CURR"] == 10].iloc[0]
+
+    assert row["INSTALLMENT_RECENT_90_DAYS_COUNT"] == 1
+    assert row["INSTALLMENT_RECENT_180_DAYS_COUNT"] == 2
+    assert row["INSTALLMENT_RECENT_365_DAYS_COUNT"] == 2
+    assert 11 not in set(result["SK_ID_CURR"])
 
 
 def test_aggregators_require_contract_columns() -> None:

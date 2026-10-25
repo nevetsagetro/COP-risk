@@ -14,6 +14,7 @@ HOME_CREDIT_SPLIT_SEED = 42
 HOME_CREDIT_FEATURE_VERSION_V0 = "features-v0"
 HOME_CREDIT_FEATURE_VERSION_V2 = "features-v2"
 HOME_CREDIT_FEATURE_VERSION_V3 = "features-v3"
+HOME_CREDIT_FEATURE_VERSION_V4 = "features-v4"
 
 HOME_CREDIT_AUDIT_ONLY_COLUMNS = (
     "CODE_GENDER",
@@ -114,6 +115,15 @@ HOME_CREDIT_ENGINEERED_FEATURES_V3 = (
     "INSTALLMENT_PAYMENT_INCOME_RATIO",
     "EXT_SOURCE_MEAN_CREDIT_RATIO",
     "EXT_SOURCE_MEAN_INCOME_RATIO",
+)
+
+HOME_CREDIT_ENGINEERED_FEATURES_V4 = tuple(
+    f"INSTALLMENT_RECENT_{window}_DAYS_{metric}"
+    for window in (90, 180, 365)
+    for metric in ("LATE_RATE", "SHORTFALL_RATE", "PAYMENT_COVERAGE")
+) + (
+    "INSTALLMENT_LATE_ACCELERATION_90_365",
+    "INSTALLMENT_SHORTFALL_ACCELERATION_90_365",
 )
 
 
@@ -337,6 +347,106 @@ def add_engineered_features_v3(frame: pd.DataFrame) -> pd.DataFrame:
     result["EXT_SOURCE_MEAN_CREDIT_RATIO"] = ratio("EXT_SOURCE_MEAN", "AMT_CREDIT")
     result["EXT_SOURCE_MEAN_INCOME_RATIO"] = ratio(
         "EXT_SOURCE_MEAN", "AMT_INCOME_TOTAL"
+    )
+    return result
+
+
+def aggregate_recent_installments(
+    frame: pd.DataFrame, *, windows: tuple[int, ...] = (90, 180, 365)
+) -> pd.DataFrame:
+    """Aggregate repayment behaviour in relative lookback windows.
+
+    Home Credit dates are relative to the application snapshot. Only rows with
+    non-positive relative dates are admitted, and the window is applied to the
+    installment date. This is a static recency signal, not a temporal
+    deployment claim.
+    """
+    required = {
+        HOME_CREDIT_ID,
+        "DAYS_INSTALMENT",
+        "DAYS_ENTRY_PAYMENT",
+        "AMT_INSTALMENT",
+        "AMT_PAYMENT",
+    }
+    missing = sorted(required - set(frame.columns))
+    if missing:
+        raise ValueError(f"installments frame missing required columns: {missing}")
+    installment_days = _numeric(frame, "DAYS_INSTALMENT")
+    payment_days = _numeric(frame, "DAYS_ENTRY_PAYMENT")
+    historical = frame[
+        (installment_days.fillna(0) <= 0) & (payment_days.fillna(0) <= 0)
+    ].copy()
+    historical["_installment_days_abs"] = installment_days.loc[historical.index].abs()
+    amount_due = _numeric(historical, "AMT_INSTALMENT").fillna(0)
+    amount_paid = _numeric(historical, "AMT_PAYMENT").fillna(0)
+    historical["_late"] = (
+        payment_days.loc[historical.index] > installment_days.loc[historical.index]
+    ).astype(int)
+    historical["_amount_due"] = amount_due
+    historical["_shortfall"] = (amount_due - amount_paid).clip(lower=0)
+    historical["_payment"] = amount_paid
+    result: pd.DataFrame | None = None
+    for window in windows:
+        if window <= 0:
+            raise ValueError("lookback windows must be positive")
+        recent = historical[historical["_installment_days_abs"] <= window]
+        grouped = recent.groupby(HOME_CREDIT_ID)
+        aggregate = grouped[["_late", "_shortfall", "_payment", "_amount_due"]].sum(
+            numeric_only=True
+        ).reset_index()
+        aggregate = aggregate.rename(
+            columns={
+                "_late": f"INSTALLMENT_RECENT_{window}_DAYS_LATE_COUNT",
+                "_shortfall": f"INSTALLMENT_RECENT_{window}_DAYS_SHORTFALL_SUM",
+                "_payment": f"INSTALLMENT_RECENT_{window}_DAYS_PAYMENT_SUM",
+                "_amount_due": f"INSTALLMENT_RECENT_{window}_DAYS_AMOUNT_DUE_SUM",
+            }
+        )
+        counts = grouped.size().rename(
+            f"INSTALLMENT_RECENT_{window}_DAYS_COUNT"
+        ).reset_index()
+        aggregate = counts.merge(
+            aggregate, on=HOME_CREDIT_ID, how="left", validate="one_to_one"
+        )
+        result = aggregate if result is None else result.merge(
+            aggregate, on=HOME_CREDIT_ID, how="outer", validate="one_to_one"
+        )
+    if result is None:
+        return pd.DataFrame(columns=[HOME_CREDIT_ID])
+    return result
+
+
+def add_engineered_features_v4(frame: pd.DataFrame) -> pd.DataFrame:
+    """Add recent-vs-lifetime repayment signals to the v3 snapshot."""
+    result = add_engineered_features_v3(frame)
+
+    def numeric(column: str) -> pd.Series[Any]:
+        return _numeric(result, column)
+
+    def ratio(numerator: str, denominator: str) -> pd.Series[Any]:
+        denominator_values = numeric(denominator).mask(numeric(denominator) == 0)
+        return numeric(numerator) / denominator_values
+
+    for window in (90, 180, 365):
+        count = f"INSTALLMENT_RECENT_{window}_DAYS_COUNT"
+        late = f"INSTALLMENT_RECENT_{window}_DAYS_LATE_COUNT"
+        shortfall = f"INSTALLMENT_RECENT_{window}_DAYS_SHORTFALL_SUM"
+        paid = f"INSTALLMENT_RECENT_{window}_DAYS_PAYMENT_SUM"
+        due = f"INSTALLMENT_RECENT_{window}_DAYS_AMOUNT_DUE_SUM"
+        result[f"INSTALLMENT_RECENT_{window}_DAYS_LATE_RATE"] = ratio(late, count)
+        result[f"INSTALLMENT_RECENT_{window}_DAYS_SHORTFALL_RATE"] = ratio(
+            shortfall, due
+        )
+        result[f"INSTALLMENT_RECENT_{window}_DAYS_PAYMENT_COVERAGE"] = ratio(
+            paid, due
+        )
+    result["INSTALLMENT_LATE_ACCELERATION_90_365"] = ratio(
+        "INSTALLMENT_RECENT_90_DAYS_LATE_RATE",
+        "INSTALLMENT_RECENT_365_DAYS_LATE_RATE",
+    )
+    result["INSTALLMENT_SHORTFALL_ACCELERATION_90_365"] = ratio(
+        "INSTALLMENT_RECENT_90_DAYS_SHORTFALL_RATE",
+        "INSTALLMENT_RECENT_365_DAYS_SHORTFALL_RATE",
     )
     return result
 

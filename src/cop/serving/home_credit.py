@@ -34,6 +34,8 @@ class HomeCreditService:
         comparison_run_directory: Path | None = None,
         v3_snapshot_directory: Path | None = None,
         v3_run_directory: Path | None = None,
+        v4_snapshot_directory: Path | None = None,
+        v4_run_directory: Path | None = None,
     ) -> None:
         self._snapshot_directory = snapshot_directory.resolve()
         self._run_directory = run_directory.resolve()
@@ -54,6 +56,14 @@ class HomeCreditService:
         )
         self._v3_run_directory = (
             v3_run_directory.resolve() if v3_run_directory is not None else None
+        )
+        self._v4_snapshot_directory = (
+            v4_snapshot_directory.resolve()
+            if v4_snapshot_directory is not None
+            else None
+        )
+        self._v4_run_directory = (
+            v4_run_directory.resolve() if v4_run_directory is not None else None
         )
 
     def summary(self) -> dict[str, Any]:
@@ -328,6 +338,7 @@ class HomeCreditService:
             "deep_learning": self._deep_learning_benchmark(),
             "model_representation": model_representation,
             "v3_model_improvement": self._v3_model_improvement(),
+            "v4_feature_improvement": self._v4_feature_improvement(),
             "policy": {
                 "capacities": policy["capacities"],
                 "models": policy["models"],
@@ -452,6 +463,58 @@ class HomeCreditService:
                 "This chapter is a cached model-development record: feature "
                 "hypotheses, train-CV tuning, validation decision quality, OOF "
                 "blending, and aggregate error analysis. Nothing runs in the browser."
+            ),
+        }
+
+    def _v4_feature_improvement(self) -> dict[str, Any]:
+        """Expose the cached recent-installment feature ablation."""
+        if self._v4_snapshot_directory is None or self._v4_run_directory is None:
+            return {
+                "status": "unavailable",
+                "reason": "The Home Credit v4 artifacts are not configured.",
+            }
+        report_path = self._v4_run_directory / "feature-ablation-results.json"
+        manifest_path = self._v4_snapshot_directory / "manifest.json"
+        if not report_path.exists() or not manifest_path.exists():
+            return {
+                "status": "unavailable",
+                "reason": "Cached Home Credit v4 artifacts are incomplete.",
+            }
+        manifest = _json(manifest_path)
+        report = _json(report_path)
+        if "decision" not in report:
+            baseline = report["results"]["baseline_v3"]
+            recent = report["results"]["recent_installment_behaviour"]
+            cv_delta = (
+                recent["cross_validation"]["average_precision"]
+                - baseline["cross_validation"]["average_precision"]
+            )
+            validation_delta = (
+                recent["validation"]["average_precision"]
+                - baseline["validation"]["average_precision"]
+            )
+            keep = cv_delta > 0 and validation_delta > 0
+            report["decision"] = {
+                "status": (
+                    "keep_recent_installment_behaviour"
+                    if keep
+                    else "reject_recent_installment_behaviour"
+                ),
+                "rule": "keep only when both train-CV AP and validation AP improve",
+                "train_cv_average_precision_delta": cv_delta,
+                "validation_average_precision_delta": validation_delta,
+            }
+        return {
+            "status": "available",
+            "feature_version": manifest.get("feature_version"),
+            "feature_count": len(manifest.get("model_features", [])),
+            "test_status": report.get("test_status", "unopened"),
+            "report": report,
+            "human_explanation": (
+                "The v4 challenger adds relative recent-installment behaviour to "
+                "the v3 snapshot. It is admitted only because the same LightGBM "
+                "protocol improves train-CV and validation in this static study; "
+                "the result is not a temporal or production guarantee."
             ),
         }
 

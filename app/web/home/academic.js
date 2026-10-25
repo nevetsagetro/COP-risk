@@ -156,6 +156,27 @@ function renderHomeAcademic(data) {
     const benchmarkRows=Object.entries(v3.benchmark.models).filter(([,row])=>row.status==="available").map(([name,row])=>({name,row}));
     homePlot("home-v3-benchmark-chart",[{type:"scatter",mode:"markers+text",x:benchmarkRows.map(item=>item.row.validation.average_precision),y:benchmarkRows.map(item=>modelLabel(item.name)),text:benchmarkRows.map(item=>fmt(item.row.validation.average_precision)),textposition:"middle right",cliponaxis:false,marker:{size:13,color:benchmarkRows.map(item=>item.name==="lightgbm"?chartColors.lightgbm:item.name==="xgboost"?"#7c3aed":item.name==="catboost"?"#0f766e":chartColors.logistic_regression),line:{width:1,color:"#fff"}},customdata:benchmarkRows.map(item=>[item.row.cross_validation.average_precision,item.row.cross_validation_std.average_precision,item.row.trials_completed]),hovertemplate:"%{y}<br>Validation AP: %{x:.2%}<br>Train-CV AP: %{customdata[0]:.2%} ± %{customdata[1]:.2%}<br>Trials: %{customdata[2]}<extra></extra>"}],{height:330,margin:{l:155,r:75,t:52,b:70},xaxis:{title:"Validation Average Precision · exact labels shown",range:[.20,.30],tickformat:".1%",gridcolor:"#e7edf5"},yaxis:{autorange:"reversed",automargin:true,showgrid:false},title:"Tuned candidates · validation is checked after train-CV selection",showlegend:false},plotConfig);
     renderHomeV3DiagnosticCharts(v3, homePlot);
+    const v4 = data.v4_feature_improvement || {};
+    if (v4.status === "available") {
+      let v4Chart = document.querySelector("#home-v4-feature-chart");
+      const anchorChart = document.querySelector("#home-v3-anchor-chart");
+      if (!v4Chart && anchorChart) {
+        const block = document.createElement("div");
+        block.className = "home-v3-chart-block";
+        block.innerHTML = '<div class="home-v3-chart-heading"><span class="eyebrow">FEATURE ENGINEERING V4</span><h3>Did recent repayment behaviour add signal?</h3><p>We add 90-, 180- and 365-day repayment windows and compare them with the unchanged v3 protocol. A positive result is kept only when the same controlled evaluation improves.</p></div><div id="home-v4-feature-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit v4 recent repayment feature ablation"></div>';
+        anchorChart.closest(".home-v3-chart-block")?.after(block);
+        v4Chart = block.querySelector("#home-v4-feature-chart");
+      }
+      const rows = Object.entries(v4.report.results || {}).map(([name, row]) => ({name, row}));
+      if (v4Chart && rows.length) homePlot("home-v4-feature-chart", [{
+        type: "scatter", mode: "markers+text", x: rows.map(item => item.row.validation.average_precision),
+        y: rows.map(item => item.name === "baseline_v3" ? "v3 baseline" : item.name === "recent_installment_behaviour" ? "recent windows" : "all v4 features"),
+        text: rows.map(item => fmt(item.row.validation.average_precision)), textposition: "middle right", cliponaxis: false,
+        marker: {size: 12, color: rows.map(item => item.name === "baseline_v3" ? "#94a3b8" : chartColors.lightgbm), line: {width: 1, color: "#fff"}},
+        customdata: rows.map(item => [item.row.cross_validation.average_precision, item.row.cross_validation_std.average_precision, item.row.feature_count]),
+        hovertemplate: "%{y}<br>Validation AP: %{x:.2%}<br>Train-CV AP: %{customdata[0]:.2%} ± %{customdata[1]:.2%}<br>Features: %{customdata[2]}<extra></extra>"
+      }], {height: 280, margin: {l: 175, r: 80, t: 52, b: 70}, xaxis: {title: "Validation Average Precision", range: [.20, .30], tickformat: ".1%", gridcolor: "#e7edf5"}, yaxis: {autorange: "reversed", automargin: true, showgrid: false}, title: "Controlled feature ablation · recent repayment windows", showlegend: false}, plotConfig);
+    }
     const qualityRows=Object.entries(v3.decision_quality.models); const capacityValues=(qualityRows[0]?.[1].raw_capacity||[]).map(row=>Number(row.capacity)); const qualityTraces=qualityRows.flatMap(([name,row])=>[{type:"scatter",mode:"lines+markers",name:`${modelLabel(name)} · precision`,x:row.raw_capacity.map(item=>Number(item.capacity)),y:row.raw_capacity.map(item=>item.precision_at_capacity),line:{color:chartColors[name]||"#64748b"},hovertemplate:`${modelLabel(name)} precision<br>Capacity: %{x:.0%}<br>Value: %{y:.1%}<extra></extra>`},{type:"scatter",mode:"lines+markers",name:`${modelLabel(name)} · recall`,x:row.raw_capacity.map(item=>Number(item.capacity)),y:row.raw_capacity.map(item=>item.recall_at_capacity),line:{color:chartColors[name]||"#64748b",dash:"dot"},hovertemplate:`${modelLabel(name)} recall<br>Capacity: %{x:.0%}<br>Value: %{y:.1%}<extra></extra>`}]);
     homePlot("home-v3-capacity-chart",qualityTraces,{height:370,margin:{l:70,r:20,t:52,b:105},xaxis:{title:"Available review capacity",tickformat:".0%",tickvals:capacityValues},yaxis:{title:"Proportion",range:[0,1],tickformat:".0%"},title:"Decision quality · precision and recall are different operating questions",legend:{orientation:"h",x:.5,y:-.28,xanchor:"center",yanchor:"top"}},plotConfig);
   }

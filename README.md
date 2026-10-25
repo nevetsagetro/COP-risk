@@ -23,6 +23,7 @@ Implemented and verified in the repository:
 - Home Credit v3 cached evidence for leakage-safe feature families, multi-model Optuna search, OOF probabilities, calibration, capacity, error/segment analysis, and an OOF LightGBM/XGBoost blend;
 - bounded bootstrap uncertainty for cached validation Average Precision and review-capacity estimates, shown in the Home Credit model-development story;
 - a strong `EXT_SOURCE_1/2/3` anchor comparison showing whether engineered features add signal beyond a compact reference;
+- a bounded v4 challenger using 90-, 180- and 365-day relative installment windows, with a cached v3-to-v4 ablation;
 - FastAPI endpoints and an English-first static HTML/Plotly frontend with an optional `EN / ES` toggle;
 - reproducible CLI jobs, tests, linting, and type checking;
 - synthetic data generation and split utilities kept isolated from the UCI pipeline.
@@ -159,6 +160,8 @@ python3 scripts/run_home_credit_error_analysis.py
 python3 scripts/run_home_credit_stability.py
 python3 scripts/run_home_credit_uncertainty.py
 python3 scripts/run_home_credit_anchor.py
+python3 scripts/materialize_home_credit_v4.py
+python3 scripts/run_home_credit_feature_ablation_v4.py
 ```
 
 The default benchmark is the lightweight reproducible MVP protocol. The

@@ -242,6 +242,112 @@ def write_feature_ablation_v3(
     return output
 
 
+def run_feature_ablation_v4(
+    baseline_snapshot: Path,
+    challenger_snapshot: Path,
+    *,
+    folds: int = 3,
+) -> dict[str, Any]:
+    """Compare recent installment windows against the immutable v3 snapshot."""
+    baseline = load_static_development_data(baseline_snapshot)
+    challenger = load_static_development_data(challenger_snapshot)
+    if not baseline.train["SK_ID_CURR"].equals(challenger.train["SK_ID_CURR"]):
+        raise ValueError("v3 and v4 train entities are not aligned")
+    if not baseline.validation["SK_ID_CURR"].equals(
+        challenger.validation["SK_ID_CURR"]
+    ):
+        raise ValueError("v3 and v4 validation entities are not aligned")
+    additions = tuple(
+        column
+        for column in challenger.feature_columns
+        if column not in baseline.feature_columns
+    )
+    recent = tuple(
+        column
+        for column in additions
+        if column.startswith("INSTALLMENT_RECENT_")
+        or column.startswith("INSTALLMENT_LATE_ACCELERATION")
+        or column.startswith("INSTALLMENT_SHORTFALL_ACCELERATION")
+    )
+    if set(recent) != set(additions):
+        raise ValueError("v4 contains unexpected feature additions")
+    families = {
+        "baseline_v3": baseline.feature_columns,
+        "recent_installment_behaviour": baseline.feature_columns + recent,
+        "all_v4": challenger.feature_columns,
+    }
+    results = {
+        name: _evaluate(challenger, columns, folds=folds)
+        for name, columns in families.items()
+    }
+    baseline_result = results["baseline_v3"]
+    recent_result = results["recent_installment_behaviour"]
+    cv_delta = (
+        recent_result["cross_validation"]["average_precision"]
+        - baseline_result["cross_validation"]["average_precision"]
+    )
+    validation_delta = (
+        recent_result["validation"]["average_precision"]
+        - baseline_result["validation"]["average_precision"]
+    )
+    keep = cv_delta > 0 and validation_delta > 0
+    return {
+        "authorized_use": "academic_static_benchmark_only",
+        "test_status": "unopened",
+        "fit_split": "train",
+        "evaluation_split": "validation",
+        "selection_split": "train_cross_validation",
+        "primary_metric": "average_precision",
+        "folds": folds,
+        "experiment_seed": HOME_CREDIT_EXPERIMENT_SEED,
+        "model": "lightgbm",
+        "parameters": FEATURE_ABLATION_PARAMETERS,
+        "feature_versions": {"baseline": "features-v3", "challenger": "features-v4"},
+        "hypotheses": {
+            "recent_installment_behaviour": (
+                "Recent repayment pressure and acceleration can be more informative "
+                "than lifetime totals diluted across older history."
+            )
+        },
+        "decision": {
+            "status": (
+                "keep_recent_installment_behaviour"
+                if keep
+                else "reject_recent_installment_behaviour"
+            ),
+            "rule": "keep only when both train-CV AP and validation AP improve",
+            "train_cv_average_precision_delta": cv_delta,
+            "validation_average_precision_delta": validation_delta,
+        },
+        "human_explanation": (
+            "Recent repayment windows are kept because they improve both train-CV "
+            "and validation Average Precision under the same fixed LightGBM protocol."
+            if keep
+            else "Recent repayment windows are rejected because the improvement did "
+            "not hold in both train-CV and validation."
+        ),
+        "results": results,
+    }
+
+
+def write_feature_ablation_v4(
+    baseline_snapshot: Path,
+    challenger_snapshot: Path,
+    output: Path,
+    *,
+    folds: int = 3,
+) -> Path:
+    """Write the offline v3-to-v4 recent-behaviour ablation."""
+    result = run_feature_ablation_v4(
+        baseline_snapshot, challenger_snapshot, folds=folds
+    )
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(
+        json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    return output
+
+
 def write_feature_ablation(
     baseline_snapshot: Path,
     challenger_snapshot: Path,

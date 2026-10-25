@@ -6,8 +6,8 @@
 - Fecha inicial: 2026-10-25.
 - Última actualización: 2026-10-25.
 - Responsable: `coordinator`.
-- Alcance: añadir incertidumbre bootstrap y anchors de decision-quality al
-  vertical Home Credit usando únicamente evidencia offline y predicciones de
+- Alcance: añadir incertidumbre bootstrap, anchors y una feature family reciente
+  al vertical Home Credit usando únicamente evidencia offline y predicciones de
   validation ya cacheadas.
 - Fuente normativa: `AGENTS.md`, `PLANS.md` y ExecPlan 0036.
 
@@ -29,6 +29,8 @@ entrenamiento desde la API o el navegador.
 
 - `src/cop/evaluation/uncertainty.py` para el cálculo reproducible.
 - `src/cop/evaluation/anchor.py` para el anchor `EXT_SOURCE_1/2/3`.
+- `src/cop/data/home_credit.py` para ventanas relativas de installments.
+- `scripts/materialize_home_credit_v4.py` y su ablación controlada.
 - `scripts/run_home_credit_uncertainty.py` para materializar el reporte.
 - `scripts/run_home_credit_anchor.py` para materializar el anchor.
 - `src/cop/serving/home_credit.py` para exponer el artefacto opcional.
@@ -93,6 +95,8 @@ modelos cacheados y un estado explícito en la API cuando el artefacto falta.
 - [x] Materializar uncertainty-v3 desde validation cacheada.
 - [x] Integrar API y scrollytelling Home Credit.
 - [x] Añadir tests unitarios y de contrato.
+- [x] Materializar y evaluar v4 con ventanas de installments recientes.
+- [x] Integrar v4 en el API y scrollytelling Home Credit.
 - [ ] Ejecutar revisión read-only y finisher del milestone completo.
 
 ## Hallazgos inesperados
@@ -116,6 +120,9 @@ mejora la honestidad científica sin aumentar el presupuesto de entrenamiento.
 El anchor `EXT_SOURCE_1/2/3` alcanza AP 20.64% y precision@10% 23.87% en la
 misma validation, dejando una referencia concreta para interpretar el valor
 añadido del blend y de las features agregadas.
+La feature family reciente v4 pasa de 24.893% a 25.100% en train-CV AP y de
+25.817% a 26.163% en validation AP. La mejora se conserva como evidencia de
+esta partición, no como garantía temporal.
 Pendiente de cierre formal del plan 0036; el artefacto generado no se versiona.
 
 ## Version-control allowlist
@@ -123,11 +130,17 @@ Pendiente de cierre formal del plan 0036; el artefacto generado no se versiona.
 Tracked files or directories allowed:
 
 - src/cop/evaluation/uncertainty.py
+- src/cop/data/home_credit.py
+- scripts/materialize_home_credit_v4.py
+- scripts/run_home_credit_feature_ablation_v4.py
+- src/cop/evaluation/feature_ablation.py
 - scripts/run_home_credit_uncertainty.py
 - src/cop/serving/home_credit.py
 - app/web/home/academic.js
 - app/web/index.html
 - tests/unit/test_uncertainty.py
+- tests/unit/data/test_home_credit.py
+- tests/unit/test_feature_ablation.py
 - tests/unit/test_anchor.py
 - tests/integration/test_api.py
 - docs/plans/0042-home-credit-validation-uncertainty.md
@@ -142,4 +155,4 @@ Generated artifacts forbidden:
 
 Expected commit message:
 
-- feat(home-credit): add bounded validation uncertainty evidence
+- feat(home-credit): add bounded feature evidence and uncertainty
