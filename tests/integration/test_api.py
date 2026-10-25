@@ -145,7 +145,7 @@ def test_health_and_static_frontend() -> None:
     assert "/assets/uci/controller.js?v=uci-2" in frontend.text
     assert "/assets/home/overview.js?v=home-2" in frontend.text
     assert "/assets/home/eda.js?v=home-2" in frontend.text
-    assert "/assets/home/academic.js?v=home-3" in frontend.text
+    assert "/assets/home/academic.js?v=home-4" in frontend.text
     assert "/assets/home/controller.js?v=home-2" in frontend.text
     assert 'href="/assets/styles.css?v=home-layout-86"' in frontend.text
     assert 'class="model-contract-flow"' in frontend.text
@@ -222,7 +222,7 @@ def test_health_and_static_frontend() -> None:
         'chapters.forEach(chapter=>chapter.classList.add("is-visible"))'
         in request("GET", "/assets/home/controller.js?v=home-2").text
     )
-    home_academic = request("GET", "/assets/home/academic.js?v=home-3")
+    home_academic = request("GET", "/assets/home/academic.js?v=home-4")
     assert "testUnopened" in home_academic.text
     assert "iteration-result-line" in home_academic.text
     assert "home-v3-uncertainty-chart" in home_academic.text
