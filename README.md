@@ -21,6 +21,8 @@ Implemented and verified in the repository:
 - public anonymized UCI baseline with train/validation development and a closed final test;
 - Home Credit cached academic artifacts for feature engineering, ablation, cross-validation, tuning, classical challengers, policy analysis, and the MLP milestone;
 - Home Credit v3 cached evidence for leakage-safe feature families, multi-model Optuna search, OOF probabilities, calibration, capacity, error/segment analysis, and an OOF LightGBM/XGBoost blend;
+- bounded bootstrap uncertainty for cached validation Average Precision and review-capacity estimates, shown in the Home Credit model-development story;
+- a strong `EXT_SOURCE_1/2/3` anchor comparison showing whether engineered features add signal beyond a compact reference;
 - FastAPI endpoints and an English-first static HTML/Plotly frontend with an optional `EN / ES` toggle;
 - reproducible CLI jobs, tests, linting, and type checking;
 - synthetic data generation and split utilities kept isolated from the UCI pipeline.
@@ -155,6 +157,8 @@ python3 scripts/run_home_credit_decision_quality.py
 python3 scripts/run_home_credit_ensemble_v3.py
 python3 scripts/run_home_credit_error_analysis.py
 python3 scripts/run_home_credit_stability.py
+python3 scripts/run_home_credit_uncertainty.py
+python3 scripts/run_home_credit_anchor.py
 ```
 
 The default benchmark is the lightweight reproducible MVP protocol. The
@@ -170,6 +174,11 @@ with train cross-validation, selected candidates are checked once on
 validation, and the final test remains unopened. The current local report
 records the blend and segment evidence as academic analysis, not as a lending
 model or production champion.
+
+The uncertainty report uses 250 stratified bootstrap resamples of frozen
+validation predictions by default. Its intervals describe uncertainty on this
+validation population; overlapping intervals are not evidence of a conclusive
+model win, and the job does not retrain models or inspect the final test.
 
 Reproduction requires the recorded dataset fingerprint, feature version, split seed, experiment seed, and model parameters. The final test remains closed during development.
 

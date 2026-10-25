@@ -22,6 +22,53 @@ function renderHomeV3DiagnosticCharts(v3, homePlot) {
     hovertemplate: "%{y}<br>Mean CV AP: %{x:.2%}<br>Seed spread: ±%{customdata[0]:.3%}<br>Seeds: %{customdata[1]}<extra></extra>"
   }], {height: 310, margin: {l: 155, r: 75, t: 52, b: 70}, xaxis: {title: "Mean train-CV Average Precision", range: [.24, .26], tickformat: ".2%", gridcolor: "#e7edf5"}, yaxis: {autorange: "reversed", automargin: true, showgrid: false}, title: "Stability check · whiskers show variation across experiment seeds", showlegend: false}, plotConfig);
 
+  const stabilityChart = document.querySelector("#home-v3-stability-chart");
+  let uncertaintyChart = document.querySelector("#home-v3-uncertainty-chart");
+  if (!uncertaintyChart && stabilityChart) {
+    const block = document.createElement("div");
+    block.className = "home-v3-chart-block";
+    block.innerHTML = '<div class="home-v3-chart-heading"><span class="eyebrow">UNCERTAINTY</span><h3>Is the validation difference large enough to trust?</h3><p>Bootstrap intervals show how much each validation estimate changes when the observed cases are resampled. A small gap with overlapping intervals is not strong evidence of a winner.</p></div><div id="home-v3-uncertainty-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit v3 validation Average Precision uncertainty"></div>';
+    stabilityChart.closest(".home-v3-chart-block")?.after(block);
+    uncertaintyChart = block.querySelector("#home-v3-uncertainty-chart");
+  }
+  const uncertainty = v3.uncertainty || {};
+  if (uncertainty.status === "available" && uncertaintyChart) {
+    const rows = Object.entries(uncertainty.models || {});
+    homePlot("home-v3-uncertainty-chart", [{
+      type: "scatter", mode: "markers+text", x: rows.map(([, row]) => row.average_precision),
+      y: rows.map(([name]) => modelLabel(name)), text: rows.map(([, row]) => fmt(row.average_precision)),
+      textposition: "middle right", cliponaxis: false,
+      error_x: {type: "data", symmetric: false, array: rows.map(([, row]) => row.average_precision_ci_95[1] - row.average_precision), arrayminus: rows.map(([, row]) => row.average_precision - row.average_precision_ci_95[0]), visible: true, color: "#64748b", thickness: 1, width: 6},
+      marker: {size: 12, color: rows.map(([name]) => chartColors[name] || "#64748b"), line: {width: 1, color: "#fff"}},
+      customdata: rows.map(([, row]) => row.average_precision_ci_95),
+      hovertemplate: "%{y}<br>Validation AP: %{x:.2%}<br>95% bootstrap interval: %{customdata[0]:.2%}–%{customdata[1]:.2%}<extra></extra>"
+    }], {height: 310, margin: {l: 155, r: 90, t: 52, b: 70}, xaxis: {title: "Validation Average Precision", range: [.20, .30], tickformat: ".1%", gridcolor: "#e7edf5"}, yaxis: {autorange: "reversed", automargin: true, showgrid: false}, title: "Validation uncertainty · intervals are not deployment guarantees", showlegend: false}, plotConfig);
+  } else if (uncertaintyChart) uncertaintyChart.textContent = "Validation uncertainty unavailable.";
+
+  const anchor = v3.anchor || {};
+  let anchorChart = document.querySelector("#home-v3-anchor-chart");
+  if (!anchorChart && uncertaintyChart) {
+    const block = document.createElement("div");
+    block.className = "home-v3-chart-block";
+    block.innerHTML = '<div class="home-v3-chart-heading"><span class="eyebrow">ANCHOR BASELINE</span><h3>Does the full feature set add signal?</h3><p>The prevalence is the random-order reference. The external-score anchor is a strong three-variable baseline. The wider model is useful only if it adds stable ranking or decision value beyond these references.</p></div><div id="home-v3-anchor-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit v3 feature anchor comparison"></div>';
+    uncertaintyChart.closest(".home-v3-chart-block")?.after(block);
+    anchorChart = block.querySelector("#home-v3-anchor-chart");
+  }
+  if (anchor.status === "available" && anchorChart) {
+    const blendAp = v3.ensemble?.models?.blend?.validation?.metrics?.average_precision;
+    const rows = [
+      ["Population prevalence", anchor.validation_prevalence],
+      ["EXT_SOURCE anchor", anchor.metrics.average_precision],
+      ["OOF blend", blendAp]
+    ].filter(([, value]) => Number.isFinite(Number(value)));
+    homePlot("home-v3-anchor-chart", [{
+      type: "bar", orientation: "h", y: rows.map(([name]) => name), x: rows.map(([, value]) => value),
+      text: rows.map(([, value]) => fmt(Number(value))), textposition: "outside", cliponaxis: false,
+      marker: {color: ["#94a3b8", "#64748b", chartColors.lightgbm]},
+      hovertemplate: "%{y}<br>Average Precision / prevalence: %{x:.2%}<extra></extra>"
+    }], {height: 260, margin: {l: 170, r: 75, t: 52, b: 65}, xaxis: {title: "Validation ranking signal", range: [0, .30], tickformat: ".0%", gridcolor: "#e7edf5"}, yaxis: {autorange: "reversed", automargin: true, showgrid: false}, title: "Reference ladder · more context than a model score alone", showlegend: false}, plotConfig);
+  } else if (anchorChart) anchorChart.textContent = "Feature anchor unavailable.";
+
   const resampling = v3.resampling || {};
   if (resampling.status === "available") {
     const variants = Object.entries(resampling.variants);
@@ -102,7 +149,8 @@ function renderHomeAcademic(data) {
   } else {
     const ablationRows=Object.entries(v3.feature_ablation.results).map(([name,result])=>({name,result}));
     const resampling=v3.resampling||{}; const resamplingText=resampling.status==="available"?(()=>{const base=resampling.variants.none.validation.average_precision; const smote=resampling.variants.smote_tomek.validation.average_precision; return `No SMOTE-Tomek improvement · ${fmt(base)} → ${fmt(smote)}`;})():"Resampling comparison unavailable";
-    v3Element.innerHTML=`<h3>How was the model improved?</h3><div class="reproducibility-grid"><div class="metadata-cell"><span class="metadata-label">Feature version</span><b class="metadata-value mono">${v3.feature_version} · ${v3.feature_count} features</b></div><div class="metadata-cell"><span class="metadata-label">Selection metric</span><b class="metadata-value">Train-CV Average Precision</b></div><div class="metadata-cell"><span class="metadata-label">Tuning</span><b class="metadata-value">Optuna · ${v3.benchmark.reproducibility.cross_validation_folds} folds</b></div><div class="metadata-cell"><span class="metadata-label">Test</span><b class="metadata-value">${v3.test_status}</b></div></div><p>Feature families are compared before model tuning. The tuned candidate is selected from train out-of-fold evidence, then validation is checked once. ${v3.human_explanation}</p><div class="benchmark-results"><div class="benchmark-result"><span>OOF blend weight</span><b>LightGBM ${Number(v3.ensemble.models.blend.selection.selected.lightgbm_weight).toFixed(2)} · XGBoost ${Number(v3.ensemble.models.blend.selection.selected.xgboost_weight).toFixed(2)}</b></div><div class="benchmark-result"><span>Blend validation AP</span><b>${fmt(v3.ensemble.models.blend.validation.metrics.average_precision)}</b></div><div class="benchmark-result"><span>Error review</span><b>${v3.error_analysis.evidence.errors.false_positives.toLocaleString()} false positives · ${v3.error_analysis.evidence.errors.false_negatives.toLocaleString()} false negatives</b></div><div class="benchmark-result"><span>Seed stability</span><b>XGBoost mean CV AP ${fmt(v3.stability.models.xgboost.mean_average_precision)} ± ${fmt(v3.stability.models.xgboost.std_average_precision)}</b></div><div class="benchmark-result"><span>Resampling check</span><b>${resamplingText}</b></div></div>`;
+    const uncertaintyVerdict = v3.uncertainty?.comparisons?.some(item => item.verdict === "not_conclusive") ? "Small AP gaps are not conclusive when validation intervals overlap." : "The cached intervals separate the compared candidates.";
+    v3Element.innerHTML=`<h3>How was the model improved?</h3><div class="reproducibility-grid"><div class="metadata-cell"><span class="metadata-label">Feature version</span><b class="metadata-value mono">${v3.feature_version} · ${v3.feature_count} features</b></div><div class="metadata-cell"><span class="metadata-label">Selection metric</span><b class="metadata-value">Train-CV Average Precision</b></div><div class="metadata-cell"><span class="metadata-label">Tuning</span><b class="metadata-value">Optuna · ${v3.benchmark.reproducibility.cross_validation_folds} folds</b></div><div class="metadata-cell"><span class="metadata-label">Test</span><b class="metadata-value">${v3.test_status}</b></div></div><p>Feature families are compared before model tuning. The tuned candidate is selected from train out-of-fold evidence, then validation is checked once. ${v3.human_explanation} ${uncertaintyVerdict}</p><div class="benchmark-results"><div class="benchmark-result"><span>OOF blend weight</span><b>LightGBM ${Number(v3.ensemble.models.blend.selection.selected.lightgbm_weight).toFixed(2)} · XGBoost ${Number(v3.ensemble.models.blend.selection.selected.xgboost_weight).toFixed(2)}</b></div><div class="benchmark-result"><span>Blend validation AP</span><b>${fmt(v3.ensemble.models.blend.validation.metrics.average_precision)}</b></div><div class="benchmark-result"><span>Error review</span><b>${v3.error_analysis.evidence.errors.false_positives.toLocaleString()} false positives · ${v3.error_analysis.evidence.errors.false_negatives.toLocaleString()} false negatives</b></div><div class="benchmark-result"><span>Seed stability</span><b>XGBoost mean CV AP ${fmt(v3.stability.models.xgboost.mean_average_precision)} ± ${fmt(v3.stability.models.xgboost.std_average_precision)}</b></div><div class="benchmark-result"><span>Resampling check</span><b>${resamplingText}</b></div></div>`;
     const ablationValues=ablationRows.map(row=>row.result.validation.average_precision); const ablationMin=Math.min(...ablationValues); const ablationMax=Math.max(...ablationValues); const ablationPad=Math.max((ablationMax-ablationMin)*.35,.0025);
     homePlot("home-v3-ablation-chart",[{type:"scatter",mode:"markers+text",x:ablationValues,y:ablationRows.map(row=>row.name),text:ablationValues.map(value=>fmt(value)),textposition:"middle right",cliponaxis:false,marker:{size:11,color:ablationRows.map(row=>row.name==="all_v3"?"#2563eb":"#94a3b8"),line:{width:1,color:"#fff"}},customdata:ablationRows.map(row=>[row.result.feature_count,row.result.cross_validation.average_precision,row.result.cross_validation_std.average_precision]),hovertemplate:"%{y}<br>Validation AP: %{x:.2%}<br>Features: %{customdata[0]}<br>Train-CV AP: %{customdata[1]:.2%} ± %{customdata[2]:.2%}<extra></extra>"}],{height:Math.max(320,ablationRows.length*42),margin:{l:190,r:75,t:52,b:70},xaxis:{title:"Validation Average Precision · v2 baseline vs v3 families",range:[Math.max(0,ablationMin-ablationPad),Math.min(1,ablationMax+ablationPad)],tickformat:".2%",gridcolor:"#e7edf5"},yaxis:{autorange:"reversed",automargin:true,showgrid:false},title:"Feature-family ablation · every row is a controlled comparison",showlegend:false},plotConfig);
     const benchmarkRows=Object.entries(v3.benchmark.models).filter(([,row])=>row.status==="available").map(([name,row])=>({name,row}));

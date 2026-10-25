@@ -403,6 +403,8 @@ class HomeCreditService:
             for name, filename in required.items()
         }
         resampling_path = self._v3_run_directory / "resampling-comparison-v3.json"
+        uncertainty_path = self._v3_run_directory / "uncertainty-v3.json"
+        anchor_path = self._v3_run_directory / "ext-source-anchor-v3.json"
         missing = [name for name, path in paths.items() if not path.exists()]
         if missing:
             return {
@@ -428,6 +430,22 @@ class HomeCreditService:
                 else {
                     "status": "unavailable",
                     "reason": "The resampling comparison has not been materialized.",
+                }
+            ),
+            "uncertainty": (
+                _json(uncertainty_path)
+                if uncertainty_path.exists()
+                else {
+                    "status": "unavailable",
+                    "reason": "Validation uncertainty has not been materialized.",
+                }
+            ),
+            "anchor": (
+                _json(anchor_path)
+                if anchor_path.exists()
+                else {
+                    "status": "unavailable",
+                    "reason": "The EXT_SOURCE anchor has not been materialized.",
                 }
             ),
             "human_explanation": (

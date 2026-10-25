@@ -145,7 +145,7 @@ def test_health_and_static_frontend() -> None:
     assert "/assets/uci/controller.js?v=uci-2" in frontend.text
     assert "/assets/home/overview.js?v=home-2" in frontend.text
     assert "/assets/home/eda.js?v=home-2" in frontend.text
-    assert "/assets/home/academic.js?v=home-2" in frontend.text
+    assert "/assets/home/academic.js?v=home-3" in frontend.text
     assert "/assets/home/controller.js?v=home-2" in frontend.text
     assert 'href="/assets/styles.css?v=home-layout-86"' in frontend.text
     assert 'class="model-contract-flow"' in frontend.text
@@ -222,9 +222,11 @@ def test_health_and_static_frontend() -> None:
         'chapters.forEach(chapter=>chapter.classList.add("is-visible"))'
         in request("GET", "/assets/home/controller.js?v=home-2").text
     )
-    home_academic = request("GET", "/assets/home/academic.js?v=home-2")
+    home_academic = request("GET", "/assets/home/academic.js?v=home-3")
     assert "testUnopened" in home_academic.text
     assert "iteration-result-line" in home_academic.text
+    assert "home-v3-uncertainty-chart" in home_academic.text
+    assert "home-v3-anchor-chart" in home_academic.text
     assert "function persistDataset(target)" in uci_controller.text
     assert 'searchParams.set("dataset"' in uci_controller.text
     assert 'xanchor:"center"' in home_academic.text
@@ -359,6 +361,15 @@ def test_read_only_analytical_endpoints_keep_test_closed() -> None:
     assert academic["v3_model_improvement"]["stability"]["seed_count"] == 2
     assert academic["v3_model_improvement"]["resampling"]["status"] == "available"
     assert academic["v3_model_improvement"]["resampling"]["test_status"] == "unopened"
+    uncertainty = academic["v3_model_improvement"]["uncertainty"]
+    assert uncertainty["status"] == "available"
+    assert uncertainty["test_status"] == "unopened"
+    assert uncertainty["resamples"] == 250
+    assert uncertainty["models"]["lightgbm"]["average_precision_ci_95"][0] < (
+        uncertainty["models"]["lightgbm"]["average_precision"]
+    )
+    assert academic["v3_model_improvement"]["anchor"]["status"] == "available"
+    assert academic["v3_model_improvement"]["anchor"]["feature_count"] == 3
     decision_quality = academic["v3_model_improvement"]["decision_quality"]
     assert set(decision_quality["models"]) == {
         "logistic_regression",

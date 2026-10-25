@@ -1,0 +1,145 @@
+# ExecPlan 0042: Home Credit validation uncertainty
+
+## Estado del documento
+
+- Estado: activo.
+- Fecha inicial: 2026-10-25.
+- Última actualización: 2026-10-25.
+- Responsable: `coordinator`.
+- Alcance: añadir incertidumbre bootstrap y anchors de decision-quality al
+  vertical Home Credit usando únicamente evidencia offline y predicciones de
+  validation ya cacheadas.
+- Fuente normativa: `AGENTS.md`, `PLANS.md` y ExecPlan 0036.
+
+## Propósito y resultado observable
+
+El portfolio debe distinguir una mejora aparente de una diferencia respaldada
+por evidencia. La aplicación mostrará intervalos bootstrap de Average Precision
+para los candidatos Home Credit, con el split, semilla, número de resamples y
+la advertencia de que no representan robustez temporal o productiva. También
+mostrará un anchor de tres variables para medir la señal añadida por features.
+
+## Base verificada
+
+El repositorio ya contiene predicciones de validation de v3, estabilidad con
+dos seeds, capacity analysis y una UI Home Credit cache-backed. No se ejecuta
+entrenamiento desde la API o el navegador.
+
+## Alcance
+
+- `src/cop/evaluation/uncertainty.py` para el cálculo reproducible.
+- `src/cop/evaluation/anchor.py` para el anchor `EXT_SOURCE_1/2/3`.
+- `scripts/run_home_credit_uncertainty.py` para materializar el reporte.
+- `scripts/run_home_credit_anchor.py` para materializar el anchor.
+- `src/cop/serving/home_credit.py` para exponer el artefacto opcional.
+- `app/web/home/academic.js` y `app/web/index.html` para el beat visual.
+- tests unitarios e integración.
+
+## Fuera de alcance
+
+- Abrir el test final.
+- Reentrenar modelos o aumentar el presupuesto de Optuna.
+- Declarar un champion o una decisión crediticia automática.
+- Cambiar el vertical UCI.
+- Añadir MLflow, DVC, una API de entrenamiento o despliegue.
+
+## Decisiones
+
+### Aceptadas y aplicables
+
+- AP es la métrica primaria de ranking para este target desbalanceado.
+- Validation se evalúa sobre predicciones congeladas; el test permanece cerrado.
+- El bootstrap usa un presupuesto fijo de 250 resamples y un único worker.
+
+### Pendientes
+
+- Aceptación de un umbral estadístico para declarar una mejora.
+- Número definitivo de seeds y método de bootstrap para un informe posterior.
+
+### Propuestas
+
+- Presentar intervalos solapados como “no concluyente” y no como una victoria.
+- Usar capacity, calibration y error cost como dimensiones separadas de AP.
+
+## Seguridad y restricciones
+
+El reporte no contiene filas individuales ni predicciones. Sólo se materializan
+agregados de validation. Los artefactos de `runs/` permanecen fuera del commit.
+
+## Plan de ejecución
+
+1. Implementar el bootstrap estratificado sobre predicciones cacheadas.
+2. Materializar el JSON con `COP_NUM_THREADS=1` por defecto.
+3. Exponer estado disponible/no disponible desde Home Credit.
+4. Añadir un chart de incertidumbre al capítulo v3 sin mezclar UCI.
+5. Ejecutar tests, lint, tipos y una comprobación del contrato API.
+
+## Validación y criterios de aceptación
+
+```bash
+.venv/bin/python scripts/run_home_credit_uncertainty.py --resamples 250
+.venv/bin/pytest -q tests/unit/test_uncertainty.py tests/integration/test_api.py
+.venv/bin/ruff check src tests scripts
+.venv/bin/mypy src tests
+git diff --check
+```
+
+El resultado debe contener `test_status: unopened`, intervalos para los
+modelos cacheados y un estado explícito en la API cuando el artefacto falta.
+
+## Registro de progreso
+
+- [x] Implementar cálculo bootstrap reproducible y acotado.
+- [x] Materializar uncertainty-v3 desde validation cacheada.
+- [x] Integrar API y scrollytelling Home Credit.
+- [x] Añadir tests unitarios y de contrato.
+- [ ] Ejecutar revisión read-only y finisher del milestone completo.
+
+## Hallazgos inesperados
+
+El modelo blend y los candidatos clásicos tienen intervalos de AP ampliamente
+solapados en validation; por tanto la UI debe evitar presentar décimas de AP
+como una mejora concluyente.
+
+## Registro de decisiones del plan
+
+- 2026-10-25 — Se eligió bootstrap estratificado sobre predicciones existentes
+  para mejorar evidencia sin reentrenar ni consumir recursos de una búsqueda
+  adicional.
+
+## Resultados y retrospectiva
+
+El reporte local de 250 resamples produjo intervalos solapados para blend,
+LightGBM, XGBoost y CatBoost. En particular, blend obtuvo AP 25.89% y LightGBM
+25.83%, pero la diferencia no se presenta como una victoria concluyente. Esto
+mejora la honestidad científica sin aumentar el presupuesto de entrenamiento.
+El anchor `EXT_SOURCE_1/2/3` alcanza AP 20.64% y precision@10% 23.87% en la
+misma validation, dejando una referencia concreta para interpretar el valor
+añadido del blend y de las features agregadas.
+Pendiente de cierre formal del plan 0036; el artefacto generado no se versiona.
+
+## Version-control allowlist
+
+Tracked files or directories allowed:
+
+- src/cop/evaluation/uncertainty.py
+- scripts/run_home_credit_uncertainty.py
+- src/cop/serving/home_credit.py
+- app/web/home/academic.js
+- app/web/index.html
+- tests/unit/test_uncertainty.py
+- tests/unit/test_anchor.py
+- tests/integration/test_api.py
+- docs/plans/0042-home-credit-validation-uncertainty.md
+
+Generated artifacts forbidden:
+
+- runs/
+- data/
+- models/
+- reports/
+- .venv/
+
+Expected commit message:
+
+- feat(home-credit): add bounded validation uncertainty evidence
