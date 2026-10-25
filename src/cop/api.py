@@ -77,6 +77,17 @@ def get_home_credit_service() -> HomeCreditService:
             (PROJECT_ROOT / "runs/home-credit-static-v2").glob("*/results.json")
         )
         comparison_run = comparison_runs[-1].parent if comparison_runs else None
+    v3_snapshot = _project_path(
+        os.environ.get(
+            "COP_HOME_CREDIT_V3_SNAPSHOT", "data/processed/home-credit-static-v3"
+        )
+    )
+    configured_v3_run = os.environ.get("COP_HOME_CREDIT_V3_RUN")
+    v3_run = (
+        _project_path(configured_v3_run)
+        if configured_v3_run
+        else PROJECT_ROOT / "runs/home-credit-static-v3"
+    )
     return HomeCreditService(
         snapshot,
         run,
@@ -84,6 +95,8 @@ def get_home_credit_service() -> HomeCreditService:
             comparison_snapshot if comparison_run is not None else None
         ),
         comparison_run_directory=comparison_run,
+        v3_snapshot_directory=v3_snapshot if v3_run.exists() else None,
+        v3_run_directory=v3_run if v3_run.exists() else None,
     )
 
 

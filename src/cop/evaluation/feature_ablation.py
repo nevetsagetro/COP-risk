@@ -7,6 +7,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+from cop.data.home_credit import HOME_CREDIT_ENGINEERED_FEATURES_V3
 from cop.evaluation.binary import binary_classification_metrics
 from cop.evaluation.home_credit import _build_candidate, _candidate_cv
 from cop.training.home_credit import (
@@ -125,6 +126,120 @@ def run_feature_ablation(
         },
         "results": results,
     }
+
+
+def feature_families_v3(
+    baseline_columns: tuple[str, ...], challenger_columns: tuple[str, ...]
+) -> dict[str, tuple[str, ...]]:
+    """Return isolated v3 additions relative to the frozen v2 contract."""
+    additions = [
+        column for column in challenger_columns if column not in baseline_columns
+    ]
+    families = {
+        "financial_scale": {
+            "APP_CREDIT_TERM_MONTHS",
+            "APP_GOODS_INCOME_RATIO",
+            "APP_ANNUITY_CREDIT_RATIO",
+        },
+        "stabilised_amounts": {
+            "LOG_AMT_INCOME_TOTAL",
+            "LOG_AMT_CREDIT",
+            "LOG_AMT_ANNUITY",
+            "LOG_BUREAU_DEBT_SUM",
+            "LOG_PREVIOUS_CREDIT_SUM",
+        },
+        "missingness": {"APPLICATION_MISSING_COUNT", "HISTORY_MISSING_COUNT"},
+        "bureau_behaviour": {"BUREAU_DEBT_PER_ACTIVE"},
+        "previous_applications": {
+            "PREVIOUS_REFUSAL_APPROVAL_RATIO",
+            "PREVIOUS_RECENCY_DAYS",
+        },
+        "installment_behaviour": {
+            "INSTALLMENT_SHORTFALL_RATE",
+            "INSTALLMENT_PAYMENT_INCOME_RATIO",
+        },
+        "external_score_interactions": {
+            "EXT_SOURCE_MEAN_CREDIT_RATIO",
+            "EXT_SOURCE_MEAN_INCOME_RATIO",
+        },
+    }
+    result: dict[str, tuple[str, ...]] = {"baseline_v2": baseline_columns}
+    for name, members in families.items():
+        selected = tuple(column for column in additions if column in members)
+        if selected:
+            result[name] = baseline_columns + selected
+    result["all_v3"] = tuple(challenger_columns)
+    expected = set(HOME_CREDIT_ENGINEERED_FEATURES_V3)
+    if set(additions) != expected:
+        raise ValueError(
+            "v3 challenger contains unexpected or incomplete engineered features"
+        )
+    return result
+
+
+def run_feature_ablation_v3(
+    baseline_snapshot: Path,
+    challenger_snapshot: Path,
+    *,
+    folds: int = 3,
+) -> dict[str, Any]:
+    """Compare v3 feature families against the immutable v2 snapshot."""
+    baseline = load_static_development_data(baseline_snapshot)
+    challenger = load_static_development_data(challenger_snapshot)
+    if not baseline.train["SK_ID_CURR"].equals(challenger.train["SK_ID_CURR"]):
+        raise ValueError("v2 and v3 train entities are not aligned")
+    if not baseline.validation["SK_ID_CURR"].equals(
+        challenger.validation["SK_ID_CURR"]
+    ):
+        raise ValueError("v2 and v3 validation entities are not aligned")
+    families = feature_families_v3(baseline.feature_columns, challenger.feature_columns)
+    results = {
+        name: _evaluate(challenger, columns, folds=folds)
+        for name, columns in families.items()
+    }
+    return {
+        "authorized_use": "academic_static_benchmark_only",
+        "test_status": "unopened",
+        "fit_split": "train",
+        "evaluation_split": "validation",
+        "selection_split": "train_cross_validation",
+        "primary_metric": "average_precision",
+        "folds": folds,
+        "experiment_seed": HOME_CREDIT_EXPERIMENT_SEED,
+        "model": "lightgbm",
+        "parameters": FEATURE_ABLATION_PARAMETERS,
+        "feature_versions": {"baseline": "features-v2", "challenger": "features-v3"},
+        "hypotheses": {
+            "financial_scale": "Relative application scale captures affordability.",
+            "stabilised_amounts": "Log transforms reduce monetary skew.",
+            "missingness": "Observed data availability may carry signal.",
+            "bureau_behaviour": "Debt concentration adds context to totals.",
+            "previous_applications": "Prior outcomes and recency add history.",
+            "installment_behaviour": "Payment shortfall captures repayment context.",
+            "external_score_interactions": (
+                "External scores are interpreted relative to application scale."
+            ),
+        },
+        "results": results,
+    }
+
+
+def write_feature_ablation_v3(
+    baseline_snapshot: Path,
+    challenger_snapshot: Path,
+    output: Path,
+    *,
+    folds: int = 3,
+) -> Path:
+    """Write the offline v2→v3 ablation report."""
+    result = run_feature_ablation_v3(
+        baseline_snapshot, challenger_snapshot, folds=folds
+    )
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(
+        json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    return output
 
 
 def write_feature_ablation(

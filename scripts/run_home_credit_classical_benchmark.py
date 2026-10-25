@@ -5,10 +5,14 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from cop.evaluation.classical_benchmark_v2 import write_classical_benchmark
+from cop.runtime import configure_local_threads
 
 
 def main() -> int:
+    # Configure before importing numerical model modules.
+    configure_local_threads()
+    from cop.evaluation.classical_benchmark_v2 import write_classical_benchmark
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--snapshot", type=Path, default=Path("data/processed/home-credit-static-v2")

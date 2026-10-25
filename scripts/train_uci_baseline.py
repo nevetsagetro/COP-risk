@@ -6,7 +6,11 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from cop.training.uci_baseline import finalize_test, train_development
+from cop.runtime import configure_local_threads
+
+configure_local_threads()
+
+from cop.training.uci_baseline import finalize_test, train_development  # noqa: E402
 
 DEFAULT_CONFIG = Path("configs/training/uci-baseline.yaml")
 

@@ -1,3 +1,4 @@
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -8,6 +9,7 @@ from cop.data.home_credit import (
     aggregate_previous_applications,
     build_static_feature_frame,
     build_static_feature_frame_v2,
+    build_static_feature_frame_v3,
     stable_entity_split,
 )
 
@@ -122,6 +124,54 @@ def test_feature_engineering_v2_preserves_baseline_and_adds_ratios() -> None:
     assert row["BUREAU_DEBT_CREDIT_RATIO"] == pytest.approx(0.5)
     assert row["PREVIOUS_APPROVAL_RATE"] == pytest.approx(1.0)
     assert row["INSTALLMENT_PAYMENT_COVERAGE"] == pytest.approx(0.8)
+
+
+def test_feature_engineering_v3_adds_safe_transform_and_missingness_families() -> None:
+    application = _application()
+    application.loc[0, "EXT_SOURCE_1"] = None
+    application.loc[0, "AMT_ANNUITY"] = 100.0
+    application.loc[0, "AMT_CREDIT"] = 1200.0
+    bureau = pd.DataFrame(
+        {
+            "SK_ID_CURR": [10],
+            "CREDIT_ACTIVE": ["Active"],
+            "DAYS_CREDIT": [-10],
+            "CREDIT_DAY_OVERDUE": [1],
+            "AMT_CREDIT_SUM": [100],
+            "AMT_CREDIT_SUM_DEBT": [50],
+        }
+    )
+    previous = pd.DataFrame(
+        {
+            "SK_ID_CURR": [10],
+            "DAYS_DECISION": [-2],
+            "NAME_CONTRACT_STATUS": ["Approved"],
+            "AMT_CREDIT": [100],
+        }
+    )
+    installments = pd.DataFrame(
+        {
+            "SK_ID_CURR": [10],
+            "DAYS_INSTALMENT": [-4],
+            "DAYS_ENTRY_PAYMENT": [-3],
+            "AMT_INSTALMENT": [100],
+            "AMT_PAYMENT": [80],
+        }
+    )
+
+    result = build_static_feature_frame_v3(
+        application,
+        bureau=bureau,
+        previous_applications=previous,
+        installments=installments,
+    )
+
+    row = result.loc[result["SK_ID_CURR"] == 10].iloc[0]
+    assert row["APP_CREDIT_TERM_MONTHS"] == pytest.approx(12.0)
+    assert row["LOG_AMT_CREDIT"] == pytest.approx(np.log1p(1200.0))
+    assert row["APPLICATION_MISSING_COUNT"] >= 1
+    assert row["BUREAU_DEBT_PER_ACTIVE"] == pytest.approx(50.0)
+    assert row["PREVIOUS_RECENCY_DAYS"] == pytest.approx(2.0)
 
 
 def test_aggregators_require_contract_columns() -> None:

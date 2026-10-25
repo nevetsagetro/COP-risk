@@ -20,6 +20,7 @@ Implemented and verified in the repository:
 - Python package and local API under `src/cop`;
 - public anonymized UCI baseline with train/validation development and a closed final test;
 - Home Credit cached academic artifacts for feature engineering, ablation, cross-validation, tuning, classical challengers, policy analysis, and the MLP milestone;
+- Home Credit v3 cached evidence for leakage-safe feature families, multi-model Optuna search, OOF probabilities, calibration, capacity, error/segment analysis, and an OOF LightGBM/XGBoost blend;
 - FastAPI endpoints and an English-first static HTML/Plotly frontend with an optional `EN / ES` toggle;
 - reproducible CLI jobs, tests, linting, and type checking;
 - synthetic data generation and split utilities kept isolated from the UCI pipeline.
@@ -128,7 +129,49 @@ Home Credit experiments are executed offline and cached:
 - review-capacity policy analysis;
 - cached MLP challenger evidence as a separate intermediate milestone.
 
+The v3 improvement chain is also offline and cache-backed:
+
+```bash
+python3 scripts/materialize_home_credit_v3.py
+python3 scripts/run_home_credit_feature_ablation_v3.py
+python3 scripts/run_home_credit_model_benchmark_v3.py
+python3 scripts/run_home_credit_resampling_comparison.py
+python3 scripts/run_home_credit_decision_quality.py
+python3 scripts/run_home_credit_ensemble_v3.py
+python3 scripts/run_home_credit_error_analysis.py
+python3 scripts/run_home_credit_stability.py
+```
+
+The default benchmark is the lightweight reproducible MVP protocol. The
+fold-safe SMOTE-Tomek comparison is available as an explicit longer run:
+
+```bash
+python3 scripts/run_home_credit_model_benchmark_v3.py \
+  --include-smote-tomek
+```
+
+The browser reads the resulting reports only. Feature families are selected
+with train cross-validation, selected candidates are checked once on
+validation, and the final test remains unopened. The current local report
+records the blend and segment evidence as academic analysis, not as a lending
+model or production champion.
+
 Reproduction requires the recorded dataset fingerprint, feature version, split seed, experiment seed, and model parameters. The final test remains closed during development.
+
+### Local compute guard
+
+Offline experiments default to one numerical thread so a benchmark cannot
+silently consume every CPU core. This applies before NumPy, scikit-learn,
+LightGBM, XGBoost, CatBoost, or PyTorch are imported; model estimators and
+SMOTE-Tomek also use explicit single-worker settings. For a deliberate local
+run, set a bounded value explicitly, for example:
+
+```bash
+COP_NUM_THREADS=2 python3 scripts/run_home_credit_model_benchmark_v3.py
+```
+
+The browser never trains a model. It reads the cached reports produced by
+these commands, so normal app usage remains lightweight.
 
 ### Academic model lab
 

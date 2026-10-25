@@ -362,6 +362,17 @@ def test_check_rejects_more_model_and_secret_artifacts(
     assert "forbidden path" in report.error or "probable secret" in report.error
 
 
+def test_check_allows_model_named_python_source(git_repo: Path) -> None:
+    plan = _write_plan(git_repo, ["plan.md", "run_home_credit_model.py"])
+    (git_repo / "run_home_credit_model.py").write_text(
+        "def main() -> None:\n    pass\n", encoding="utf-8"
+    )
+
+    report = _finish(git_repo, plan, "check")
+
+    assert report.ok
+
+
 def test_failed_stage_preflight_preserves_real_index(git_repo: Path) -> None:
     plan = _write_plan(git_repo, ["plan.md", "bad.py"])
     (git_repo / "bad.py").write_text("VALUE = 1   \n", encoding="utf-8")

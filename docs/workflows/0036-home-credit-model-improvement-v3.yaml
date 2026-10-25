@@ -1,0 +1,261 @@
+workflow_version: 1
+workflow_id: home-credit-model-improvement-v3
+language: en
+project: COP Home Credit Model Improvement v3
+objective: >-
+  Improve the cached Home Credit academic benchmark through leakage-safe
+  feature engineering, train-CV Optuna search, calibration, decision-quality
+  analysis, permitted-segment errors, OOF blending, and Home Credit-only
+  scrollytelling evidence. The browser never trains or opens test.
+status: active
+waves:
+  - id: wave-01-v3-contract
+    name: v3 contract and reproducibility gate
+    purpose: Freeze the experiment boundary before changing features or models.
+    exit_criteria:
+      - v0 and v2 artifacts remain immutable and addressable.
+      - v3 schema, availability rules, denominator handling, and seed contract are documented.
+      - Dependency and compute-budget decisions are recorded before execution.
+      - A test-closed guard and report schema are covered by tests.
+    tasks:
+      - id: HC36-001
+        title: Define v3 feature catalog and hypotheses
+        agent: data_ml
+        depends_on: []
+        allowed_paths: [docs/plans/, docs/datasets/, src/cop/data/, tests/]
+        prohibited_paths: [data/, runs/, app/web/]
+        status: complete_pending_review
+      - id: HC36-002
+        title: Define benchmark, OOF, calibration, segment, and blend report contracts
+        agent: mlops
+        depends_on: []
+        allowed_paths: [docs/plans/, src/cop/evaluation/, src/cop/serving/, tests/]
+        prohibited_paths: [data/, runs/, app/web/]
+        status: complete_pending_review
+      - id: HC36-003
+        title: Review dependency, compute budget, and test-closure gates
+        agent: reviewer
+        depends_on: [HC36-001, HC36-002]
+        allowed_paths: [docs/, src/, tests/]
+        prohibited_paths: [data/, runs/, .git/]
+        status: ready
+  - id: wave-02-feature-v3
+    name: Feature Engineering v3 and ablation
+    purpose: Add explainable feature families and measure each contribution independently.
+    exit_criteria:
+      - Ratios, logs, missingness, recency/aggregates, and interactions are versioned and leakage-tested.
+      - Every family has a baseline comparison and a decision, including rejected changes.
+      - The best admitted snapshot is selected only with train-CV evidence before validation.
+    tasks:
+      - id: HC36-004
+        title: Implement financial ratios and safe log transforms
+        agent: data_ml
+        depends_on: [HC36-003]
+        allowed_paths: [src/cop/data/, src/cop/features/, scripts/, tests/]
+        prohibited_paths: [data/, runs/, src/cop/api.py, app/web/]
+        status: blocked_on_HC36-003
+      - id: HC36-005
+        title: Implement missingness, recency, aggregation, and interaction families
+        agent: data_ml
+        depends_on: [HC36-004]
+        allowed_paths: [src/cop/data/, src/cop/features/, scripts/, tests/]
+        prohibited_paths: [data/, runs/, src/cop/api.py, app/web/]
+        status: blocked_on_HC36-004
+      - id: HC36-006
+        title: Run v3 family ablations and write negative findings
+        agent: data_ml
+        depends_on: [HC36-005]
+        allowed_paths: [src/cop/evaluation/, src/cop/training/, scripts/, tests/, docs/model-cards/]
+        prohibited_paths: [data/, runs/, app/web/]
+        status: blocked_on_HC36-005
+      - id: HC36-007
+        title: Review feature availability and leakage evidence
+        agent: reviewer
+        depends_on: [HC36-006]
+        allowed_paths: [docs/, src/cop/data/, src/cop/evaluation/, tests/]
+        prohibited_paths: [data/, runs/, .git/]
+        status: blocked_on_HC36-006
+  - id: wave-03-optuna-benchmark
+    name: Optuna multi-model benchmark
+    purpose: Tune candidates on train-CV and preserve the full search trace.
+    exit_criteria:
+      - Logistic Regression, LightGBM, XGBoost, and CatBoost are represented when dependency gates pass.
+      - Class weighting is in the default search; the optional SMOTE-Tomek
+        challenger is fold-safe when explicitly enabled.
+      - OOF AP selects candidates; validation is evaluated only after protocol freeze.
+      - Trial parameters, seeds, folds, runtime, and rejection reasons are cached.
+    tasks:
+      - id: HC36-008
+        title: Implement seeded Optuna objective and trial artifact schema
+        agent: mlops
+        depends_on: [HC36-007]
+        allowed_paths: [src/cop/evaluation/, src/cop/training/, scripts/, configs/, tests/]
+        prohibited_paths: [data/, runs/, app/web/]
+        status: blocked_on_HC36-007
+      - id: HC36-009
+        title: Run classical model search with fold-safe weighting and resampling
+        agent: data_ml
+        depends_on: [HC36-008]
+        allowed_paths: [src/cop/evaluation/, src/cop/training/, scripts/, tests/, docs/model-cards/]
+        prohibited_paths: [data/, runs/, app/web/]
+        status: blocked_on_HC36-008
+      - id: HC36-010
+        title: Freeze candidate protocol and evaluate selected models on validation
+        agent: data_ml
+        depends_on: [HC36-009]
+        allowed_paths: [src/cop/evaluation/, src/cop/training/, scripts/, tests/]
+        prohibited_paths: [data/, runs/, app/web/]
+        status: blocked_on_HC36-009
+      - id: HC36-011
+        title: Review model selection and test-closure evidence
+        agent: reviewer
+        depends_on: [HC36-010]
+        allowed_paths: [docs/, src/, tests/]
+        prohibited_paths: [data/, runs/, .git/]
+        status: blocked_on_HC36-010
+  - id: wave-04-decision-quality
+    name: Calibration and decision quality
+    purpose: Show why ranking quality, probability quality, and review capacity can disagree.
+    exit_criteria:
+      - Calibration and reliability evidence is reported separately from ranking AP.
+      - Precision@capacity, recall@capacity, lift, and threshold stability are cached.
+      - No single metric is presented as an automatic operational winner.
+    tasks:
+      - id: HC36-012
+        title: Implement calibration comparison and reliability report
+        agent: data_ml
+        depends_on: [HC36-011]
+        allowed_paths: [src/cop/evaluation/, scripts/, tests/, docs/model-cards/]
+        prohibited_paths: [data/, runs/, app/web/]
+        status: blocked_on_HC36-011
+      - id: HC36-013
+        title: Implement capacity and threshold-stability analysis
+        agent: data_ml
+        depends_on: [HC36-011]
+        allowed_paths: [src/cop/evaluation/, scripts/, tests/, docs/model-cards/]
+        prohibited_paths: [data/, runs/, app/web/]
+        status: blocked_on_HC36-011
+      - id: HC36-014
+        title: Review decision-quality claims and metric explanations
+        agent: reviewer
+        depends_on: [HC36-012, HC36-013]
+        allowed_paths: [docs/, src/, tests/]
+        prohibited_paths: [data/, runs/, .git/]
+        status: blocked_on_HC36-012_HC36-013
+  - id: wave-05-errors-and-robustness
+    name: Error and permitted-segment analysis
+    purpose: Inspect where the selected candidates fail without using protected inputs.
+    exit_criteria:
+      - False positives and false negatives have aggregate, non-identifying summaries.
+      - Missingness, income, and credit-size segments have support and minimum-count rules.
+      - Stability across declared seeds/folds is visible and can reject a candidate.
+    tasks:
+      - id: HC36-015
+        title: Implement aggregate error taxonomy and case summaries
+        agent: data_ml
+        depends_on: [HC36-014]
+        allowed_paths: [src/cop/evaluation/, scripts/, tests/, docs/model-cards/]
+        prohibited_paths: [data/, runs/, app/web/]
+        status: blocked_on_HC36-014
+      - id: HC36-016
+        title: Implement permitted segment and stability reports
+        agent: monitoring
+        depends_on: [HC36-014]
+        allowed_paths: [src/cop/evaluation/, scripts/, tests/, docs/model-cards/]
+        prohibited_paths: [data/, runs/, app/web/]
+        status: blocked_on_HC36-014
+      - id: HC36-017
+        title: Review segment privacy, support, and interpretation boundaries
+        agent: reviewer
+        depends_on: [HC36-015, HC36-016]
+        allowed_paths: [docs/, src/, tests/]
+        prohibited_paths: [data/, runs/, .git/]
+        status: blocked_on_HC36-015_HC36-016
+  - id: wave-06-oof-ensemble
+    name: OOF LightGBM/XGBoost ensemble
+    purpose: Test whether complementary ranking errors improve decision evidence.
+    exit_criteria:
+      - Component probabilities and blend weights are learned from train OOF only.
+      - The blend is compared with both components on identical validation evidence.
+      - A non-improvement is recorded as a valid finding.
+    tasks:
+      - id: HC36-018
+        title: Implement OOF probability and blend-weight contract
+        agent: mlops
+        depends_on: [HC36-017]
+        allowed_paths: [src/cop/evaluation/, src/cop/training/, scripts/, tests/]
+        prohibited_paths: [data/, runs/, app/web/]
+        status: blocked_on_HC36-017
+      - id: HC36-019
+        title: Run and compare the LightGBM/XGBoost blend
+        agent: data_ml
+        depends_on: [HC36-018]
+        allowed_paths: [src/cop/evaluation/, scripts/, tests/, docs/model-cards/]
+        prohibited_paths: [data/, runs/, app/web/]
+        status: blocked_on_HC36-018
+      - id: HC36-020
+        title: Review ensemble leakage and selection evidence
+        agent: reviewer
+        depends_on: [HC36-019]
+        allowed_paths: [docs/, src/, tests/]
+        prohibited_paths: [data/, runs/, .git/]
+        status: blocked_on_HC36-019
+  - id: wave-07-story-integration
+    name: Home Credit evidence and scrollytelling integration
+    purpose: Turn every verified finding into a clear Home Credit-only research narrative.
+    exit_criteria:
+      - API serves cached v3 evidence with explicit unavailable states.
+      - Scrollytelling shows hypothesis, change, evidence, decision, and limitation per wave.
+      - Charts expose exact values, uncertainty/support, and metric definitions without overlap.
+      - UCI content and routes remain independent and unchanged.
+    tasks:
+      - id: HC36-021
+        title: Expose v3 cached reports through the Home Credit service
+        agent: mlops
+        depends_on: [HC36-020]
+        allowed_paths: [src/cop/serving/, src/cop/api.py, tests/]
+        prohibited_paths: [data/, runs/, app/web/]
+        status: blocked_on_HC36-020
+      - id: HC36-022
+        title: Add Home Credit-only story chapters and annotated charts
+        agent: frontend
+        depends_on: [HC36-021]
+        allowed_paths: [app/web/, tests/]
+        prohibited_paths: [data/, runs/, src/cop/training/, src/cop/features/]
+        status: blocked_on_HC36-021
+      - id: HC36-023
+        title: Verify Home/UCI isolation and responsive cached rendering
+        agent: reviewer
+        depends_on: [HC36-022]
+        allowed_paths: [app/web/, src/, tests/]
+        prohibited_paths: [data/, runs/, .git/]
+        status: blocked_on_HC36-022
+  - id: wave-08-closure
+    name: Scientific review and milestone closure
+    purpose: Freeze the academic report and prepare a reviewable milestone.
+    exit_criteria:
+      - Documentation describes verified capabilities only.
+      - Read-only review passes and the test remains unopened.
+      - Fixed validations and milestone finisher complete.
+    tasks:
+      - id: HC36-024
+        title: Update model card, README, and experiment narrative
+        agent: coordinator
+        depends_on: [HC36-023]
+        allowed_paths: [README.md, CHANGELOG.md, docs/model-cards/, docs/plans/]
+        prohibited_paths: [data/, runs/, app/web/]
+        status: blocked_on_HC36-023
+      - id: HC36-025
+        title: Perform final read-only scientific and product review
+        agent: reviewer
+        depends_on: [HC36-024]
+        allowed_paths: [docs/, src/, app/, tests/]
+        prohibited_paths: [data/, runs/, .git/]
+        status: blocked_on_HC36-024
+      - id: HC36-026
+        title: Run milestone validations and prepare closure
+        agent: milestone_finisher
+        depends_on: [HC36-025]
+        allowed_paths: [docs/plans/, docs/workflows/, scripts/finish_milestone.py]
+        prohibited_paths: [data/, runs/, models/, .git/]
+        status: blocked_on_HC36-025

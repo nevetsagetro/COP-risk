@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 HOME_CREDIT_TARGET = "TARGET"
@@ -12,6 +13,7 @@ HOME_CREDIT_ID = "SK_ID_CURR"
 HOME_CREDIT_SPLIT_SEED = 42
 HOME_CREDIT_FEATURE_VERSION_V0 = "features-v0"
 HOME_CREDIT_FEATURE_VERSION_V2 = "features-v2"
+HOME_CREDIT_FEATURE_VERSION_V3 = "features-v3"
 
 HOME_CREDIT_AUDIT_ONLY_COLUMNS = (
     "CODE_GENDER",
@@ -92,6 +94,26 @@ HOME_CREDIT_ENGINEERED_FEATURES_V2 = (
     "PREVIOUS_CREDIT_MEAN",
     "INSTALLMENT_LATE_RATE",
     "INSTALLMENT_PAYMENT_COVERAGE",
+)
+
+HOME_CREDIT_ENGINEERED_FEATURES_V3 = (
+    "APP_CREDIT_TERM_MONTHS",
+    "APP_GOODS_INCOME_RATIO",
+    "APP_ANNUITY_CREDIT_RATIO",
+    "LOG_AMT_INCOME_TOTAL",
+    "LOG_AMT_CREDIT",
+    "LOG_AMT_ANNUITY",
+    "LOG_BUREAU_DEBT_SUM",
+    "LOG_PREVIOUS_CREDIT_SUM",
+    "APPLICATION_MISSING_COUNT",
+    "HISTORY_MISSING_COUNT",
+    "BUREAU_DEBT_PER_ACTIVE",
+    "PREVIOUS_REFUSAL_APPROVAL_RATIO",
+    "PREVIOUS_RECENCY_DAYS",
+    "INSTALLMENT_SHORTFALL_RATE",
+    "INSTALLMENT_PAYMENT_INCOME_RATIO",
+    "EXT_SOURCE_MEAN_CREDIT_RATIO",
+    "EXT_SOURCE_MEAN_INCOME_RATIO",
 )
 
 
@@ -253,6 +275,72 @@ def add_engineered_features_v2(frame: pd.DataFrame) -> pd.DataFrame:
     return result
 
 
+def add_engineered_features_v3(frame: pd.DataFrame) -> pd.DataFrame:
+    """Add versioned, target-independent v3 features to the v2 contract.
+
+    All values are derived from the static application snapshot and historical
+    aggregates already present in ``frame``. Ratios return missing values when
+    their denominator is zero; logarithms clip non-positive values to zero
+    before applying ``log1p``. This keeps preprocessing responsible for
+    imputation while making the feature behavior deterministic.
+    """
+    result = add_engineered_features_v2(frame)
+
+    def numeric(column: str) -> pd.Series[Any]:
+        return _numeric(result, column)
+
+    def ratio(numerator: str, denominator: str) -> pd.Series[Any]:
+        denominator_values = numeric(denominator).mask(numeric(denominator) == 0)
+        return numeric(numerator) / denominator_values
+
+    def log_positive(column: str) -> pd.Series[Any]:
+        return numeric(column).clip(lower=0).map(lambda value: float(np.log1p(value)))
+
+    result["APP_CREDIT_TERM_MONTHS"] = ratio("AMT_CREDIT", "AMT_ANNUITY")
+    result["APP_GOODS_INCOME_RATIO"] = ratio("AMT_GOODS_PRICE", "AMT_INCOME_TOTAL")
+    result["APP_ANNUITY_CREDIT_RATIO"] = ratio("AMT_ANNUITY", "AMT_CREDIT")
+    result["LOG_AMT_INCOME_TOTAL"] = log_positive("AMT_INCOME_TOTAL")
+    result["LOG_AMT_CREDIT"] = log_positive("AMT_CREDIT")
+    result["LOG_AMT_ANNUITY"] = log_positive("AMT_ANNUITY")
+    result["LOG_BUREAU_DEBT_SUM"] = log_positive("BUREAU_DEBT_SUM")
+    result["LOG_PREVIOUS_CREDIT_SUM"] = log_positive("PREVIOUS_CREDIT_SUM")
+
+    application_columns = [
+        column
+        for column in HOME_CREDIT_APPLICATION_FEATURES
+        if column in result.columns
+    ]
+    history_columns = [
+        *HOME_CREDIT_DERIVED_FEATURES,
+        *HOME_CREDIT_ENGINEERED_FEATURES_V2,
+    ]
+    result["APPLICATION_MISSING_COUNT"] = (
+        result[application_columns].isna().sum(axis=1).astype(float)
+    )
+    result["HISTORY_MISSING_COUNT"] = (
+        result[[column for column in history_columns if column in result.columns]]
+        .isna()
+        .sum(axis=1)
+        .astype(float)
+    )
+    result["BUREAU_DEBT_PER_ACTIVE"] = ratio("BUREAU_DEBT_SUM", "BUREAU_ACTIVE_COUNT")
+    result["PREVIOUS_REFUSAL_APPROVAL_RATIO"] = ratio(
+        "PREVIOUS_REFUSED_COUNT", "PREVIOUS_APPROVED_COUNT"
+    )
+    result["PREVIOUS_RECENCY_DAYS"] = numeric("PREVIOUS_DAYS_DECISION_MIN").abs()
+    result["INSTALLMENT_SHORTFALL_RATE"] = ratio(
+        "INSTALLMENT_SHORTFALL_SUM", "INSTALLMENT_AMOUNT_DUE_SUM"
+    )
+    result["INSTALLMENT_PAYMENT_INCOME_RATIO"] = ratio(
+        "INSTALLMENT_PAYMENT_SUM", "AMT_INCOME_TOTAL"
+    )
+    result["EXT_SOURCE_MEAN_CREDIT_RATIO"] = ratio("EXT_SOURCE_MEAN", "AMT_CREDIT")
+    result["EXT_SOURCE_MEAN_INCOME_RATIO"] = ratio(
+        "EXT_SOURCE_MEAN", "AMT_INCOME_TOTAL"
+    )
+    return result
+
+
 def build_static_feature_frame_v2(
     application: pd.DataFrame,
     *,
@@ -262,6 +350,24 @@ def build_static_feature_frame_v2(
 ) -> pd.DataFrame:
     """Build the v0 contract and append only the versioned v2 features."""
     return add_engineered_features_v2(
+        build_static_feature_frame(
+            application,
+            bureau=bureau,
+            previous_applications=previous_applications,
+            installments=installments,
+        )
+    )
+
+
+def build_static_feature_frame_v3(
+    application: pd.DataFrame,
+    *,
+    bureau: pd.DataFrame | None = None,
+    previous_applications: pd.DataFrame | None = None,
+    installments: pd.DataFrame | None = None,
+) -> pd.DataFrame:
+    """Build the immutable v0 contract with v2 and v3 feature families."""
+    return add_engineered_features_v3(
         build_static_feature_frame(
             application,
             bureau=bureau,

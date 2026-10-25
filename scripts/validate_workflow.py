@@ -11,6 +11,7 @@ import yaml
 REQUIRED_AGENTS = {
     "coordinator",
     "data_ml",
+    "frontend",
     "milestone_finisher",
     "mlops",
     "monitoring",

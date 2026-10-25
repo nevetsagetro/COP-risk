@@ -6,7 +6,11 @@ import argparse
 import json
 from pathlib import Path
 
-from cop.evaluation.home_credit import run_home_credit_model_lab
+from cop.runtime import configure_local_threads
+
+configure_local_threads()
+
+from cop.evaluation.home_credit import run_home_credit_model_lab  # noqa: E402
 
 
 def main() -> int:

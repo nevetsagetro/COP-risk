@@ -234,7 +234,7 @@ def _hard_forbidden_reason(path: str) -> str | None:
         return "credential file"
     if any(token in name for token in ("model", "booster", "weights")) and not (
         path.startswith(("docs/", "configs/"))
-        or pure.suffix in {".md", ".rst", ".toml", ".yaml", ".yml", ".json"}
+        or pure.suffix in {".md", ".rst", ".toml", ".yaml", ".yml", ".json", ".py"}
     ):
         return "probable serialized model artifact"
     if parts and parts[0] in {

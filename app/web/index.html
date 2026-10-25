@@ -60,7 +60,7 @@
       </section>
 
       <nav class="home-story-nav" aria-label="Home Credit evidence chapters">
-        <a href="#home-chapter-context">01 · Context</a><a href="#home-chapter-data">02 · Data</a><a href="#home-chapter-features">03 · Features</a><a href="#home-chapter-models">04 · Iterations</a><a href="#home-chapter-neural">05 · Neural challenger</a><a href="#home-chapter-validation">06 · Validation</a><a href="#home-chapter-policy">07 · Policy</a><a href="#home-chapter-conclusion">08 · Conclusion</a>
+        <a href="#home-chapter-context">01 · Context</a><a href="#home-chapter-data">02 · Data</a><a href="#home-chapter-features">03 · Features</a><a href="#home-chapter-models">04 · Iterations</a><a href="#home-chapter-neural">05 · Neural challenger</a><a href="#home-chapter-v3">06 · Improvement v3</a><a href="#home-chapter-validation">07 · Validation</a><a href="#home-chapter-policy">08 · Policy</a><a href="#home-chapter-conclusion">09 · Conclusion</a>
       </nav>
 
       <section class="home-story" id="home-academic-story" aria-label="Home Credit academic evidence story">
@@ -90,18 +90,23 @@
           <div class="home-chapter-stage"><div id="home-deep-learning" class="reproducibility-card" aria-live="polite">Loading neural benchmark…</div><div id="home-deep-learning-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit neural learning curve"></div><div id="home-deep-learning-comparison" class="home-chart chart-wide" role="img" aria-label="Home Credit neural and classical validation comparison"></div></div>
         </article>
 
+        <article class="home-chapter" id="home-chapter-v3" data-story-chapter tabindex="-1">
+          <div class="home-chapter-copy"><span class="chapter-number">06 · MODEL IMPROVEMENT V3</span><h2>Did engineering improve the decision?</h2><p>This chapter records the next controlled iteration: feature-family ablation, Optuna search, calibration, review-capacity evidence, error analysis, and an out-of-fold blend.</p><div class="story-checkpoint"><b>How to read it</b><span>A higher Average Precision is evidence about ranking. Calibration, capacity, and error concentration answer different questions.</span></div></div>
+          <div class="home-chapter-stage"><div id="home-v3-development" class="reproducibility-card" aria-live="polite">Loading v3 model-development evidence…</div><div id="home-v3-ablation-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit v3 feature-family ablation"></div><div id="home-v3-benchmark-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit v3 tuned model comparison"></div><div id="home-v3-stability-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit v3 cross-validation seed stability"></div><div id="home-v3-resampling-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit v3 resampling comparison"></div><div id="home-v3-errors-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit v3 error concentration by segment"></div><div id="home-v3-capacity-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit v3 review-capacity comparison"></div></div>
+        </article>
+
         <article class="home-chapter" id="home-chapter-validation" data-story-chapter tabindex="-1">
-          <div class="home-chapter-copy"><span class="chapter-number">06 · VALIDATION</span><h2>Did the selected candidates hold outside cross-validation?</h2><p>Train-CV supports selection; validation is the separate check. Ranking metrics and probability-error metrics answer different questions, so they are shown with their own scales.</p><div class="story-checkpoint"><b>Read it carefully</b><span>A validation result is evidence for this static split, not a production guarantee.</span></div></div>
+          <div class="home-chapter-copy"><span class="chapter-number">07 · VALIDATION</span><h2>Did the selected candidates hold outside cross-validation?</h2><p>Train-CV supports selection; validation is the separate check. Ranking metrics and probability-error metrics answer different questions, so they are shown with their own scales.</p><div class="story-checkpoint"><b>Read it carefully</b><span>A validation result is evidence for this static split, not a production guarantee.</span></div></div>
           <div class="home-chapter-stage"><div id="home-validation-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit validation metric comparison"></div><div id="home-calibration-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit validation calibration chart"></div><p id="home-calibration-note" class="technical-note" aria-live="polite"></p></div>
         </article>
 
         <article class="home-chapter" id="home-chapter-policy" data-story-chapter tabindex="-1">
-          <div class="home-chapter-copy"><span class="chapter-number">07 · POLICY</span><h2>What changes when review capacity changes?</h2><p>Instead of pretending one threshold is universal, we rank validation cases and vary the fraction available for review. More capacity usually finds more target-positive cases while reducing precision.</p><div class="story-checkpoint"><b>Policy reading</b><span>Capacity is an operating assumption, not a model metric.</span></div></div>
+          <div class="home-chapter-copy"><span class="chapter-number">08 · POLICY</span><h2>What changes when review capacity changes?</h2><p>Instead of pretending one threshold is universal, we rank validation cases and vary the fraction available for review. More capacity usually finds more target-positive cases while reducing precision.</p><div class="story-checkpoint"><b>Policy reading</b><span>Capacity is an operating assumption, not a model metric.</span></div></div>
           <div class="home-chapter-stage"><div id="home-policy-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit precision and recall by review capacity"></div><div id="home-policy-lift-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit lift by review capacity"></div></div>
         </article>
 
         <article class="home-chapter" id="home-chapter-conclusion" data-story-chapter tabindex="-1">
-          <div class="home-chapter-copy"><span class="chapter-number">08 · CONCLUSION</span><h2>What can we conclude?</h2><p id="home-academic-conclusion" aria-live="polite">Loading the academic conclusion…</p><div class="story-checkpoint"><b>Boundary</b><span>Static benchmark only. No temporal stability, production validity, or real-credit claim.</span></div></div>
+          <div class="home-chapter-copy"><span class="chapter-number">09 · CONCLUSION</span><h2>What can we conclude?</h2><p id="home-academic-conclusion" aria-live="polite">Loading the academic conclusion…</p><div class="story-checkpoint"><b>Boundary</b><span>Static benchmark only. No temporal stability, production validity, or real-credit claim.</span></div></div>
           <div class="home-chapter-stage"><div id="home-iteration-contract" class="iteration-contract"></div></div>
         </article>
       </section>
@@ -226,7 +231,7 @@
       </div>
     </main>
     <footer>COP · two independent public academic benchmarks · final tests closed</footer>
-    <script src="/assets/app.js?v=model-lab-77"></script>
+    <script src="/assets/app.js?v=model-lab-79"></script>
     <script src="/assets/language.js?v=toggle-5"></script>
   </body>
 </html>

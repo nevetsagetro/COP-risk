@@ -32,6 +32,8 @@ class HomeCreditService:
         run_directory: Path,
         comparison_snapshot_directory: Path | None = None,
         comparison_run_directory: Path | None = None,
+        v3_snapshot_directory: Path | None = None,
+        v3_run_directory: Path | None = None,
     ) -> None:
         self._snapshot_directory = snapshot_directory.resolve()
         self._run_directory = run_directory.resolve()
@@ -44,6 +46,14 @@ class HomeCreditService:
             comparison_run_directory.resolve()
             if comparison_run_directory is not None
             else None
+        )
+        self._v3_snapshot_directory = (
+            v3_snapshot_directory.resolve()
+            if v3_snapshot_directory is not None
+            else None
+        )
+        self._v3_run_directory = (
+            v3_run_directory.resolve() if v3_run_directory is not None else None
         )
 
     def summary(self) -> dict[str, Any]:
@@ -299,6 +309,7 @@ class HomeCreditService:
             "iterations": iterations,
             "classical_benchmark": self._classical_benchmark(),
             "deep_learning": self._deep_learning_benchmark(),
+            "v3_model_improvement": self._v3_model_improvement(),
             "policy": {
                 "capacities": policy["capacities"],
                 "models": policy["models"],
@@ -353,6 +364,60 @@ class HomeCreditService:
         }
         evidence["feature_comparison"] = self._feature_comparison()
         return evidence
+
+    def _v3_model_improvement(self) -> dict[str, Any]:
+        """Expose cached v3 evidence without training or opening the test."""
+        if self._v3_snapshot_directory is None or self._v3_run_directory is None:
+            return {
+                "status": "unavailable",
+                "reason": "The Home Credit v3 artifacts are not configured.",
+            }
+        required = {
+            "feature_ablation": "feature-ablation-results.json",
+            "benchmark": "model-benchmark-v3.json",
+            "decision_quality": "decision-quality-v3.json",
+            "ensemble": "ensemble-v3.json",
+            "error_analysis": "error-analysis-v3.json",
+            "stability": "stability-v3.json",
+        }
+        paths = {
+            name: self._v3_run_directory / filename
+            for name, filename in required.items()
+        }
+        resampling_path = self._v3_run_directory / "resampling-comparison-v3.json"
+        missing = [name for name, path in paths.items() if not path.exists()]
+        if missing:
+            return {
+                "status": "unavailable",
+                "reason": "Cached Home Credit v3 artifacts are incomplete.",
+                "missing": missing,
+            }
+        manifest = _json(self._v3_snapshot_directory / "manifest.json")
+        return {
+            "status": "available",
+            "feature_version": manifest.get("feature_version"),
+            "feature_count": len(manifest.get("model_features", [])),
+            "test_status": "unopened",
+            "feature_ablation": _json(paths["feature_ablation"]),
+            "benchmark": _json(paths["benchmark"]),
+            "decision_quality": _json(paths["decision_quality"]),
+            "ensemble": _json(paths["ensemble"]),
+            "error_analysis": _json(paths["error_analysis"]),
+            "stability": _json(paths["stability"]),
+            "resampling": (
+                _json(resampling_path)
+                if resampling_path.exists()
+                else {
+                    "status": "unavailable",
+                    "reason": "The resampling comparison has not been materialized.",
+                }
+            ),
+            "human_explanation": (
+                "This chapter is a cached model-development record: feature "
+                "hypotheses, train-CV tuning, validation decision quality, OOF "
+                "blending, and aggregate error analysis. Nothing runs in the browser."
+            ),
+        }
 
     def _classical_benchmark(self) -> dict[str, Any]:
         """Expose the cached classical tuning evidence without training on request."""

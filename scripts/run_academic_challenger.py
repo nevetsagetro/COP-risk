@@ -6,7 +6,11 @@ import argparse
 import json
 from pathlib import Path
 
-from cop.evaluation.challenger import run_challenger_comparison
+from cop.runtime import configure_local_threads
+
+configure_local_threads()
+
+from cop.evaluation.challenger import run_challenger_comparison  # noqa: E402
 
 
 def main() -> None:

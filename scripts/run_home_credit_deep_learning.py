@@ -5,7 +5,11 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from cop.training.deep_learning import run_deep_learning_benchmark
+from cop.runtime import configure_local_threads
+
+configure_local_threads()
+
+from cop.training.deep_learning import run_deep_learning_benchmark  # noqa: E402
 
 
 def main() -> int:

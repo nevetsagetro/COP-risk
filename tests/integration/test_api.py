@@ -97,6 +97,13 @@ def test_health_and_static_frontend() -> None:
     assert 'id="home-chapter-neural"' in frontend.text
     assert 'id="home-deep-learning-chart"' in frontend.text
     assert 'id="home-deep-learning-comparison"' in frontend.text
+    assert 'id="home-chapter-v3"' in frontend.text
+    assert 'id="home-v3-ablation-chart"' in frontend.text
+    assert 'id="home-v3-benchmark-chart"' in frontend.text
+    assert 'id="home-v3-stability-chart"' in frontend.text
+    assert 'id="home-v3-resampling-chart"' in frontend.text
+    assert 'id="home-v3-errors-chart"' in frontend.text
+    assert 'id="home-v3-capacity-chart"' in frontend.text
     assert 'id="home-reproducibility"' in frontend.text
     assert "academic-process" in frontend.text
     assert 'id="home-audit-only"' in frontend.text
@@ -118,7 +125,7 @@ def test_health_and_static_frontend() -> None:
     assert "Which trial performed best?" in frontend.text
     assert 'id="journey-panel"' in frontend.text
     assert "From dataset to final model decision" in frontend.text
-    assert "/assets/app.js?v=model-lab-77" in frontend.text
+    assert "/assets/app.js?v=model-lab-79" in frontend.text
     assert 'href="/assets/styles.css?v=home-layout-71"' in frontend.text
     assert 'class="model-contract-flow"' in frontend.text
     assert "TARGET probability" in frontend.text
@@ -166,6 +173,15 @@ def test_health_and_static_frontend() -> None:
     assert "Zoomed scale · exact values shown" in app_script.text
     assert "benchmark-meta" in app_script.text
     assert "benchmark-results" in app_script.text
+    assert "Resampling check" in app_script.text
+    assert "function renderHomeV3DiagnosticCharts(v3, homePlot)" in app_script.text
+    assert (
+        "Error review · concentration by permitted analysis segment" in app_script.text
+    )
+    assert (
+        "Stability check · whiskers show variation across experiment seeds"
+        in app_script.text
+    )
     language_script = request("GET", "/assets/language.js?v=toggle-3")
     assert language_script.status_code == 200
     assert "language-toggle" in language_script.text
@@ -264,6 +280,23 @@ def test_read_only_analytical_endpoints_keep_test_closed() -> None:
     assert academic["reproducibility"]["experiment_seed"] == 42
     assert academic["reproducibility"]["cross_validation_folds"] == 3
     assert academic["reproducibility"]["feature_version"] == "features-v0"
+    assert academic["v3_model_improvement"]["status"] == "available"
+    assert academic["v3_model_improvement"]["test_status"] == "unopened"
+    assert academic["v3_model_improvement"]["feature_version"] == "features-v3"
+    assert academic["v3_model_improvement"]["stability"]["test_status"] == "unopened"
+    assert academic["v3_model_improvement"]["stability"]["seed_count"] == 2
+    assert academic["v3_model_improvement"]["resampling"]["status"] == "available"
+    assert academic["v3_model_improvement"]["resampling"]["test_status"] == "unopened"
+    assert (
+        academic["v3_model_improvement"]["resampling"]["findings"][0]["decision"]
+        == "keep_default_without_smote_tomek"
+    )
+    assert (
+        academic["v3_model_improvement"]["ensemble"]["models"]["blend"]["validation"][
+            "metrics"
+        ]["average_precision"]
+        > 0
+    )
     if academic["feature_comparison"]["status"] == "available":
         assert academic["feature_comparison"]["baseline_feature_count"] == 44
         assert academic["feature_comparison"]["challenger_feature_count"] == 62

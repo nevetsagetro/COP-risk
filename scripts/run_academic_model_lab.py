@@ -6,7 +6,11 @@ import argparse
 import json
 from pathlib import Path
 
-from cop.evaluation.model_lab import run_model_lab
+from cop.runtime import configure_local_threads
+
+configure_local_threads()
+
+from cop.evaluation.model_lab import run_model_lab  # noqa: E402
 
 
 def main() -> int:

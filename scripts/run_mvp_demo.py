@@ -9,7 +9,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from cop.training.uci_baseline import train_development
+from cop.runtime import configure_local_threads
+
+configure_local_threads()
+
+from cop.training.uci_baseline import train_development  # noqa: E402
 
 DEFAULT_CONFIG = Path("configs/training/uci-baseline.yaml")
 

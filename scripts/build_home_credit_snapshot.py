@@ -15,10 +15,12 @@ from cop.data.home_credit import (
     HOME_CREDIT_AUDIT_ONLY_COLUMNS,
     HOME_CREDIT_FEATURE_VERSION_V0,
     HOME_CREDIT_FEATURE_VERSION_V2,
+    HOME_CREDIT_FEATURE_VERSION_V3,
     HOME_CREDIT_ID,
     HOME_CREDIT_SPLIT_SEED,
     HOME_CREDIT_TARGET,
     add_engineered_features_v2,
+    add_engineered_features_v3,
     aggregate_bureau,
     aggregate_installments,
     aggregate_previous_applications,
@@ -171,6 +173,7 @@ def build(
     if feature_version not in {
         HOME_CREDIT_FEATURE_VERSION_V0,
         HOME_CREDIT_FEATURE_VERSION_V2,
+        HOME_CREDIT_FEATURE_VERSION_V3,
     }:
         raise ValueError(f"unsupported feature version: {feature_version}")
     frame = build_static_feature_frame(application)
@@ -183,6 +186,8 @@ def build(
         )
     if feature_version == HOME_CREDIT_FEATURE_VERSION_V2:
         frame = add_engineered_features_v2(frame)
+    elif feature_version == HOME_CREDIT_FEATURE_VERSION_V3:
+        frame = add_engineered_features_v3(frame)
     assignments = stable_entity_split(frame, seed=HOME_CREDIT_SPLIT_SEED)
     frame = frame.merge(
         assignments, on=[HOME_CREDIT_ID, HOME_CREDIT_TARGET], validate="one_to_one"
@@ -229,7 +234,11 @@ def main() -> int:
     )
     parser.add_argument(
         "--feature-version",
-        choices=(HOME_CREDIT_FEATURE_VERSION_V0, HOME_CREDIT_FEATURE_VERSION_V2),
+        choices=(
+            HOME_CREDIT_FEATURE_VERSION_V0,
+            HOME_CREDIT_FEATURE_VERSION_V2,
+            HOME_CREDIT_FEATURE_VERSION_V3,
+        ),
         default=HOME_CREDIT_FEATURE_VERSION_V0,
     )
     args = parser.parse_args()

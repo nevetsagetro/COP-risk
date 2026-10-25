@@ -5,7 +5,11 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from cop.training.home_credit import run_home_credit_baseline
+from cop.runtime import configure_local_threads
+
+configure_local_threads()
+
+from cop.training.home_credit import run_home_credit_baseline  # noqa: E402
 
 
 def main() -> int:

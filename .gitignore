@@ -49,6 +49,7 @@ artifacts/**
 predictions/**
 runs/**
 reports/local/**
+catboost_info/
 
 # MLflow local
 mlruns/
