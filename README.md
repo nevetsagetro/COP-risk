@@ -227,8 +227,16 @@ instead of silently starting that family again.
 Generated execution evidence is stored under `runs/` and is not committed.
 The browser consumes the published JSON/CSV reports only; it never launches
 this command or trains a model. The optional resampling comparison is not part
-of the default fast chain and can be requested explicitly with
-`--include-resampling` through the Python orchestrator.
+of the default fast chain. Run it as a separate bounded evidence job; it has
+a 30-minute timeout by default, writes a checkpoint, and resumes after an
+interruption:
+
+```bash
+make resampling-report THREADS=2 RESAMPLING_TIMEOUT=1800
+```
+
+The browser only shows the comparison after this job produces a hash-valid
+report compatible with the current benchmark.
 
 ### Local compute guard
 

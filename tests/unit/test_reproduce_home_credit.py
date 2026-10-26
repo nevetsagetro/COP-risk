@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -81,3 +82,35 @@ def test_published_chain_reuse_requires_matching_thread_budget(
         threads=1,
         include_resampling=False,
     )
+
+
+def test_resume_repairs_stale_checkpoint_when_report_is_valid(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    staging = tmp_path / "staging"
+    output = staging / "report.json"
+    checkpoint = staging / "checkpoints" / "stage.json"
+    output.parent.mkdir(parents=True)
+    checkpoint.parent.mkdir(parents=True)
+    output.write_text("{}", encoding="utf-8")
+    checkpoint.write_text(
+        json.dumps({"status": "running", "threads": "2"}), encoding="utf-8"
+    )
+    monkeypatch.setattr(
+        reproduce_home_credit, "_is_report_complete", lambda *args: True
+    )
+
+    reproduce_home_credit._run_stage(
+        name="stage",
+        command=[sys.executable, "-c", "raise SystemExit(99)"],
+        output=output,
+        snapshot=tmp_path / "snapshot",
+        run=staging,
+        staging=staging,
+        environment={"COP_NUM_THREADS": "2"},
+        timeout_seconds=1,
+    )
+
+    repaired = json.loads(checkpoint.read_text(encoding="utf-8"))
+    assert repaired["status"] == "completed"
+    assert repaired["reused_cached_report"] is True

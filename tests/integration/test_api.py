@@ -147,7 +147,7 @@ def test_health_and_static_frontend() -> None:
     assert "/assets/uci/controller.js?v=uci-2" in frontend.text
     assert "/assets/home/overview.js?v=home-2" in frontend.text
     assert "/assets/home/eda.js?v=home-2" in frontend.text
-    assert "/assets/home/academic.js?v=home-8" in frontend.text
+    assert "/assets/home/academic.js?v=home-9" in frontend.text
     assert "/assets/home/controller.js?v=home-3" in frontend.text
     assert 'href="/assets/styles.css?v=home-layout-89"' in frontend.text
     assert 'class="model-contract-flow"' in frontend.text
@@ -233,7 +233,7 @@ def test_health_and_static_frontend() -> None:
         'chapters.forEach(chapter=>chapter.classList.add("is-visible"))'
         in request("GET", "/assets/home/controller.js?v=home-2").text
     )
-    home_academic = request("GET", "/assets/home/academic.js?v=home-8")
+    home_academic = request("GET", "/assets/home/academic.js?v=home-9")
     assert "testUnopened" in home_academic.text
     assert "iteration-result-line" in home_academic.text
     assert "home-v3-uncertainty-chart" in home_academic.text
@@ -414,13 +414,19 @@ def test_read_only_analytical_endpoints_keep_test_closed() -> None:
     )
     assert academic["v3_model_improvement"]["stability"]["test_status"] == "unopened"
     assert academic["v3_model_improvement"]["stability"]["seed_count"] == 2
-    assert academic["v3_model_improvement"]["resampling"]["status"] == "unavailable"
+    resampling = academic["v3_model_improvement"]["resampling"]
+    assert resampling["status"] == "available"
+    assert resampling["test_status"] == "unopened"
+    assert resampling["findings"][0]["decision"] == "keep_default_without_smote_tomek"
+    assert (
+        resampling["variants"]["smote_tomek"]["validation"]["average_precision"]
+        < resampling["variants"]["none"]["validation"]["average_precision"]
+    )
     assert set(academic["v3_model_improvement"]["stability"]["models"]) == {
         "lightgbm",
         "xgboost",
         "catboost",
     }
-    assert "reason" in academic["v3_model_improvement"]["resampling"]
     uncertainty = academic["v3_model_improvement"]["uncertainty"]
     assert uncertainty["status"] == "available"
     assert uncertainty["test_status"] == "unopened"

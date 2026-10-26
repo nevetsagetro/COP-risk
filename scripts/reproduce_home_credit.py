@@ -23,6 +23,7 @@ MODEL_TRIAL_CAPS = {
     "catboost": 5,
 }
 MODEL_TIMEOUT_SECONDS = 15 * 60
+DEFAULT_RESAMPLING_TIMEOUT_SECONDS = 30 * 60
 
 
 def _trial_budgets(total: int) -> dict[str, int]:
@@ -133,12 +134,31 @@ def _run_stage(
     existing = {}
     if checkpoint.is_file():
         existing = json.loads(checkpoint.read_text(encoding="utf-8"))
+    cached_report_is_valid = _is_report_complete(output, snapshot, run)
     if (
         existing.get("status") == "completed"
         and str(existing.get("threads")) == environment["COP_NUM_THREADS"]
-        and _is_report_complete(output, snapshot, run)
+        and cached_report_is_valid
     ):
         print(f"[skip] {name}: completed checkpoint is valid", flush=True)
+        return
+    if existing.get("status") in {"running", "interrupted"} and cached_report_is_valid:
+        # A process can be interrupted after publishing a valid report but
+        # before its checkpoint is atomically marked completed.  Trust the
+        # stronger artifact contract and repair the checkpoint instead of
+        # retraining the stage during a resume.
+        _write_json(
+            checkpoint,
+            {
+                "stage": name,
+                "status": "completed",
+                "completed_at": _now(),
+                "threads": environment["COP_NUM_THREADS"],
+                "output": str(output),
+                "reused_cached_report": True,
+            },
+        )
+        print(f"[skip] {name}: valid report repaired stale checkpoint", flush=True)
         return
     log = staging / "logs" / f"{name}.log"
     started = _now()
@@ -244,6 +264,12 @@ def main() -> int:
         action="store_true",
         help="run the optional, slower resampling comparison stage",
     )
+    parser.add_argument(
+        "--resampling-timeout",
+        type=int,
+        default=DEFAULT_RESAMPLING_TIMEOUT_SECONDS,
+        help="maximum seconds for the optional resampling stage",
+    )
     parser.add_argument("--stability-seeds", type=int, nargs="+", default=[42, 43])
     parser.add_argument(
         "--snapshot", type=Path, default=Path("data/processed/home-credit-static-v3")
@@ -256,6 +282,8 @@ def main() -> int:
         raise ValueError("threads must be 1 or 2 for the controlled local run")
     if args.batch_size < 1:
         raise ValueError("batch-size must be at least one")
+    if args.resampling_timeout < 60:
+        raise ValueError("resampling-timeout must be at least 60 seconds")
     args.snapshot = args.snapshot.resolve(strict=True)
     args.run = args.run.resolve()
     staging = args.run.parent / f".{args.run.name}.staging"
@@ -485,7 +513,9 @@ def main() -> int:
             run=staging,
             staging=staging,
             environment=environment,
-            timeout_seconds=10 * 60,
+            timeout_seconds=(
+                args.resampling_timeout if name == "resampling" else 10 * 60
+            ),
         )
 
     v4_staging.mkdir(parents=True, exist_ok=True)

@@ -201,6 +201,9 @@ propio log/checkpoint y dejará el test cerrado.
 - 2026-10-26 — La comparación de resampling superó varios minutos sin output
   útil. Se convierte en una etapa opcional (`--include-resampling`); `make all`
   registra `skipped_optional` y continúa con la evidencia principal.
+- 2026-10-26 — El experimento opcional recibe un timeout independiente de 30
+  minutos y el target `make resampling-report`; puede reanudarse desde el
+  checkpoint sin alterar la cadena rápida ni presentar resultados ficticios.
 - 2026-10-26 — Feature ablation v3 se detuvo tras 10 minutos porque sus 9
   familias ejecutaban LightGBM con un solo hilo. Se conserva la etapa y sus
   familias, pero el protocolo fijo pasa a 250 árboles y respeta el límite de

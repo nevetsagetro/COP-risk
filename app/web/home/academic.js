@@ -80,7 +80,14 @@ function renderHomeV3DiagnosticCharts(v3, homePlot) {
       {type: "scatter", mode: "markers+text", name: "Train-CV AP", x: variants.map(([, row]) => row.cross_validation.average_precision), y: names, text: variants.map(([, row]) => fmt(row.cross_validation.average_precision)), textposition: "middle right", cliponaxis: false, marker: {size: 11, color: "#2563eb", line: {width: 1, color: "#fff"}}, hovertemplate: "%{y}<br>Train-CV AP: %{x:.2%}<extra></extra>"},
       {type: "scatter", mode: "markers+text", name: "Validation AP", x: variants.map(([, row]) => row.validation.average_precision), y: names, text: variants.map(([, row]) => fmt(row.validation.average_precision)), textposition: "middle left", cliponaxis: false, marker: {size: 11, color: "#b45309", symbol: "diamond", line: {width: 1, color: "#fff"}}, hovertemplate: "%{y}<br>Validation AP: %{x:.2%}<extra></extra>"}
     ], {height: 310, margin: {l: 155, r: 100, t: 52, b: 92}, xaxis: {title: "Average Precision · higher is better", range: [.23, .27], tickformat: ".1%", gridcolor: "#e7edf5"}, yaxis: {autorange: "reversed", automargin: true, showgrid: false}, title: "Resampling check · same model, different training treatment", legend: {orientation: "h", x: .5, y: -.28, xanchor: "center", yanchor: "top"}}, plotConfig);
-  } else document.querySelector("#home-v3-resampling-chart").innerHTML = "Resampling comparison unavailable.";
+  } else {
+    const emptyState = document.querySelector("#home-v3-resampling-chart");
+    if (emptyState) {
+      emptyState.textContent = document.documentElement.lang === "es"
+        ? "Comparación opcional no materializada en la ejecución offline por defecto. No se declara un resultado: debe ejecutarse el trabajo controlado de resampling para producir evidencia compatible con este benchmark."
+        : "Optional comparison not materialized in the default offline run. No result is claimed: run the controlled resampling job to produce evidence compatible with this benchmark.";
+    }
+  }
 
   const segments = Object.entries(v3.error_analysis.evidence.segments || {}).flatMap(([group, values]) => Object.entries(values).map(([name, row]) => ({label: `${group.replace("_", " ")} · ${name.replace("_", " ")}`, row})));
   const errorMax = Math.max(...segments.flatMap(({row}) => [(row.false_positives || 0) / row.cases, (row.false_negatives || 0) / row.cases]), .01);

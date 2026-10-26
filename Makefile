@@ -1,10 +1,11 @@
-.PHONY: all reproduce reproduce-home-credit materialize-home-credit-v5 breadth breadth-report
+.PHONY: all reproduce reproduce-home-credit resampling-report materialize-home-credit-v5 breadth breadth-report
 
 TRIALS ?= 50
 # Match the bounded budget used by the published evidence so the one-command
 # path reuses valid reports. Set THREADS=1 for an explicit lower-budget run.
 THREADS ?= 2
 BATCH_SIZE ?= 5
+RESAMPLING_TIMEOUT ?= 1800
 BREADTH_TRIALS ?= 3
 BREADTH_SNAPSHOT ?= data/processed/home-credit-static-v5
 BREADTH_RUN ?= runs/home-credit-static-v5
@@ -17,6 +18,11 @@ reproduce: reproduce-home-credit
 
 reproduce-home-credit:
 	COP_NUM_THREADS=$(THREADS) .venv/bin/python scripts/reproduce_home_credit.py --trials $(TRIALS) --threads $(THREADS) --batch-size $(BATCH_SIZE)
+
+# Optional, deliberately separate evidence run. It resumes the published
+# chain and gives only SMOTE-Tomek the longer bounded timeout.
+resampling-report:
+	COP_NUM_THREADS=$(THREADS) .venv/bin/python scripts/reproduce_home_credit.py --trials $(TRIALS) --threads $(THREADS) --batch-size $(BATCH_SIZE) --include-resampling --resampling-timeout $(RESAMPLING_TIMEOUT)
 
 materialize-home-credit-v5:
 	.venv/bin/python scripts/materialize_home_credit_v5.py --source data/processed/home-credit-static-v3 --raw data/raw/home-credit --output $(BREADTH_SNAPSHOT)

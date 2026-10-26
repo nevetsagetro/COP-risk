@@ -273,14 +273,26 @@ def _fit_fold_with_early_stopping(
     train_target: npt.NDArray[np.int64],
     validation_features: pd.DataFrame,
     validation_target: npt.NDArray[np.int64],
+    *,
+    seed: int,
 ) -> int | None:
     """Fit one fold with a fold-local validation set for tree early stopping."""
-    if name == "logistic_regression" or parameters.get("resampling") == "smote_tomek":
+    if name == "logistic_regression":
         model.fit(train_features, train_target)
         return None
     preprocessor = model.named_steps["preprocessor"]
     train_transformed = preprocessor.fit_transform(train_features, train_target)
     validation_transformed = preprocessor.transform(validation_features)
+    if parameters.get("resampling") == "smote_tomek":
+        # Resample only the fold's training matrix.  The untouched fold remains
+        # the early-stopping and scoring reference, so SMOTE-Tomek cannot leak
+        # validation information while the tree still gets its native stopping
+        # criterion.
+        from imblearn.combine import SMOTETomek
+
+        train_transformed, train_target = SMOTETomek(
+            random_state=seed, n_jobs=1
+        ).fit_resample(train_transformed, train_target)
     classifier = model.named_steps["classifier"]
     if name == "lightgbm":
         from lightgbm import early_stopping
@@ -489,6 +501,7 @@ def _cv(
             target[train_index],
             features.iloc[fold_index],
             target[fold_index],
+            seed=seed,
         )
         if best_iteration is not None:
             best_iterations.append(best_iteration)
