@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from cop.data.hashing import sha256_file
+from cop.evaluation.artifacts import attach_source_hashes
 from cop.evaluation.binary import binary_classification_metrics
 from cop.evaluation.home_credit_v3 import report_contract, reproducibility_metadata
 from cop.evaluation.model_benchmark_v3 import _build_model, _cv
@@ -119,6 +120,12 @@ def write_resampling_comparison(
         seed=seed,
     )
     output.parent.mkdir(parents=True, exist_ok=True)
+    attach_source_hashes(
+        report,
+        snapshot_directory,
+        output.parent,
+        benchmark_report_path.name,
+    )
     output.write_text(
         json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )

@@ -55,6 +55,7 @@ catboost_info/
 mlruns/
 .mlruns/
 mlflow.db
+*.db
 
 # Notebooks
 .ipynb_checkpoints/

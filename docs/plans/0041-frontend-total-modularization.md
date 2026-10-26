@@ -2,9 +2,9 @@
 
 ## Estado del documento
 
-- Estado: activo; implementation complete, browser validation pending in this sandbox.
+- Estado: completado.
 - Fecha inicial: 2026-10-25.
-- Última actualización: 2026-10-25.
+- Última actualización: 2026-10-26.
 - Responsable: `coordinator`.
 - Alcance: split the static frontend into explicit core, Home Credit, UCI,
   and shared controllers without moving the monolith into another monolithic file.
@@ -111,9 +111,11 @@ controllers remained in `app.js`.
 - [x] Home modules extracted.
 - [x] UCI modules extracted.
 - [x] Bootstrap reduced and documentation updated.
-- [x] Repository validation completed; browser validation remains pending in
-  this sandbox and the heavy model-lab integration test is separately
-  identified below.
+- [x] Repository validation completed.
+- [x] Chromium validation completed for Home and UCI after load, scroll,
+  reload, and dataset switching.
+- [x] Mobile overflow regression fixed by constraining Plotly flex items and
+  Home evidence blocks to their parent width.
 
 ## Hallazgos inesperados
 
@@ -152,7 +154,7 @@ element, `.plot-container`, `.svg-container`, and rendered SVG share the same
 height. This prevents dataset-specific components from reimplementing fragile
 inline sizing rules.
 
-Validation completed on 2026-10-25:
+Validation completed on 2026-10-26:
 
 - `ruff check src tests`: passed.
 - `mypy src`: passed with no issues in 53 source files.
@@ -164,9 +166,14 @@ Validation completed on 2026-10-25:
   `test_model_lab_tunes_both_families_without_opening_test`, which is a
   resource-intensive tuning integration test and did not finish within the
   controlled timeout. It was not altered by this frontend refactor.
-- Headless Chromium could not be completed in the managed sandbox because
-  background Uvicorn processes are isolated from the validation shell; the
-  static asset/API contract and all non-heavy repository checks remain green.
+- Chromium audit passed against the running local API on port 8013. Home
+  charts rendered after initial load, scrolling, hard reload, and UCI tab
+  switching; UCI charts rendered after switching datasets. The audit found no
+  console errors, failed requests, or 404 responses. A 390px mobile viewport
+  initially exposed a 706px intrinsic Plotly flex item; the responsive CSS
+  now applies `min-width: 0` and a zero-basis flex rule to Plotly containers,
+  and constrains Home evidence blocks. The same viewport now reports
+  `scrollWidth === innerWidth` and the v5 chart remains rendered.
 
 ## Version-control allowlist
 
@@ -179,6 +186,7 @@ Tracked files or directories allowed:
 - app/web/uci/
 - app/web/shared/
 - app/web/index.html
+- app/web/styles.css
 - src/cop/api.py
 - tests/integration/test_api.py
 - docs/plans/0041-frontend-total-modularization.md

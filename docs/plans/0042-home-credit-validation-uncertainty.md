@@ -2,9 +2,9 @@
 
 ## Estado del documento
 
-- Estado: activo.
+- Estado: superseded by ExecPlan 0044.
 - Fecha inicial: 2026-10-25.
-- Última actualización: 2026-10-25.
+- Última actualización: 2026-10-26.
 - Responsable: `coordinator`.
 - Alcance: añadir incertidumbre bootstrap, anchors y una feature family reciente
   al vertical Home Credit usando únicamente evidencia offline y predicciones de
@@ -97,7 +97,10 @@ modelos cacheados y un estado explícito en la API cuando el artefacto falta.
 - [x] Añadir tests unitarios y de contrato.
 - [x] Materializar y evaluar v4 con ventanas de installments recientes.
 - [x] Integrar v4 en el API y scrollytelling Home Credit.
-- [ ] Ejecutar revisión read-only y finisher del milestone completo.
+- [x] Hacer explícitos los intervalos, el anchor, la advertencia de reutilización de validation y la tabla de versiones en la UI.
+- [x] Sustituir la conclusión heredada de “strongest candidate” por una lectura coherente con los intervalos solapados.
+- [x] Cierre heredado por ExecPlan 0044, que supersede este plan y ejecutó la
+  revisión read-only y el finisher de la cadena reproducible.
 
 ## Hallazgos inesperados
 
@@ -110,6 +113,8 @@ como una mejora concluyente.
 - 2026-10-25 — Se eligió bootstrap estratificado sobre predicciones existentes
   para mejorar evidencia sin reentrenar ni consumir recursos de una búsqueda
   adicional.
+- 2026-10-26 — El trabajo operativo y su cierre reproducible quedan recogidos
+  en ExecPlan 0044, que supersede este plan sin abrir el test.
 
 ## Resultados y retrospectiva
 
@@ -123,7 +128,19 @@ añadido del blend y de las features agregadas.
 La feature family reciente v4 pasa de 24.893% a 25.100% en train-CV AP y de
 25.817% a 26.163% en validation AP. La mejora se conserva como evidencia de
 esta partición, no como garantía temporal.
-Pendiente de cierre formal del plan 0036; el artefacto generado no se versiona.
+La UI ahora muestra los intervalos numéricos del bootstrap, el AP/ROC-AUC del
+anchor, el delta v3→v4 y una tabla de historial de versiones. También declara
+que validation guió el ciclo v0→v4 y renombra el experimento de tres trials como
+una búsqueda acotada; no se presenta como un Optuna search definitivo.
+La respuesta del proceso Uvicorn reiniciado expone `uncertainty`, `anchor` y
+`v4_feature_improvement` como `available`. El delta v3→v4 se conserva como
+evidencia de esta partición y ahora incluye un intervalo bootstrap paired; en
+la ejecución publicada el intervalo cruza cero, por lo que el texto lo marca
+como `not conclusive`.
+El reporte usa bootstrap estratificado compartiendo los índices de remuestreo
+entre candidatos y ahora materializa la distribución explícita de la diferencia
+AP pareada, su intervalo del 95% y la probabilidad empírica de que el candidato
+izquierdo sea mejor. El artefacto generado no se versiona.
 
 ## Version-control allowlist
 

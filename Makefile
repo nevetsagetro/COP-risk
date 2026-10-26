@@ -1,0 +1,28 @@
+.PHONY: all reproduce reproduce-home-credit materialize-home-credit-v5 breadth breadth-report
+
+TRIALS ?= 50
+# Match the bounded budget used by the published evidence so the one-command
+# path reuses valid reports. Set THREADS=1 for an explicit lower-budget run.
+THREADS ?= 2
+BATCH_SIZE ?= 5
+BREADTH_TRIALS ?= 3
+BREADTH_SNAPSHOT ?= data/processed/home-credit-static-v5
+BREADTH_RUN ?= runs/home-credit-static-v5
+BREADTH_BASELINE_RUN ?= runs/home-credit-static-v3
+BREADTH_BASELINE_MANIFEST ?= data/processed/home-credit-static-v3/manifest.json
+
+all: reproduce breadth-report
+
+reproduce: reproduce-home-credit
+
+reproduce-home-credit:
+	COP_NUM_THREADS=$(THREADS) .venv/bin/python scripts/reproduce_home_credit.py --trials $(TRIALS) --threads $(THREADS) --batch-size $(BATCH_SIZE)
+
+materialize-home-credit-v5:
+	.venv/bin/python scripts/materialize_home_credit_v5.py --source data/processed/home-credit-static-v3 --raw data/raw/home-credit --output $(BREADTH_SNAPSHOT)
+
+breadth: materialize-home-credit-v5
+	COP_NUM_THREADS=$(THREADS) .venv/bin/python scripts/run_home_credit_breadth_benchmark.py --snapshot $(BREADTH_SNAPSHOT) --run $(BREADTH_RUN) --threads $(THREADS) --trials $(BREADTH_TRIALS)
+
+breadth-report: breadth
+	.venv/bin/python scripts/compare_home_credit_breadth.py --baseline-run $(BREADTH_BASELINE_RUN) --breadth-run $(BREADTH_RUN) --baseline-manifest $(BREADTH_BASELINE_MANIFEST) --breadth-manifest $(BREADTH_SNAPSHOT)/manifest.json --output $(BREADTH_RUN)/breadth-comparison-v3-v5.json

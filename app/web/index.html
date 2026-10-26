@@ -4,20 +4,21 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>COP · Credit Risk Model Labs</title>
-    <link rel="stylesheet" href="/assets/styles.css?v=home-layout-86" />
+    <link rel="stylesheet" href="/assets/styles.css?v=home-layout-89" />
     <script src="/assets/plotly.min.js?v=english-1"></script>
     <script src="/assets/core/runtime.js?v=core-2"></script>
-    <script src="/assets/core/presentation.js?v=core-2"></script>
+    <script src="/assets/core/presentation.js?v=core-3"></script>
     <script src="/assets/core/plotly-layout.js?v=core-5"></script>
     <script src="/assets/core/chart-lifecycle.js?v=core-5"></script>
     <script src="/assets/home/chart-lifecycle.js?v=home-3"></script>
     <script src="/assets/uci/chart-lifecycle.js?v=uci-3"></script>
-    <script src="/assets/shared/model-lab.js?v=shared-2"></script>
+    <script src="/assets/shared/model-lab.js?v=shared-3"></script>
     <script src="/assets/uci/controller.js?v=uci-2"></script>
     <script src="/assets/home/overview.js?v=home-2"></script>
     <script src="/assets/home/eda.js?v=home-2"></script>
-    <script src="/assets/home/academic.js?v=home-4"></script>
-    <script src="/assets/home/controller.js?v=home-2"></script>
+    <script src="/assets/home/mechanics.js?v=home-2"></script>
+    <script src="/assets/home/academic.js?v=home-8"></script>
+    <script src="/assets/home/controller.js?v=home-3"></script>
   </head>
   <body>
     <header class="hero">
@@ -42,7 +43,7 @@
       <div id="home-story-view" role="tabpanel" aria-labelledby="home-story-button">
       <section class="story-grid" aria-label="Idea principal">
         <article class="story-card"><span>01</span><h2>Inspect</h2><p>We verify the Home Credit snapshot, entity split and feature contract.</p></article>
-        <article class="story-card"><span>02</span><h2>Compare</h2><p>We search Logistic Regression and LightGBM candidates with train cross-validation.</p></article>
+        <article class="story-card"><span>02</span><h2>Compare</h2><p>We compare Logistic Regression, LightGBM, XGBoost and CatBoost candidates with train cross-validation.</p></article>
         <article class="story-card"><span>03</span><h2>Prioritize</h2><p>We compare how many observed defaults each model finds under a review capacity.</p></article>
       </section>
       <section class="target-card panel">
@@ -76,9 +77,9 @@
           <article class="journey-step"><span>01 · DATASET</span><h3>Start with a public source</h3><p>Home Credit Default Risk, 307,511 applications and four source tables used for static aggregates.</p><small>Target: <b>TARGET as supplied</b></small></article>
           <article class="journey-step"><span>02 · CONTRACT</span><h3>Define what is allowed</h3><p>Missing values fail validation. Protected/audit-only attributes stay physically outside the model inputs.</p><small>Use: <b>academic baseline only</b></small></article>
           <article class="journey-step"><span>03 · SPLITS</span><h3>Protect the evidence</h3><p>Entity-disjoint train and validation splits support static comparison; test remains unopened until explicit finalization.</p><small><b>215,024</b> train · <b>46,281</b> validation · <b>46,206</b> test</small></article>
-          <article class="journey-step"><span>04 · EXPERIMENT</span><h3>Try controlled candidates</h3><p>Logistic Regression and LightGBM are evaluated with reproducible cross-validation and recorded parameters.</p><small>Selection metric: <b>Average Precision</b></small></article>
+          <article class="journey-step"><span>04 · EXPERIMENT</span><h3>Try controlled candidates</h3><p>Logistic Regression, LightGBM, XGBoost and CatBoost are evaluated with reproducible cross-validation and recorded parameters.</p><small>Selection metric: <b>Average Precision</b></small></article>
           <article class="journey-step"><span>05 · OPERATING POLICY</span><h3>Prioritize under capacity</h3><p>Cases are ranked by estimated probability and the review budget is tested at 1%, 5%, 10% and 20%.</p><small>Primary policy view: <b>precision@capacity</b></small></article>
-          <article class="journey-step journey-decision"><span>06 · DECISION</span><h3>Make a bounded academic conclusion</h3><p id="journey-decision">LightGBM is currently strongest under the declared static validation protocol. This does not authorize production use.</p><small>Final test: <b>closed by default</b></small></article>
+          <article class="journey-step journey-decision"><span>06 · DECISION</span><h3>Make a bounded academic conclusion</h3><p id="journey-decision">The cached evidence compares candidates and records a bounded academic conclusion. It does not authorize production use.</p><small>Final test: <b>closed by default</b></small></article>
         </div>
       </section>
 
@@ -90,7 +91,7 @@
         <p id="home-academic-status" class="lab-status" role="status" aria-live="polite">Loading Home Credit academic evidence…</p>
         <article class="home-chapter is-visible" id="home-chapter-context" data-story-chapter tabindex="-1">
           <div class="home-chapter-copy"><span class="chapter-number">01 · CONTEXT</span><h2>What is the model estimating?</h2><p>The Home Credit baseline estimates the probability of the source-provided <b>TARGET</b> for an application enriched with static historical aggregates. It is a classification experiment, not a new lending decision or a temporal forecast.</p><div class="story-checkpoint"><b>Interpretation</b><span>A probability ranks academic cases by estimated association with the target; it is not a certainty.</span></div></div>
-          <div class="home-chapter-stage"><div class="model-contract-flow" aria-label="Home Credit model input and output flow"><div class="model-contract-step"><span>01 · INPUTS</span><strong>Application data</strong><small>Static application attributes</small></div><span class="model-contract-arrow" aria-hidden="true">→</span><div class="model-contract-step"><span>02 · AGGREGATION</span><strong>Public history</strong><small>Grouped historical aggregates</small></div><span class="model-contract-arrow" aria-hidden="true">→</span><div class="model-contract-step"><span>03 · INFERENCE</span><strong>Model score</strong><small>Logistic Regression or LightGBM</small></div><span class="model-contract-arrow" aria-hidden="true">→</span><div class="model-contract-step model-contract-output"><span>04 · OUTPUT</span><strong>TARGET probability</strong><small>Estimated association, not certainty</small></div></div><p class="model-contract-note"><b>How to read it:</b> the model combines application data with aggregated history, then produces a probability used to rank academic cases by estimated likelihood of the source <b>TARGET</b>. It is not a lending decision or production forecast.</p></div>
+          <div class="home-chapter-stage"><div class="model-contract-flow" aria-label="Home Credit model input and output flow"><div class="model-contract-step"><span>01 · INPUTS</span><strong>Application data</strong><small>Static application attributes</small></div><span class="model-contract-arrow" aria-hidden="true">→</span><div class="model-contract-step"><span>02 · AGGREGATION</span><strong>Public history</strong><small>Grouped historical aggregates</small></div><span class="model-contract-arrow" aria-hidden="true">→</span><div class="model-contract-step"><span>03 · INFERENCE</span><strong>Candidate model</strong><small>Classical or neural challenger</small></div><span class="model-contract-arrow" aria-hidden="true">→</span><div class="model-contract-step model-contract-output"><span>04 · OUTPUT</span><strong>TARGET probability</strong><small>Estimated association, not certainty</small></div></div><p class="model-contract-note"><b>How to read it:</b> the model combines application data with aggregated history, then produces a probability used to rank academic cases by estimated likelihood of the source <b>TARGET</b>. It is not a lending decision or production forecast.</p></div>
         </article>
 
         <article class="home-chapter" id="home-chapter-data" data-story-chapter tabindex="-1">
@@ -133,6 +134,24 @@
           <div class="home-chapter-stage"><div id="home-iteration-contract" class="iteration-contract"></div></div>
         </article>
       </section>
+
+      <details class="home-mechanics" id="home-mechanics-panel">
+        <summary><span>+ Explain the fitted model mechanics</span><small>Optional artifact-backed deep dive · Home Credit only</small></summary>
+        <div class="home-mechanics-content">
+          <div class="home-mechanics-heading"><div><span class="eyebrow">MODEL MECHANICS</span><h2>How do the fitted families turn features into a score?</h2><p>These views use the locally materialized representation artifact. They reveal factual coefficients, a representative fitted tree, and the MLP layer contract; where an internal representation is unavailable, the visual is explicitly schematic.</p></div></div>
+          <div class="home-mechanics-tabs" role="tablist" aria-label="Home Credit fitted model mechanics">
+            <button type="button" role="tab" data-mechanics-model="logistic_regression" aria-selected="true">Logistic Regression</button>
+            <button type="button" role="tab" data-mechanics-model="lightgbm" aria-selected="false">LightGBM</button>
+            <button type="button" role="tab" data-mechanics-model="xgboost" aria-selected="false">XGBoost</button>
+            <button type="button" role="tab" data-mechanics-model="catboost" aria-selected="false">CatBoost</button>
+            <button type="button" role="tab" data-mechanics-model="mlp" aria-selected="false">MLP</button>
+          </div>
+          <div class="home-mechanics-layout">
+            <div id="home-mechanics-guide" class="home-mechanics-guide" aria-label="Home Credit model mechanics guide"></div>
+            <div id="home-mechanics-stage" class="home-mechanics-stage" role="tabpanel" aria-live="polite"></div>
+          </div>
+        </div>
+      </details>
 
       <section class="panel" id="home-credit-panel">
         <div class="section-heading"><div><div class="eyebrow">STATIC BENCHMARK · HOME CREDIT</div><h2>How does the selected pipeline perform?</h2></div><span class="pill" id="home-credit-status">Loading report…</span></div>
@@ -255,6 +274,6 @@
     </main>
     <footer>COP · two independent public academic benchmarks · final tests closed</footer>
     <script src="/assets/app.js?v=frontend-modular-2"></script>
-    <script src="/assets/language.js?v=toggle-5"></script>
+    <script src="/assets/language.js?v=toggle-6"></script>
   </body>
 </html>

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any, cast
 
@@ -35,6 +36,10 @@ HOME_CREDIT_SEARCH_SPACE: dict[str, tuple[dict[str, Any], ...]] = {
 }
 
 
+def _local_threads() -> int:
+    return max(1, int(os.environ.get("COP_NUM_THREADS", "1")))
+
+
 def _build_candidate(
     data: HomeCreditData, name: str, parameters: dict[str, Any]
 ) -> Pipeline:
@@ -52,7 +57,8 @@ def _build_candidate(
         classifier = LGBMClassifier(
             **parameters,
             class_weight=None,
-            n_jobs=1,
+            metric="average_precision",
+            n_jobs=_local_threads(),
             random_state=HOME_CREDIT_EXPERIMENT_SEED,
             verbosity=-1,
         )

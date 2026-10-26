@@ -99,6 +99,17 @@ def get_home_credit_service() -> HomeCreditService:
         if configured_v4_run
         else PROJECT_ROOT / "runs/home-credit-static-v4"
     )
+    v5_snapshot = _project_path(
+        os.environ.get(
+            "COP_HOME_CREDIT_V5_SNAPSHOT", "data/processed/home-credit-static-v5"
+        )
+    )
+    configured_v5_run = os.environ.get("COP_HOME_CREDIT_V5_RUN")
+    v5_run = (
+        _project_path(configured_v5_run)
+        if configured_v5_run
+        else PROJECT_ROOT / "runs/home-credit-static-v5"
+    )
     return HomeCreditService(
         snapshot,
         run,
@@ -110,6 +121,8 @@ def get_home_credit_service() -> HomeCreditService:
         v3_run_directory=v3_run if v3_run.exists() else None,
         v4_snapshot_directory=v4_snapshot if v4_run.exists() else None,
         v4_run_directory=v4_run if v4_run.exists() else None,
+        v5_snapshot_directory=v5_snapshot if v5_run.exists() else None,
+        v5_run_directory=v5_run if v5_run.exists() else None,
     )
 
 
@@ -281,6 +294,10 @@ async def asset(asset_name: str) -> PlainTextResponse:
         "home/eda.js": (
             "application/javascript; charset=utf-8",
             WEB_DIRECTORY / "home" / "eda.js",
+        ),
+        "home/mechanics.js": (
+            "application/javascript; charset=utf-8",
+            WEB_DIRECTORY / "home" / "mechanics.js",
         ),
         "home/academic.js": (
             "application/javascript; charset=utf-8",

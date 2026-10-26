@@ -8,10 +8,12 @@ from typing import Any, cast
 
 import pandas as pd
 
+from cop.data.hashing import sha256_file
 from cop.data.home_credit import (
     HOME_CREDIT_FEATURE_VERSION_V0,
     HOME_CREDIT_SPLIT_SEED,
 )
+from cop.evaluation.artifacts import source_hashes_match
 from cop.evaluation.calibration import calibration_bins
 from cop.training.home_credit import HOME_CREDIT_EXPERIMENT_SEED
 
@@ -36,6 +38,8 @@ class HomeCreditService:
         v3_run_directory: Path | None = None,
         v4_snapshot_directory: Path | None = None,
         v4_run_directory: Path | None = None,
+        v5_snapshot_directory: Path | None = None,
+        v5_run_directory: Path | None = None,
     ) -> None:
         self._snapshot_directory = snapshot_directory.resolve()
         self._run_directory = run_directory.resolve()
@@ -64,6 +68,14 @@ class HomeCreditService:
         )
         self._v4_run_directory = (
             v4_run_directory.resolve() if v4_run_directory is not None else None
+        )
+        self._v5_snapshot_directory = (
+            v5_snapshot_directory.resolve()
+            if v5_snapshot_directory is not None
+            else None
+        )
+        self._v5_run_directory = (
+            v5_run_directory.resolve() if v5_run_directory is not None else None
         )
 
     def summary(self) -> dict[str, Any]:
@@ -339,6 +351,7 @@ class HomeCreditService:
             "model_representation": model_representation,
             "v3_model_improvement": self._v3_model_improvement(),
             "v4_feature_improvement": self._v4_feature_improvement(),
+            "v5_breadth_improvement": self._v5_breadth_improvement(),
             "policy": {
                 "capacities": policy["capacities"],
                 "models": policy["models"],
@@ -394,6 +407,107 @@ class HomeCreditService:
         evidence["feature_comparison"] = self._feature_comparison()
         return evidence
 
+    def _v5_breadth_improvement(self) -> dict[str, Any]:
+        """Expose the cached v3-to-v5 breadth comparison and resource evidence."""
+        if self._v5_snapshot_directory is None or self._v5_run_directory is None:
+            return {
+                "status": "unavailable",
+                "reason": "The Home Credit v5 breadth artifacts are not configured.",
+            }
+        manifest_path = self._v5_snapshot_directory / "manifest.json"
+        comparison_path = self._v5_run_directory / "breadth-comparison-v3-v5.json"
+        benchmark_path = self._v5_run_directory / "model-benchmark-v3.json"
+        if not all(
+            path.exists() for path in (manifest_path, comparison_path, benchmark_path)
+        ):
+            return {
+                "status": "unavailable",
+                "reason": "Cached Home Credit v5 breadth artifacts are incomplete.",
+            }
+        manifest = _json(manifest_path)
+        comparison = _json(comparison_path)
+        benchmark = _json(benchmark_path)
+        if (
+            comparison.get("test_status") != "unopened"
+            or benchmark.get("test_status") != "unopened"
+        ):
+            return {
+                "status": "unavailable",
+                "reason": "The v5 breadth report does not preserve the unopened test.",
+            }
+        expected_hashes = {
+            "baseline_manifest": self._v3_snapshot_directory / "manifest.json"
+            if self._v3_snapshot_directory is not None
+            else None,
+            "baseline_validation_predictions": (
+                self._v3_run_directory / "validation-predictions.csv"
+                if self._v3_run_directory is not None
+                else None
+            ),
+            "breadth_manifest": manifest_path,
+        }
+        for model in ("logistic_regression", "lightgbm", "xgboost", "catboost"):
+            expected_hashes[f"breadth_{model}_validation_predictions"] = (
+                self._v5_run_directory
+                / "benchmarks"
+                / model
+                / "validation-predictions.csv"
+            )
+        report_hashes = comparison.get("source_hashes", {})
+        if any(
+            path is None
+            or not path.exists()
+            or report_hashes.get(name) != sha256_file(path)
+            for name, path in expected_hashes.items()
+        ) or not source_hashes_match(
+            benchmark, self._v5_snapshot_directory, self._v5_run_directory
+        ):
+            return {
+                "status": "unavailable",
+                "reason": "Cached Home Credit v5 reports have stale source hashes.",
+            }
+        checkpoints: dict[str, Any] = {}
+        for model in ("logistic_regression", "lightgbm", "xgboost", "catboost"):
+            checkpoint_path = (
+                self._v5_run_directory / "checkpoints" / f"benchmark-{model}.json"
+            )
+            if checkpoint_path.exists():
+                checkpoint = _json(checkpoint_path)
+                checkpoint_view = {
+                    key: checkpoint.get(key)
+                    for key in (
+                        "status",
+                        "threads",
+                        "trials_requested",
+                        "elapsed_seconds",
+                        "log",
+                    )
+                }
+                if checkpoint_view["log"]:
+                    checkpoint_view["log"] = (
+                        "logs/" + Path(str(checkpoint_view["log"])).name
+                    )
+                checkpoints[model] = checkpoint_view
+        return {
+            "status": "available",
+            "feature_version": manifest.get("feature_version"),
+            "feature_count": len(manifest.get("model_features", [])),
+            "history_families": manifest.get("history_families", []),
+            "test_status": "unopened",
+            "comparison": comparison,
+            "benchmark": benchmark,
+            "execution": {
+                "isolated_model_processes": True,
+                "checkpoints": checkpoints,
+                "logs_are_cached": True,
+                "human_explanation": (
+                    "Each model family was run offline in its own bounded process. "
+                    "The browser reads the resulting report; it never starts a "
+                    "training job."
+                ),
+            },
+        }
+
     def _v3_model_improvement(self) -> dict[str, Any]:
         """Expose cached v3 evidence without training or opening the test."""
         if self._v3_snapshot_directory is None or self._v3_run_directory is None:
@@ -422,6 +536,22 @@ class HomeCreditService:
                 "status": "unavailable",
                 "reason": "Cached Home Credit v3 artifacts are incomplete.",
                 "missing": missing,
+            }
+        reports = {name: _json(path) for name, path in paths.items()}
+        invalid_sources = [
+            name
+            for name, report in reports.items()
+            if not source_hashes_match(
+                report, self._v3_snapshot_directory, self._v3_run_directory
+            )
+        ]
+        if invalid_sources:
+            return {
+                "status": "unavailable",
+                "reason": (
+                    "Cached Home Credit v3 reports have missing or stale source hashes."
+                ),
+                "invalid_sources": invalid_sources,
             }
         manifest = _json(self._v3_snapshot_directory / "manifest.json")
         return {
@@ -482,6 +612,15 @@ class HomeCreditService:
             }
         manifest = _json(manifest_path)
         report = _json(report_path)
+        if not source_hashes_match(
+            report, self._v4_snapshot_directory, self._v4_run_directory
+        ):
+            return {
+                "status": "unavailable",
+                "reason": (
+                    "Cached Home Credit v4 report has missing or stale source hashes."
+                ),
+            }
         if "decision" not in report:
             baseline = report["results"]["baseline_v3"]
             recent = report["results"]["recent_installment_behaviour"]

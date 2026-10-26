@@ -15,6 +15,7 @@ HOME_CREDIT_FEATURE_VERSION_V0 = "features-v0"
 HOME_CREDIT_FEATURE_VERSION_V2 = "features-v2"
 HOME_CREDIT_FEATURE_VERSION_V3 = "features-v3"
 HOME_CREDIT_FEATURE_VERSION_V4 = "features-v4"
+HOME_CREDIT_FEATURE_VERSION_V5 = "features-v5"
 
 HOME_CREDIT_AUDIT_ONLY_COLUMNS = (
     "CODE_GENDER",
@@ -126,6 +127,35 @@ HOME_CREDIT_ENGINEERED_FEATURES_V4 = tuple(
     "INSTALLMENT_SHORTFALL_ACCELERATION_90_365",
 )
 
+HOME_CREDIT_HISTORICAL_FEATURES_V5 = (
+    "BUREAU_BALANCE_LOAN_COUNT",
+    "BUREAU_BALANCE_RECORD_COUNT",
+    "BUREAU_BALANCE_STATUS_0_RATE_MEAN",
+    "BUREAU_BALANCE_STATUS_LATE_RATE_MEAN",
+    "BUREAU_BALANCE_STATUS_LATE_RATE_MAX",
+    "BUREAU_BALANCE_RECENCY_MONTHS",
+    "POS_CASH_LOAN_COUNT",
+    "POS_CASH_RECORD_COUNT",
+    "POS_CASH_DPD_MEAN",
+    "POS_CASH_DPD_MAX",
+    "POS_CASH_DPD_STD",
+    "POS_CASH_DPD_DEF_MEAN",
+    "POS_CASH_INSTALLMENT_FUTURE_MEAN",
+    "POS_CASH_DPD_RANGE_MEAN",
+    "POS_CASH_RECENCY_MONTHS",
+    "CREDIT_CARD_LOAN_COUNT",
+    "CREDIT_CARD_RECORD_COUNT",
+    "CREDIT_CARD_BALANCE_MEAN",
+    "CREDIT_CARD_BALANCE_MAX",
+    "CREDIT_CARD_BALANCE_STD",
+    "CREDIT_CARD_UTILIZATION_MEAN",
+    "CREDIT_CARD_DRAWINGS_MEAN",
+    "CREDIT_CARD_PAYMENT_MEAN",
+    "CREDIT_CARD_DPD_MEAN",
+    "CREDIT_CARD_DPD_MAX",
+    "CREDIT_CARD_RECENCY_MONTHS",
+)
+
 
 def validate_application_frame(frame: pd.DataFrame) -> None:
     """Validate the application contract before any feature engineering."""
@@ -235,6 +265,151 @@ def aggregate_installments(frame: pd.DataFrame) -> pd.DataFrame:
         INSTALLMENT_SHORTFALL_SUM=("_shortfall", "sum"),
         INSTALLMENT_PAYMENT_SUM=("_payment", "sum"),
         INSTALLMENT_AMOUNT_DUE_SUM=("_amount_due", "sum"),
+    )
+
+
+def _history_window(frame: pd.DataFrame, month_column: str) -> pd.DataFrame:
+    """Keep only records available at or before the application snapshot."""
+    months = _numeric(frame, month_column)
+    return frame[months.fillna(0) <= 0].copy()
+
+
+def aggregate_bureau_balance(frame: pd.DataFrame, bureau: pd.DataFrame) -> pd.DataFrame:
+    """Aggregate bureau status history through its bureau-loan key.
+
+    ``bureau_balance`` has no applicant key. The static join therefore maps
+    ``SK_ID_BUREAU`` through the historical bureau table before aggregating.
+    Positive relative months are excluded before any statistics are computed.
+    """
+    required_balance = {"SK_ID_BUREAU", "MONTHS_BALANCE", "STATUS"}
+    required_bureau = {HOME_CREDIT_ID, "SK_ID_BUREAU"}
+    missing_balance = sorted(required_balance - set(frame.columns))
+    missing_bureau = sorted(required_bureau - set(bureau.columns))
+    if missing_balance or missing_bureau:
+        raise ValueError(
+            "bureau balance contract missing columns: "
+            f"{missing_balance + missing_bureau}"
+        )
+    mapping = bureau.loc[:, ["SK_ID_BUREAU", HOME_CREDIT_ID]].drop_duplicates()
+    if mapping["SK_ID_BUREAU"].duplicated().any():
+        raise ValueError("bureau mapping must contain one applicant per bureau loan")
+    historical = _history_window(frame, "MONTHS_BALANCE").merge(
+        mapping, on="SK_ID_BUREAU", how="inner", validate="many_to_one"
+    )
+    historical["_status_zero"] = historical["STATUS"].eq("0").astype(float)
+    historical["_status_late"] = (
+        historical["STATUS"].isin(("1", "2", "3", "4", "5")).astype(float)
+    )
+    historical["_month"] = _numeric(historical, "MONTHS_BALANCE")
+    loan = historical.groupby([HOME_CREDIT_ID, "SK_ID_BUREAU"], as_index=False).agg(
+        _records=("SK_ID_BUREAU", "size"),
+        _status_zero=("_status_zero", "mean"),
+        _status_late=("_status_late", "mean"),
+        _recency=("_month", "max"),
+    )
+    return loan.groupby(HOME_CREDIT_ID, as_index=False).agg(
+        BUREAU_BALANCE_LOAN_COUNT=("SK_ID_BUREAU", "nunique"),
+        BUREAU_BALANCE_RECORD_COUNT=("_records", "sum"),
+        BUREAU_BALANCE_STATUS_0_RATE_MEAN=("_status_zero", "mean"),
+        BUREAU_BALANCE_STATUS_LATE_RATE_MEAN=("_status_late", "mean"),
+        BUREAU_BALANCE_STATUS_LATE_RATE_MAX=("_status_late", "max"),
+        BUREAU_BALANCE_RECENCY_MONTHS=("_recency", "max"),
+    )
+
+
+def aggregate_pos_cash(frame: pd.DataFrame) -> pd.DataFrame:
+    """Aggregate POS cash history per previous loan and then applicant."""
+    required = {
+        HOME_CREDIT_ID,
+        "SK_ID_PREV",
+        "MONTHS_BALANCE",
+        "CNT_INSTALMENT_FUTURE",
+        "SK_DPD",
+        "SK_DPD_DEF",
+    }
+    missing = sorted(required - set(frame.columns))
+    if missing:
+        raise ValueError(f"POS cash frame missing required columns: {missing}")
+    historical = _history_window(frame, "MONTHS_BALANCE")
+    historical["_month"] = _numeric(historical, "MONTHS_BALANCE")
+    for column in ("CNT_INSTALMENT_FUTURE", "SK_DPD", "SK_DPD_DEF"):
+        historical[f"_{column}"] = _numeric(historical, column)
+    loan = historical.groupby([HOME_CREDIT_ID, "SK_ID_PREV"], as_index=False).agg(
+        _records=("SK_ID_PREV", "size"),
+        _dpd=("_SK_DPD", "mean"),
+        _dpd_max=("_SK_DPD", "max"),
+        _dpd_std=("_SK_DPD", "std"),
+        _dpd_def=("_SK_DPD_DEF", "mean"),
+        _future=("_CNT_INSTALMENT_FUTURE", "mean"),
+        _recency=("_month", "max"),
+    )
+    loan["_dpd_range"] = loan["_dpd_max"] - loan["_dpd"]
+    return loan.groupby(HOME_CREDIT_ID, as_index=False).agg(
+        POS_CASH_LOAN_COUNT=("SK_ID_PREV", "nunique"),
+        POS_CASH_RECORD_COUNT=("_records", "sum"),
+        POS_CASH_DPD_MEAN=("_dpd", "mean"),
+        POS_CASH_DPD_MAX=("_dpd_max", "max"),
+        POS_CASH_DPD_STD=("_dpd", "std"),
+        POS_CASH_DPD_DEF_MEAN=("_dpd_def", "mean"),
+        POS_CASH_INSTALLMENT_FUTURE_MEAN=("_future", "mean"),
+        POS_CASH_DPD_RANGE_MEAN=("_dpd_range", "mean"),
+        POS_CASH_RECENCY_MONTHS=("_recency", "max"),
+    )
+
+
+def aggregate_credit_card(frame: pd.DataFrame) -> pd.DataFrame:
+    """Aggregate credit-card history per previous loan and then applicant."""
+    required = {
+        HOME_CREDIT_ID,
+        "SK_ID_PREV",
+        "MONTHS_BALANCE",
+        "AMT_BALANCE",
+        "AMT_CREDIT_LIMIT_ACTUAL",
+        "AMT_DRAWINGS_CURRENT",
+        "AMT_PAYMENT_CURRENT",
+        "SK_DPD",
+    }
+    missing = sorted(required - set(frame.columns))
+    if missing:
+        raise ValueError(f"credit card frame missing required columns: {missing}")
+    historical = _history_window(frame, "MONTHS_BALANCE")
+    historical["_month"] = _numeric(historical, "MONTHS_BALANCE")
+    for column in (
+        "AMT_BALANCE",
+        "AMT_CREDIT_LIMIT_ACTUAL",
+        "AMT_DRAWINGS_CURRENT",
+        "AMT_PAYMENT_CURRENT",
+        "SK_DPD",
+    ):
+        historical[f"_{column}"] = _numeric(historical, column)
+    limit = historical["_AMT_CREDIT_LIMIT_ACTUAL"].mask(
+        historical["_AMT_CREDIT_LIMIT_ACTUAL"] == 0
+    )
+    historical["_utilization"] = historical["_AMT_BALANCE"] / limit
+    loan = historical.groupby([HOME_CREDIT_ID, "SK_ID_PREV"], as_index=False).agg(
+        _records=("SK_ID_PREV", "size"),
+        _balance=("_AMT_BALANCE", "mean"),
+        _balance_max=("_AMT_BALANCE", "max"),
+        _balance_std=("_AMT_BALANCE", "std"),
+        _utilization=("_utilization", "mean"),
+        _drawings=("_AMT_DRAWINGS_CURRENT", "mean"),
+        _payment=("_AMT_PAYMENT_CURRENT", "mean"),
+        _dpd=("_SK_DPD", "mean"),
+        _dpd_max=("_SK_DPD", "max"),
+        _recency=("_month", "max"),
+    )
+    return loan.groupby(HOME_CREDIT_ID, as_index=False).agg(
+        CREDIT_CARD_LOAN_COUNT=("SK_ID_PREV", "nunique"),
+        CREDIT_CARD_RECORD_COUNT=("_records", "sum"),
+        CREDIT_CARD_BALANCE_MEAN=("_balance", "mean"),
+        CREDIT_CARD_BALANCE_MAX=("_balance_max", "max"),
+        CREDIT_CARD_BALANCE_STD=("_balance", "std"),
+        CREDIT_CARD_UTILIZATION_MEAN=("_utilization", "mean"),
+        CREDIT_CARD_DRAWINGS_MEAN=("_drawings", "mean"),
+        CREDIT_CARD_PAYMENT_MEAN=("_payment", "mean"),
+        CREDIT_CARD_DPD_MEAN=("_dpd", "mean"),
+        CREDIT_CARD_DPD_MAX=("_dpd_max", "max"),
+        CREDIT_CARD_RECENCY_MONTHS=("_recency", "max"),
     )
 
 
@@ -391,9 +566,11 @@ def aggregate_recent_installments(
             raise ValueError("lookback windows must be positive")
         recent = historical[historical["_installment_days_abs"] <= window]
         grouped = recent.groupby(HOME_CREDIT_ID)
-        aggregate = grouped[["_late", "_shortfall", "_payment", "_amount_due"]].sum(
-            numeric_only=True
-        ).reset_index()
+        aggregate = (
+            grouped[["_late", "_shortfall", "_payment", "_amount_due"]]
+            .sum(numeric_only=True)
+            .reset_index()
+        )
         aggregate = aggregate.rename(
             columns={
                 "_late": f"INSTALLMENT_RECENT_{window}_DAYS_LATE_COUNT",
@@ -402,14 +579,20 @@ def aggregate_recent_installments(
                 "_amount_due": f"INSTALLMENT_RECENT_{window}_DAYS_AMOUNT_DUE_SUM",
             }
         )
-        counts = grouped.size().rename(
-            f"INSTALLMENT_RECENT_{window}_DAYS_COUNT"
-        ).reset_index()
+        counts = (
+            grouped.size()
+            .rename(f"INSTALLMENT_RECENT_{window}_DAYS_COUNT")
+            .reset_index()
+        )
         aggregate = counts.merge(
             aggregate, on=HOME_CREDIT_ID, how="left", validate="one_to_one"
         )
-        result = aggregate if result is None else result.merge(
-            aggregate, on=HOME_CREDIT_ID, how="outer", validate="one_to_one"
+        result = (
+            aggregate
+            if result is None
+            else result.merge(
+                aggregate, on=HOME_CREDIT_ID, how="outer", validate="one_to_one"
+            )
         )
     if result is None:
         return pd.DataFrame(columns=[HOME_CREDIT_ID])
@@ -437,9 +620,7 @@ def add_engineered_features_v4(frame: pd.DataFrame) -> pd.DataFrame:
         result[f"INSTALLMENT_RECENT_{window}_DAYS_SHORTFALL_RATE"] = ratio(
             shortfall, due
         )
-        result[f"INSTALLMENT_RECENT_{window}_DAYS_PAYMENT_COVERAGE"] = ratio(
-            paid, due
-        )
+        result[f"INSTALLMENT_RECENT_{window}_DAYS_PAYMENT_COVERAGE"] = ratio(paid, due)
     result["INSTALLMENT_LATE_ACCELERATION_90_365"] = ratio(
         "INSTALLMENT_RECENT_90_DAYS_LATE_RATE",
         "INSTALLMENT_RECENT_365_DAYS_LATE_RATE",
@@ -493,6 +674,9 @@ def build_static_feature_frame(
     bureau: pd.DataFrame | None = None,
     previous_applications: pd.DataFrame | None = None,
     installments: pd.DataFrame | None = None,
+    bureau_balance: pd.DataFrame | None = None,
+    pos_cash: pd.DataFrame | None = None,
+    credit_card: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """Build a static entity-level snapshot from application and prior tables."""
     validate_application_frame(application)
@@ -504,6 +688,11 @@ def build_static_feature_frame(
         if previous_applications is not None
         else None,
         aggregate_installments(installments) if installments is not None else None,
+        aggregate_bureau_balance(bureau_balance, bureau)
+        if bureau_balance is not None and bureau is not None
+        else None,
+        aggregate_pos_cash(pos_cash) if pos_cash is not None else None,
+        aggregate_credit_card(credit_card) if credit_card is not None else None,
     )
     for aggregate in aggregates:
         if aggregate is not None:
@@ -511,6 +700,29 @@ def build_static_feature_frame(
                 aggregate, on=HOME_CREDIT_ID, how="left", validate="one_to_one"
             )
     return result
+
+
+def build_static_feature_frame_v5(
+    application: pd.DataFrame,
+    *,
+    bureau: pd.DataFrame,
+    previous_applications: pd.DataFrame,
+    installments: pd.DataFrame,
+    bureau_balance: pd.DataFrame,
+    pos_cash: pd.DataFrame,
+    credit_card: pd.DataFrame,
+) -> pd.DataFrame:
+    """Build v3-style inputs plus the three previously unused history tables."""
+    result = build_static_feature_frame(
+        application,
+        bureau=bureau,
+        previous_applications=previous_applications,
+        installments=installments,
+        bureau_balance=bureau_balance,
+        pos_cash=pos_cash,
+        credit_card=credit_card,
+    )
+    return add_engineered_features_v3(result)
 
 
 def stable_entity_split(

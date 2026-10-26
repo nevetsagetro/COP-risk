@@ -9,6 +9,7 @@ from typing import Any
 
 import pandas as pd
 
+from cop.evaluation.artifacts import attach_source_hashes
 from cop.evaluation.ensemble_v3 import evaluate_blend, select_blend_weight
 from cop.evaluation.home_credit_v3 import report_contract
 
@@ -99,6 +100,14 @@ def main() -> int:
     args = parser.parse_args()
     result, oof, validation = run(args.benchmark, args.snapshot)
     args.output.parent.mkdir(parents=True, exist_ok=True)
+    attach_source_hashes(
+        result,
+        args.snapshot,
+        args.output.parent,
+        args.benchmark.name,
+        "oof-predictions.csv",
+        "validation-predictions.csv",
+    )
     args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     oof.to_csv(args.output.with_name("oof-predictions-with-blend.csv"), index=False)
     validation.to_csv(

@@ -98,6 +98,13 @@
 
   const applyLanguage = (language) => {
     const copy = translations[language];
+    const journeyCopy = copy.journeySteps.map((step) => [...step]);
+    journeyCopy[3][2] = language === "es"
+      ? "Logistic Regression, LightGBM, XGBoost y CatBoost se evalúan con cross-validation reproducible en train y parámetros registrados."
+      : "Logistic Regression, LightGBM, XGBoost and CatBoost are evaluated with reproducible train cross-validation and recorded parameters.";
+    journeyCopy[5][2] = language === "es"
+      ? "La evidencia cacheada compara candidatos y registra una conclusión acotada; no autoriza uso productivo."
+      : "The cached evidence compares candidates and records a bounded conclusion; it does not authorize production use.";
     document.documentElement.lang = copy.htmlLang;
     const toggle = document.querySelector("#language-toggle");
     if (toggle) {
@@ -159,7 +166,7 @@
     text("#journey-panel h2", copy.journeyTitle);
     text("#journey-panel > .lead", copy.journeyLead);
     document.querySelectorAll(".journey-step").forEach((step, index) => {
-      const values = copy.journeySteps[index];
+      const values = journeyCopy[index];
       if (!values) return;
       step.querySelector("span").textContent = values[0];
       step.querySelector("h3").textContent = values[1];

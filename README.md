@@ -24,6 +24,7 @@ Implemented and verified in the repository:
 - bounded bootstrap uncertainty for cached validation Average Precision and review-capacity estimates, shown in the Home Credit model-development story;
 - a strong `EXT_SOURCE_1/2/3` anchor comparison showing whether engineered features add signal beyond a compact reference;
 - a bounded v4 challenger using 90-, 180- and 365-day relative installment windows, with a cached v3-to-v4 ablation;
+- a cached v5 historical-breadth challenger using `bureau_balance`, `POS_CASH_balance`, and `credit_card_balance`, with paired v3-to-v5 validation deltas and resource checkpoints;
 - FastAPI endpoints and an English-first static HTML/Plotly frontend with an optional `EN / ES` toggle;
 - reproducible CLI jobs, tests, linting, and type checking;
 - synthetic data generation and split utilities kept isolated from the UCI pipeline.
@@ -183,15 +184,61 @@ validation predictions by default. Its intervals describe uncertainty on this
 validation population; overlapping intervals are not evidence of a conclusive
 model win, and the job does not retrain models or inspect the final test.
 
+The v5 breadth experiment is also offline and cache-backed. It keeps the four
+classical families, runs them in isolated bounded processes, records per-model
+logs/checkpoints, and compares the wider history against the v3 predictions on
+the same validation rows:
+
+```bash
+make breadth THREADS=2 BREADTH_TRIALS=3
+make breadth-report
+```
+
+The frontend shows the cached v3-to-v5 comparison and execution evidence. It
+does not start these jobs, and the final test remains unopened.
+
 Reproduction requires the recorded dataset fingerprint, feature version, split seed, experiment seed, and model parameters. The final test remains closed during development.
+
+### Controlled Home Credit evidence chain
+
+For the complete Home Credit evidence chain, including the historical-breadth
+challenger, use the single resumable command:
+
+```bash
+make all THREADS=2 TRIALS=50 BATCH_SIZE=5
+```
+
+The command runs offline and publishes only validated cached artifacts. Each
+model family—Logistic Regression, LightGBM, XGBoost, and CatBoost—runs in its
+own process with early stopping, a bounded thread count, a per-model timeout,
+logs, and checkpoints. `TRIALS=50` is an experiment ceiling, not a promise to
+consume the whole budget: the controlled local profile caps the families at
+3/8/5/5 trials respectively (21 total) so the heavy families remain
+observable and reproducible without monopolising the machine. Stability for
+the heavy boosted families is also isolated per model and merged only after
+source hashes match. Re-running the command first validates the published
+chain and returns without training when its hashes, resource budget, and test
+status still match; otherwise it resumes from checkpoints and retries only
+incomplete or incompatible stages. If a model is interrupted inside Optuna,
+its completed trials are kept in an isolated local study database for that
+family and search-space version, so the next run continues the trial budget
+instead of silently starting that family again.
+
+Generated execution evidence is stored under `runs/` and is not committed.
+The browser consumes the published JSON/CSV reports only; it never launches
+this command or trains a model. The optional resampling comparison is not part
+of the default fast chain and can be requested explicitly with
+`--include-resampling` through the Python orchestrator.
 
 ### Local compute guard
 
-Offline experiments default to one numerical thread so a benchmark cannot
-silently consume every CPU core. This applies before NumPy, scikit-learn,
-LightGBM, XGBoost, CatBoost, or PyTorch are imported; model estimators and
-SMOTE-Tomek also use explicit single-worker settings. For a deliberate local
-run, set a bounded value explicitly, for example:
+Offline experiments are bounded to at most two numerical threads so a
+benchmark cannot silently consume every CPU core. The one-command
+reproducibility path uses the same bounded budget as the published evidence;
+set `THREADS=1` for an explicit lower-budget fresh run. This applies before
+NumPy, scikit-learn, LightGBM, XGBoost, CatBoost, or PyTorch are imported;
+model estimators and SMOTE-Tomek also use explicit single-worker settings.
+For a deliberate local run, set a bounded value explicitly, for example:
 
 ```bash
 COP_NUM_THREADS=2 python3 scripts/run_home_credit_model_benchmark_v3.py

@@ -8,8 +8,10 @@ from pathlib import Path
 from typing import Any
 
 from cop.data.home_credit import HOME_CREDIT_ENGINEERED_FEATURES_V3
+from cop.evaluation.artifacts import attach_source_hashes
 from cop.evaluation.binary import binary_classification_metrics
 from cop.evaluation.home_credit import _build_candidate, _candidate_cv
+from cop.evaluation.uncertainty import validation_uncertainty
 from cop.training.home_credit import (
     HOME_CREDIT_EXPERIMENT_SEED,
     HomeCreditData,
@@ -19,7 +21,7 @@ from cop.training.home_credit import (
 
 FEATURE_ABLATION_PARAMETERS: dict[str, Any] = {
     "learning_rate": 0.05,
-    "n_estimators": 350,
+    "n_estimators": 250,
     "num_leaves": 31,
 }
 
@@ -53,6 +55,7 @@ def _evaluate(
     columns: tuple[str, ...],
     *,
     folds: int,
+    include_validation_probability: bool = False,
 ) -> dict[str, Any]:
     candidate_data = replace(data, feature_columns=columns)
     cv = _candidate_cv(
@@ -68,7 +71,7 @@ def _evaluate(
     model = _build_candidate(candidate_data, "lightgbm", FEATURE_ABLATION_PARAMETERS)
     model.fit(features, target)
     probability = _positive_probability(model, validation_features)
-    return {
+    result: dict[str, Any] = {
         "feature_count": len(columns),
         "added_features": [
             column for column in columns if column not in data.feature_columns
@@ -79,6 +82,9 @@ def _evaluate(
             validation_target, probability, threshold=0.5
         ),
     }
+    if include_validation_probability:
+        result["_validation_probability"] = probability.tolist()
+    return result
 
 
 def run_feature_ablation(
@@ -235,6 +241,7 @@ def write_feature_ablation_v3(
     result = run_feature_ablation_v3(
         baseline_snapshot, challenger_snapshot, folds=folds
     )
+    attach_source_hashes(result, challenger_snapshot, output.parent)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(
         json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8"
@@ -277,7 +284,12 @@ def run_feature_ablation_v4(
         "all_v4": challenger.feature_columns,
     }
     results = {
-        name: _evaluate(challenger, columns, folds=folds)
+        name: _evaluate(
+            challenger,
+            columns,
+            folds=folds,
+            include_validation_probability=True,
+        )
         for name, columns in families.items()
     }
     baseline_result = results["baseline_v3"]
@@ -290,6 +302,18 @@ def run_feature_ablation_v4(
         recent_result["validation"]["average_precision"]
         - baseline_result["validation"]["average_precision"]
     )
+    paired = validation_uncertainty(
+        challenger.validation["TARGET"].to_numpy(dtype=int),
+        {
+            "recent_installment_behaviour": recent_result["_validation_probability"],
+            "baseline_v3": baseline_result["_validation_probability"],
+        },
+        seed=HOME_CREDIT_EXPERIMENT_SEED,
+        resamples=250,
+        capacities=(),
+    )["comparisons"][0]
+    for result in results.values():
+        result.pop("_validation_probability", None)
     keep = cv_delta > 0 and validation_delta > 0
     return {
         "authorized_use": "academic_static_benchmark_only",
@@ -318,6 +342,7 @@ def run_feature_ablation_v4(
             "rule": "keep only when both train-CV AP and validation AP improve",
             "train_cv_average_precision_delta": cv_delta,
             "validation_average_precision_delta": validation_delta,
+            "validation_paired_delta": paired,
         },
         "human_explanation": (
             "Recent repayment windows are kept because they improve both train-CV "
@@ -341,6 +366,7 @@ def write_feature_ablation_v4(
     result = run_feature_ablation_v4(
         baseline_snapshot, challenger_snapshot, folds=folds
     )
+    attach_source_hashes(result, challenger_snapshot, output.parent)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(
         json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8"

@@ -59,9 +59,11 @@ def main() -> int:
             args.installments, usecols=columns, chunksize=args.chunk_size
         )
     ]
-    recent = pd.concat(pieces, ignore_index=True).groupby(
-        HOME_CREDIT_ID, as_index=False
-    ).sum(numeric_only=True)
+    recent = (
+        pd.concat(pieces, ignore_index=True)
+        .groupby(HOME_CREDIT_ID, as_index=False)
+        .sum(numeric_only=True)
+    )
     transformed = snapshot.merge(
         recent, on=HOME_CREDIT_ID, how="left", validate="one_to_one"
     )

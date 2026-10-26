@@ -24,7 +24,6 @@ function renderModelLab(data) {
   const selectedModels = Object.entries(data.models).map(([name, payload]) => ({name, candidate: payload.candidates.find(candidate => candidate.selected)}));
   const best = selectedModels.reduce((winner, item) => item.candidate.cross_validation.average_precision > winner.candidate.cross_validation.average_precision ? item : winner);
   document.querySelector("#model-lab-conclusion").innerHTML = `<b>Current academic comparison:</b> ${modelLabel(best.name)} is the strongest selected candidate by train-CV Average Precision (${fmt(best.candidate.cross_validation.average_precision)}). This is a model-selection result for the defined metric, not an automatic production winner.`;
-  document.querySelector("#journey-decision").textContent = `${modelLabel(best.name)} is currently strongest under train-CV Average Precision (${fmt(best.candidate.cross_validation.average_precision)}). The threshold is then reviewed on validation; this is an academic conclusion, not a production approval.`;
   const chartContainer = document.querySelector("#model-lab-chart");
   chartContainer.innerHTML = "";
   renderTrialComparisonChart(data.models);

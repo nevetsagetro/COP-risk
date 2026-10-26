@@ -29,7 +29,7 @@ def validation_uncertainty(
     resamples: int = 250,
     capacities: Sequence[float] = (0.05, 0.10, 0.20),
 ) -> dict[str, Any]:
-    """Estimate validation AP and capacity uncertainty with a paired bootstrap.
+    """Estimate validation AP and capacity uncertainty with a stratified bootstrap.
 
     Only frozen predictions are consumed. No model is fitted and no test data is
     opened. Intervals describe uncertainty on this validation population, not
@@ -58,12 +58,12 @@ def validation_uncertainty(
     )
     indices = np.concatenate((positive_samples, negative_samples), axis=1)
     models: dict[str, Any] = {}
+    ap_samples_by_model: dict[str, npt.NDArray[np.float64]] = {}
     for name, score in scores.items():
         point_ap = float(average_precision_score(actual, score))
         ap_samples = np.empty(resamples, dtype=float)
         capacity_samples = {
-            float(capacity): np.empty(resamples, dtype=float)
-            for capacity in capacities
+            float(capacity): np.empty(resamples, dtype=float) for capacity in capacities
         }
         for index, sample in enumerate(indices):
             sample_target = actual[sample]
@@ -92,38 +92,61 @@ def validation_uncertainty(
             ],
             "capacity": capacity_report,
         }
+        ap_samples_by_model[name] = ap_samples
     comparisons: list[dict[str, Any]] = []
     model_names = list(models)
     for index, left_name in enumerate(model_names):
         left_interval = models[left_name]["average_precision_ci_95"]
         for right_name in model_names[index + 1 :]:
             right_interval = models[right_name]["average_precision_ci_95"]
+            paired_delta = (
+                ap_samples_by_model[left_name] - ap_samples_by_model[right_name]
+            )
+            point_delta = (
+                models[left_name]["average_precision"]
+                - models[right_name]["average_precision"]
+            )
+            paired_interval = [
+                float(np.quantile(paired_delta, 0.025)),
+                float(np.quantile(paired_delta, 0.975)),
+            ]
             overlaps = max(left_interval[0], right_interval[0]) <= min(
                 left_interval[1], right_interval[1]
+            )
+            paired_verdict = (
+                "left_supported"
+                if paired_interval[0] > 0
+                else "right_supported"
+                if paired_interval[1] < 0
+                else "not_conclusive"
             )
             comparisons.append(
                 {
                     "left": left_name,
                     "right": right_name,
+                    "point_delta_left_minus_right": point_delta,
+                    "paired_delta_ci_95": paired_interval,
+                    "paired_probability_left_better": float(np.mean(paired_delta > 0)),
                     "intervals_overlap": overlaps,
-                    "verdict": "not_conclusive" if overlaps else "separated",
+                    "verdict": paired_verdict,
                 }
             )
     return {
         "status": "available",
-        "report_version": 1,
+        "report_version": 2,
         "authorized_use": "academic_static_benchmark_only",
         "fit_split": "train",
         "evaluation_split": "validation",
         "primary_metric": "average_precision",
-        "method": "paired bootstrap over frozen validation predictions",
+        "method": "stratified bootstrap over frozen validation predictions",
         "resamples": resamples,
         "seed": seed,
         "test_status": "unopened",
         "human_explanation": (
             "The interval shows how much the validation estimate changes when the "
-            "observed validation cases are resampled. Overlapping intervals mean a "
-            "small model difference should not be presented as a proven win."
+            "observed validation cases are resampled. Paired deltas reuse the same "
+            "rows for both models, so they are the preferred comparison. A small "
+            "paired interval crossing zero should not be presented as a proven win."
         ),
         "models": models,
         "comparisons": comparisons,

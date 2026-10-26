@@ -6,6 +6,7 @@ import argparse
 import json
 from pathlib import Path
 
+from cop.data.hashing import sha256_file
 from cop.runtime import configure_local_threads
 
 
@@ -25,6 +26,7 @@ def main() -> int:
     import pandas as pd
 
     from cop.evaluation.anchor import fit_ext_source_anchor
+    from cop.evaluation.artifacts import attach_source_hashes
 
     train = pd.read_parquet(args.snapshot / "train.parquet")
     validation = pd.read_parquet(args.snapshot / "validation.parquet")
@@ -32,10 +34,11 @@ def main() -> int:
     manifest = json.loads((args.snapshot / "manifest.json").read_text(encoding="utf-8"))
     report["feature_version"] = manifest["feature_version"]
     report["reproducibility"] = {
-        "dataset_fingerprint": manifest["logical_sha256"],
+        "dataset_fingerprint": sha256_file(args.snapshot / "manifest.json"),
         "split_seed": manifest["split_seed"],
         "experiment_seed": args.seed,
     }
+    attach_source_hashes(report, args.snapshot, args.output.parent)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
         json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"

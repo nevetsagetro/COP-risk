@@ -13,9 +13,19 @@ configure_local_threads()
 
 import numpy as np  # noqa: E402
 
-from cop.evaluation.home_credit_v3 import report_contract  # noqa: E402
-from cop.evaluation.model_benchmark_v3 import _cv  # noqa: E402
-from cop.training.home_credit import load_static_development_data  # noqa: E402
+from cop.evaluation.artifacts import (  # noqa: E402
+    attach_source_hashes,
+)
+from cop.evaluation.home_credit_v3 import (  # noqa: E402
+    report_contract,
+)
+from cop.evaluation.model_benchmark_v3 import (  # noqa: E402
+    _cv_cached,
+    _prepare_fold_matrices,
+)
+from cop.training.home_credit import (  # noqa: E402
+    load_static_development_data,
+)
 
 
 def run(
@@ -23,25 +33,29 @@ def run(
     snapshot: Path,
     *,
     seeds: tuple[int, ...] = (42, 43),
+    models_to_check: tuple[str, ...] = ("lightgbm",),
 ) -> dict[str, Any]:
     benchmark_report = json.loads(benchmark.read_text(encoding="utf-8"))
     data = load_static_development_data(snapshot)
     models: dict[str, Any] = {}
-    for name in ("lightgbm", "xgboost", "catboost"):
+    for name in models_to_check:
         payload = benchmark_report["models"].get(name, {})
         if payload.get("status") != "available":
             continue
         records: list[dict[str, Any]] = []
         for seed in seeds:
-            result, _ = _cv(
+            fold_matrices = _prepare_fold_matrices(
                 data,
                 name,
-                payload["parameters"],
                 folds=int(
                     benchmark_report["reproducibility"]["cross_validation_folds"]
                 ),
                 seed=seed,
             )
+            result, _ = _cv_cached(
+                data, name, payload["parameters"], fold_matrices, seed=seed
+            )
+            print(f"[stability] {name} seed={seed}", flush=True)
             records.append(
                 {
                     "seed": seed,
@@ -89,6 +103,7 @@ def run(
             "primary_metric": "average_precision",
         }
     )
+    attach_source_hashes(result, snapshot, benchmark.parent, benchmark.name)
     return result
 
 
@@ -102,14 +117,26 @@ def main() -> int:
     parser.add_argument(
         "--snapshot", type=Path, default=Path("data/processed/home-credit-static-v3")
     )
-    parser.add_argument("--seeds", type=int, nargs="+", default=[42, 43])
+    parser.add_argument("--seeds", type=int, nargs="+", default=[42, 43, 44, 45, 46])
+    parser.add_argument(
+        "--model",
+        choices=("lightgbm", "xgboost", "catboost"),
+        action="append",
+        dest="models",
+        default=None,
+    )
     parser.add_argument(
         "--output",
         type=Path,
         default=Path("runs/home-credit-static-v3/stability-v3.json"),
     )
     args = parser.parse_args()
-    result = run(args.benchmark, args.snapshot, seeds=tuple(args.seeds))
+    result = run(
+        args.benchmark,
+        args.snapshot,
+        seeds=tuple(args.seeds),
+        models_to_check=tuple(args.models) if args.models else ("lightgbm",),
+    )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     print(f"created stability report: {args.output}")

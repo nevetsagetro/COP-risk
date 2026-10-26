@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from cop.evaluation.artifacts import attach_source_hashes
 from cop.evaluation.error_analysis_v3 import error_segment_report
 from cop.evaluation.home_credit_v3 import report_contract
 
@@ -53,6 +54,13 @@ def main() -> int:
             "model": "lightgbm_xgboost_oof_blend",
             "evidence": evidence,
         }
+    )
+    attach_source_hashes(
+        result,
+        args.snapshot,
+        args.ensemble.parent,
+        args.ensemble.name,
+        "validation-predictions-with-blend.csv",
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +16,7 @@ from sklearn.model_selection import StratifiedKFold  # type: ignore[import-untyp
 from sklearn.pipeline import Pipeline  # type: ignore[import-untyped]
 
 from cop.data.hashing import sha256_file
+from cop.evaluation.artifacts import attach_source_hashes
 from cop.evaluation.binary import binary_classification_metrics
 from cop.evaluation.home_credit_v3 import report_contract, reproducibility_metadata
 from cop.training.home_credit import (
@@ -26,6 +28,70 @@ from cop.training.home_credit import (
 )
 
 MODEL_NAMES = ("logistic_regression", "lightgbm", "xgboost", "catboost")
+SEARCH_SPACE_VERSION = "v2"
+
+
+def _persistent_study_paths(
+    progress_path: Path, name: str, folds: int, seed: int, include_smote_tomek: bool
+) -> tuple[Path, str]:
+    """Return the isolated Optuna database and stable study identity."""
+    storage_path = progress_path.with_name(
+        f"{progress_path.stem}-{SEARCH_SPACE_VERSION}.db"
+    )
+    study_name = (
+        f"cop-{name}-{SEARCH_SPACE_VERSION}-folds{folds}-seed{seed}-"
+        f"smote{int(include_smote_tomek)}"
+    )
+    return storage_path, study_name
+
+
+EARLY_STOPPING_ROUNDS = 30
+FoldMatrices = list[
+    tuple[Any, Any, npt.NDArray[np.int64], npt.NDArray[np.int64], npt.NDArray[np.int64]]
+]
+
+
+def _local_threads() -> int:
+    return max(1, int(os.environ.get("COP_NUM_THREADS", "1")))
+
+
+def _trial_budgets(total_trials: int) -> dict[str, int]:
+    """Distribute one bounded benchmark budget across model families.
+
+    Boosted families receive most of the budget because they expose more
+    hyperparameters; Logistic Regression remains a useful low-cost anchor.
+    This keeps ``make all`` bounded locally while recording the exact budget
+    used for every family in the report.
+    """
+    if total_trials < len(MODEL_NAMES):
+        raise ValueError("total_trials must provide at least one trial per model")
+    weights = {
+        "logistic_regression": 0.10,
+        "lightgbm": 0.40,
+        "xgboost": 0.25,
+        "catboost": 0.25,
+    }
+    budgets = {
+        name: max(1, int(total_trials * weight)) for name, weight in weights.items()
+    }
+    remainder = total_trials - sum(budgets.values())
+    budgets["lightgbm"] += remainder
+    return budgets
+
+
+def _selected_trial_budgets(
+    total_trials: int, models: tuple[str, ...]
+) -> dict[str, int]:
+    """Allocate a total budget, or all trials when one model is isolated."""
+    if not models:
+        raise ValueError("at least one model is required")
+    unknown = set(models) - set(MODEL_NAMES)
+    if unknown:
+        raise ValueError(f"unsupported model families: {sorted(unknown)}")
+    if len(models) == 1:
+        return {models[0]: total_trials}
+    all_budgets = _trial_budgets(total_trials)
+    return {name: all_budgets[name] for name in models}
 
 
 def _resampling_options(*, include_smote_tomek: bool = False) -> tuple[str, ...]:
@@ -68,8 +134,10 @@ def _build_model(
             subsample=float(parameters["subsample"]),
             colsample_bytree=float(parameters["colsample_bytree"]),
             reg_lambda=float(parameters["reg_lambda"]),
+            reg_alpha=float(parameters.get("reg_alpha", 0.0)),
             class_weight=class_weight,
-            n_jobs=1,
+            metric="average_precision",
+            n_jobs=_local_threads(),
             random_state=seed,
             verbosity=-1,
         )
@@ -86,9 +154,10 @@ def _build_model(
                 subsample=float(parameters["subsample"]),
                 colsample_bytree=float(parameters["colsample_bytree"]),
                 reg_lambda=float(parameters["reg_lambda"]),
+                reg_alpha=float(parameters.get("reg_alpha", 0.0)),
                 scale_pos_weight=float(parameters["scale_pos_weight"]),
-                eval_metric="logloss",
-                n_jobs=1,
+                eval_metric="aucpr",
+                n_jobs=_local_threads(),
                 random_state=seed,
             )
         elif name == "catboost":
@@ -105,8 +174,9 @@ def _build_model(
                 ),
                 random_seed=seed,
                 loss_function="Logloss",
+                eval_metric="PRAUC",
                 verbose=False,
-                thread_count=1,
+                thread_count=_local_threads(),
                 allow_writing_files=False,
             )
         else:
@@ -144,8 +214,8 @@ def _suggest(
         }
     if name == "lightgbm":
         return {
-            "learning_rate": trial.suggest_float("learning_rate", 0.02, 0.08),
-            "n_estimators": trial.suggest_int("n_estimators", 180, 420, step=60),
+            "learning_rate": trial.suggest_float("learning_rate", 0.03, 0.12, log=True),
+            "n_estimators": trial.suggest_int("n_estimators", 200, 1000, step=100),
             "num_leaves": trial.suggest_int("num_leaves", 15, 63, step=8),
             "max_depth": trial.suggest_int("max_depth", 3, 8),
             "min_child_samples": trial.suggest_int(
@@ -154,6 +224,7 @@ def _suggest(
             "subsample": trial.suggest_float("subsample", 0.75, 1.0),
             "colsample_bytree": trial.suggest_float("colsample_bytree", 0.75, 1.0),
             "reg_lambda": trial.suggest_float("reg_lambda", 0.0, 8.0),
+            "reg_alpha": trial.suggest_float("reg_alpha", 1e-8, 8.0, log=True),
             "class_weight": trial.suggest_categorical(
                 "class_weight", ["none", "balanced"]
             ),
@@ -164,13 +235,14 @@ def _suggest(
         }
     if name == "xgboost":
         return {
-            "n_estimators": trial.suggest_int("n_estimators", 180, 420, step=60),
+            "n_estimators": trial.suggest_int("n_estimators", 200, 1000, step=100),
             "max_depth": trial.suggest_int("max_depth", 3, 8),
-            "learning_rate": trial.suggest_float("learning_rate", 0.02, 0.08),
+            "learning_rate": trial.suggest_float("learning_rate", 0.03, 0.12, log=True),
             "min_child_weight": trial.suggest_float("min_child_weight", 1.0, 12.0),
             "subsample": trial.suggest_float("subsample", 0.75, 1.0),
             "colsample_bytree": trial.suggest_float("colsample_bytree", 0.75, 1.0),
             "reg_lambda": trial.suggest_float("reg_lambda", 0.0, 8.0),
+            "reg_alpha": trial.suggest_float("reg_alpha", 1e-8, 8.0, log=True),
             "scale_pos_weight": trial.suggest_float("scale_pos_weight", 1.0, 5.0),
             "resampling": trial.suggest_categorical(
                 "resampling",
@@ -178,10 +250,10 @@ def _suggest(
             ),
         }
     return {
-        "iterations": trial.suggest_int("iterations", 180, 420, step=60),
+        "iterations": trial.suggest_int("iterations", 200, 1000, step=100),
         "depth": trial.suggest_int("depth", 4, 8),
-        "learning_rate": trial.suggest_float("learning_rate", 0.02, 0.08),
-        "l2_leaf_reg": trial.suggest_float("l2_leaf_reg", 1.0, 10.0),
+        "learning_rate": trial.suggest_float("learning_rate", 0.03, 0.12, log=True),
+        "l2_leaf_reg": trial.suggest_float("l2_leaf_reg", 1.0, 30.0, log=True),
         "random_strength": trial.suggest_float("random_strength", 0.0, 2.0),
         "auto_class_weights": trial.suggest_categorical(
             "auto_class_weights", ["none", "balanced"]
@@ -191,6 +263,205 @@ def _suggest(
             list(_resampling_options(include_smote_tomek=include_smote_tomek)),
         ),
     }
+
+
+def _fit_fold_with_early_stopping(
+    model: Any,
+    name: str,
+    parameters: dict[str, Any],
+    train_features: pd.DataFrame,
+    train_target: npt.NDArray[np.int64],
+    validation_features: pd.DataFrame,
+    validation_target: npt.NDArray[np.int64],
+) -> int | None:
+    """Fit one fold with a fold-local validation set for tree early stopping."""
+    if name == "logistic_regression" or parameters.get("resampling") == "smote_tomek":
+        model.fit(train_features, train_target)
+        return None
+    preprocessor = model.named_steps["preprocessor"]
+    train_transformed = preprocessor.fit_transform(train_features, train_target)
+    validation_transformed = preprocessor.transform(validation_features)
+    classifier = model.named_steps["classifier"]
+    if name == "lightgbm":
+        from lightgbm import early_stopping
+
+        classifier.fit(
+            train_transformed,
+            train_target,
+            eval_X=validation_transformed,
+            eval_y=validation_target,
+            callbacks=[early_stopping(EARLY_STOPPING_ROUNDS, verbose=False)],
+        )
+    elif name == "xgboost":
+        classifier.set_params(early_stopping_rounds=EARLY_STOPPING_ROUNDS)
+        classifier.fit(
+            train_transformed,
+            train_target,
+            eval_set=[(validation_transformed, validation_target)],
+            verbose=False,
+        )
+    elif name == "catboost":
+        classifier.fit(
+            train_transformed,
+            train_target,
+            eval_set=(validation_transformed, validation_target),
+            early_stopping_rounds=EARLY_STOPPING_ROUNDS,
+            verbose=False,
+        )
+    else:
+        model.fit(train_features, train_target)
+        return None
+    best_iteration = getattr(classifier, "best_iteration_", None)
+    return int(best_iteration) if best_iteration is not None else None
+
+
+def _prepare_fold_matrices(
+    data: HomeCreditData,
+    name: str,
+    *,
+    folds: int,
+    seed: int,
+) -> FoldMatrices:
+    """Fit each fold preprocessor once and reuse it across Optuna trials."""
+    features = data.train.loc[:, list(data.feature_columns)]
+    target = data.train["TARGET"].to_numpy(dtype=np.int64)
+    splitter = StratifiedKFold(n_splits=folds, shuffle=True, random_state=seed)
+    matrices: FoldMatrices = []
+    for train_index, fold_index in splitter.split(features, target):
+        preprocessor = _preprocessor(
+            features, scale_numeric=name == "logistic_regression"
+        )
+        train_transformed = preprocessor.fit_transform(
+            features.iloc[train_index], target[train_index]
+        )
+        validation_transformed = preprocessor.transform(features.iloc[fold_index])
+        matrices.append(
+            (
+                train_transformed,
+                validation_transformed,
+                target[train_index],
+                target[fold_index],
+                fold_index,
+            )
+        )
+    return matrices
+
+
+def _fit_transformed_classifier(
+    classifier: Any,
+    name: str,
+    train_transformed: Any,
+    train_target: npt.NDArray[np.int64],
+    validation_transformed: Any,
+    validation_target: npt.NDArray[np.int64],
+) -> int | None:
+    """Fit a classifier on a cached fold matrix with model-native early stopping."""
+    if name == "logistic_regression":
+        classifier.fit(train_transformed, train_target)
+        return None
+    if name == "lightgbm":
+        from lightgbm import early_stopping
+
+        classifier.fit(
+            train_transformed,
+            train_target,
+            eval_X=validation_transformed,
+            eval_y=validation_target,
+            callbacks=[early_stopping(EARLY_STOPPING_ROUNDS, verbose=False)],
+        )
+    elif name == "xgboost":
+        classifier.set_params(early_stopping_rounds=EARLY_STOPPING_ROUNDS)
+        classifier.fit(
+            train_transformed,
+            train_target,
+            eval_set=[(validation_transformed, validation_target)],
+            verbose=False,
+        )
+    elif name == "catboost":
+        classifier.fit(
+            train_transformed,
+            train_target,
+            eval_set=(validation_transformed, validation_target),
+            early_stopping_rounds=EARLY_STOPPING_ROUNDS,
+            verbose=False,
+        )
+    else:
+        raise ValueError(f"unsupported Home Credit model family: {name}")
+    best_iteration = getattr(classifier, "best_iteration_", None)
+    return int(best_iteration) if best_iteration is not None else None
+
+
+def _cv_cached(
+    data: HomeCreditData,
+    name: str,
+    parameters: dict[str, Any],
+    fold_matrices: FoldMatrices,
+    *,
+    include_oof: bool = False,
+    seed: int,
+) -> tuple[dict[str, Any], npt.NDArray[np.float64] | None]:
+    target = data.train["TARGET"].to_numpy(dtype=np.int64)
+    oof = np.full(len(target), np.nan, dtype=np.float64) if include_oof else None
+    fold_metrics: list[dict[str, float]] = []
+    best_iterations: list[int] = []
+    for (
+        train_transformed,
+        validation_transformed,
+        train_target,
+        validation_target,
+        fold_index,
+    ) in fold_matrices:
+        model = _build_model(data, name, parameters, seed=seed)
+        classifier = model.named_steps["classifier"]
+        if parameters.get("resampling") == "smote_tomek":
+            from imblearn.combine import SMOTETomek
+
+            train_transformed, train_target = SMOTETomek(
+                random_state=seed, n_jobs=1
+            ).fit_resample(train_transformed, train_target)
+            classifier.fit(train_transformed, train_target)
+            best_iteration = None
+        else:
+            best_iteration = _fit_transformed_classifier(
+                classifier,
+                name,
+                train_transformed,
+                train_target,
+                validation_transformed,
+                validation_target,
+            )
+        if best_iteration is not None:
+            best_iterations.append(best_iteration)
+        probability = np.asarray(classifier.predict_proba(validation_transformed))[:, 1]
+        if oof is not None:
+            oof[fold_index] = probability
+        metrics = binary_classification_metrics(validation_target, probability)
+        fold_metrics.append(
+            {
+                key: float(metrics[key])
+                for key in ("roc_auc", "average_precision", "brier_score", "log_loss")
+            }
+        )
+    aggregate = {
+        key: float(np.mean([metric[key] for metric in fold_metrics]))
+        for key in fold_metrics[0]
+    }
+    variation = {
+        key: float(np.std([metric[key] for metric in fold_metrics], ddof=0))
+        for key in fold_metrics[0]
+    }
+    return (
+        {
+            "folds": fold_metrics,
+            "cross_validation": aggregate,
+            "cross_validation_std": variation,
+            "early_stopping": {
+                "rounds": EARLY_STOPPING_ROUNDS,
+                "best_iterations": best_iterations,
+            },
+        },
+        oof,
+    )
 
 
 def _cv(
@@ -207,9 +478,20 @@ def _cv(
     splitter = StratifiedKFold(n_splits=folds, shuffle=True, random_state=seed)
     fold_metrics: list[dict[str, float]] = []
     oof = np.full(len(target), np.nan, dtype=np.float64) if include_oof else None
+    best_iterations: list[int] = []
     for train_index, fold_index in splitter.split(features, target):
         model = _build_model(data, name, parameters, seed=seed)
-        model.fit(features.iloc[train_index], target[train_index])
+        best_iteration = _fit_fold_with_early_stopping(
+            model,
+            name,
+            parameters,
+            features.iloc[train_index],
+            target[train_index],
+            features.iloc[fold_index],
+            target[fold_index],
+        )
+        if best_iteration is not None:
+            best_iterations.append(best_iteration)
         probability = _positive_probability(model, features.iloc[fold_index])
         if oof is not None:
             oof[fold_index] = probability
@@ -233,6 +515,10 @@ def _cv(
             "folds": fold_metrics,
             "cross_validation": aggregate,
             "cross_validation_std": variation,
+            "early_stopping": {
+                "rounds": EARLY_STOPPING_ROUNDS,
+                "best_iterations": best_iterations,
+            },
         },
         oof,
     )
@@ -245,30 +531,71 @@ def _optuna_search(
     folds: int,
     trials: int,
     seed: int,
+    batch_size: int = 5,
+    progress_path: Path | None = None,
     include_smote_tomek: bool = False,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     import optuna
 
     optuna.logging.set_verbosity(optuna.logging.WARNING)
+    storage: str | None = None
+    study_name: str | None = None
+    if progress_path is not None:
+        # Keep Optuna's state beside the progress file.  A journal/database per
+        # family makes an interrupted heavy model resumable without sharing
+        # locks or state with the other families.
+        storage_path, study_name = _persistent_study_paths(
+            progress_path, name, folds, seed, include_smote_tomek
+        )
+        storage = f"sqlite:///{storage_path.resolve()}"
+    fold_matrices = _prepare_fold_matrices(data, name, folds=folds, seed=seed)
     study = optuna.create_study(
-        direction="maximize", sampler=optuna.samplers.TPESampler(seed=seed)
+        direction="maximize",
+        sampler=optuna.samplers.TPESampler(seed=seed),
+        storage=storage,
+        study_name=study_name,
+        load_if_exists=storage is not None,
     )
 
     def objective(trial: Any) -> float:
         parameters = _suggest(trial, name, include_smote_tomek=include_smote_tomek)
-        result, _ = _cv(data, name, parameters, folds=folds, seed=seed)
+        result, _ = _cv_cached(data, name, parameters, fold_matrices, seed=seed)
         trial.set_user_attr("cv_std", result["cross_validation_std"])
         return float(result["cross_validation"]["average_precision"])
 
-    study.optimize(objective, n_trials=trials)
+    if batch_size < 1:
+        raise ValueError("batch_size must be at least one")
+    completed = sum(
+        trial.state == optuna.trial.TrialState.COMPLETE for trial in study.trials
+    )
+    while completed < trials:
+        current_batch = min(batch_size, trials - completed)
+        study.optimize(objective, n_trials=current_batch)
+        completed = sum(
+            trial.state == optuna.trial.TrialState.COMPLETE for trial in study.trials
+        )
+        if progress_path is not None:
+            progress_path.parent.mkdir(parents=True, exist_ok=True)
+            temporary = progress_path.with_suffix(progress_path.suffix + ".tmp")
+            temporary.write_text(
+                json.dumps(
+                    {
+                        "model": name,
+                        "status": "running",
+                        "trials_completed": completed,
+                        "trials_requested": trials,
+                        "best_value": study.best_value,
+                        "study_name": study.study_name,
+                        "storage": str(storage_path) if storage else None,
+                    },
+                    indent=2,
+                )
+                + "\n"
+            )
+            temporary.replace(progress_path)
     selected_parameters = dict(study.best_params)
-    selected_cv, oof = _cv(
-        data,
-        name,
-        selected_parameters,
-        folds=folds,
-        include_oof=True,
-        seed=seed,
+    selected_cv, oof = _cv_cached(
+        data, name, selected_parameters, fold_matrices, include_oof=True, seed=seed
     )
     if oof is None or not np.isfinite(oof).all():
         raise ValueError(f"OOF probabilities are incomplete for {name}")
@@ -300,7 +627,10 @@ def run_model_benchmark_v3(
     folds: int = 3,
     trials: int = 3,
     seed: int = HOME_CREDIT_EXPERIMENT_SEED,
+    batch_size: int = 5,
     include_smote_tomek: bool = False,
+    model_names: tuple[str, ...] = MODEL_NAMES,
+    progress_directory: Path | None = None,
 ) -> tuple[dict[str, Any], pd.DataFrame, pd.DataFrame]:
     """Tune four classical families on train-CV and evaluate once on validation."""
     snapshot_directory = snapshot_directory.resolve(strict=True)
@@ -311,21 +641,35 @@ def run_model_benchmark_v3(
     fingerprint = sha256_file(snapshot_directory / "manifest.json")
     validation_features = data.validation.loc[:, list(data.feature_columns)]
     validation_target = data.validation["TARGET"].to_numpy(dtype=np.int64)
-    oof_frame = pd.DataFrame({"SK_ID_CURR": data.train["SK_ID_CURR"]})
-    validation_frame = pd.DataFrame({"SK_ID_CURR": data.validation["SK_ID_CURR"]})
-    models: dict[str, Any] = {}
-    for name in MODEL_NAMES:
+    oof_frame = pd.DataFrame(
+        {"SK_ID_CURR": data.train["SK_ID_CURR"], "TARGET": data.train["TARGET"]}
+    )
+    validation_frame = pd.DataFrame(
+        {
+            "SK_ID_CURR": data.validation["SK_ID_CURR"],
+            "TARGET": data.validation["TARGET"],
+        }
+    )
+    model_results: dict[str, Any] = {}
+    trial_budgets = _selected_trial_budgets(trials, model_names)
+    for name in model_names:
         try:
             result, artifacts = _optuna_search(
                 data,
                 name,
                 folds=folds,
-                trials=trials,
+                trials=trial_budgets[name],
                 seed=seed,
+                batch_size=batch_size,
+                progress_path=(
+                    progress_directory / f"{name}-progress.json"
+                    if progress_directory is not None
+                    else None
+                ),
                 include_smote_tomek=include_smote_tomek,
             )
         except ImportError as error:
-            models[name] = {"status": "unavailable", "reason": str(error)}
+            model_results[name] = {"status": "unavailable", "reason": str(error)}
             continue
         selected_model = _build_model(data, name, result["parameters"], seed=seed)
         selected_model.fit(
@@ -340,7 +684,12 @@ def run_model_benchmark_v3(
         result["validation"] = binary_classification_metrics(
             validation_target, validation_probability
         )
-        models[name] = result
+        result["benchmark_budget"] = {
+            "total_trials": trials,
+            "model_trials": trial_budgets[name],
+            "allocation": "logistic 10%, LightGBM 40%, XGBoost 25%, CatBoost 25%",
+        }
+        model_results[name] = result
     metadata = reproducibility_metadata(
         dataset_fingerprint=fingerprint,
         feature_version=str(manifest.get("feature_version", "features-v3")),
@@ -357,7 +706,7 @@ def run_model_benchmark_v3(
                     "Tuning should improve train-CV ranking without opening test."
                 ),
                 "decision": "compare_candidates_on_oof_then_validate_once",
-                "models": list(models),
+                "models": list(model_results),
             }
         ],
     )
@@ -365,7 +714,7 @@ def run_model_benchmark_v3(
         {
             "feature_version": metadata["feature_version"],
             "primary_metric": "average_precision",
-            "models": models,
+            "models": model_results,
             "resampling": {
                 "smote_tomek": (
                     "available_and_fold_safe"
@@ -397,16 +746,23 @@ def write_model_benchmark_v3(
     folds: int = 3,
     trials: int = 3,
     seed: int = HOME_CREDIT_EXPERIMENT_SEED,
+    batch_size: int = 5,
     include_smote_tomek: bool = False,
+    model_names: tuple[str, ...] = MODEL_NAMES,
+    progress_directory: Path | None = None,
 ) -> Path:
     report, oof_frame, validation_frame = run_model_benchmark_v3(
         snapshot_directory,
         folds=folds,
         trials=trials,
         seed=seed,
+        batch_size=batch_size,
         include_smote_tomek=include_smote_tomek,
+        model_names=model_names,
+        progress_directory=progress_directory or output.parent,
     )
     output.parent.mkdir(parents=True, exist_ok=True)
+    attach_source_hashes(report, snapshot_directory, output.parent)
     output.write_text(
         json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )

@@ -34,6 +34,8 @@ function renderHomeV3DiagnosticCharts(v3, homePlot) {
   const uncertainty = v3.uncertainty || {};
   if (uncertainty.status === "available" && uncertaintyChart) {
     const rows = Object.entries(uncertainty.models || {});
+    const intervalText = rows.map(([name, row]) => `${modelLabel(name)} ${fmt(row.average_precision)} [${fmt(row.average_precision_ci_95[0])}–${fmt(row.average_precision_ci_95[1])}]`).join(" · ");
+    uncertaintyChart.closest(".home-v3-chart-block")?.querySelector(".home-v3-chart-heading p")?.replaceChildren(document.createTextNode(`95% bootstrap intervals on frozen validation predictions: ${intervalText}. Overlap means the small AP gaps are not conclusive evidence of a winner.`));
     homePlot("home-v3-uncertainty-chart", [{
       type: "scatter", mode: "markers+text", x: rows.map(([, row]) => row.average_precision),
       y: rows.map(([name]) => modelLabel(name)), text: rows.map(([, row]) => fmt(row.average_precision)),
@@ -61,6 +63,7 @@ function renderHomeV3DiagnosticCharts(v3, homePlot) {
       ["EXT_SOURCE anchor", anchor.metrics.average_precision],
       ["OOF blend", blendAp]
     ].filter(([, value]) => Number.isFinite(Number(value)));
+    anchorChart.closest(".home-v3-chart-block")?.querySelector(".home-v3-chart-heading p")?.replaceChildren(document.createTextNode(`The random-order reference is ${fmt(anchor.validation_prevalence)} prevalence. The three-variable EXT_SOURCE anchor reaches ${fmt(anchor.metrics.average_precision)} AP and ${Number(anchor.metrics.roc_auc).toFixed(3)} ROC-AUC on validation; the wider model is useful only if it adds stable signal beyond this floor.`));
     homePlot("home-v3-anchor-chart", [{
       type: "bar", orientation: "h", y: rows.map(([name]) => name), x: rows.map(([, value]) => value),
       text: rows.map(([, value]) => fmt(Number(value))), textposition: "outside", cliponaxis: false,
@@ -88,6 +91,7 @@ function renderHomeV3DiagnosticCharts(v3, homePlot) {
 }
 function renderHomeAcademic(data) {
   state.homeAcademic = data;
+  if (window.CopHomeMechanics) CopHomeMechanics.render(data.model_representation);
   const copy = homeAcademicCopy();
   const homePlot = (target, ...args) => {
     const element = document.getElementById(target);
@@ -114,7 +118,7 @@ function renderHomeAcademic(data) {
   document.querySelector("#home-feature-groups").innerHTML=data.feature_groups.map(group=>`<article class="feature-story-card"><span>${group.source_tables.join(" · ")}</span><h3>${copy.featureLabels[group.id]||group.label}</h3><b>${group.features.length} features</b><p>${copy.featureExplanations[group.id]||group.explanation}</p><small class="feature-identifiers">${group.features.join(" · ")}</small></article>`).join("");
   const featureComparison = data.feature_comparison;
   document.querySelector("#home-feature-comparison").innerHTML=featureComparison.status!=="available"?`<h3>${copy.featureComparisonTitle}</h3><span>${copy.featureComparisonUnavailable}</span>`:`<h3>${copy.featureComparisonTitle}</h3><div class="reproducibility-grid"><div class="metadata-cell"><span class="metadata-label">${copy.baseline}</span><b class="metadata-value mono">${featureComparison.baseline_feature_version} · ${featureComparison.baseline_feature_count} ${copy.featureCount}</b></div><div class="metadata-cell"><span class="metadata-label">${copy.challenger}</span><b class="metadata-value mono">${featureComparison.challenger_feature_version} · ${featureComparison.challenger_feature_count} ${copy.featureCount}</b></div>${featureComparison.models.map(model=>`<div class="metadata-cell"><span class="metadata-label">${modelLabel(model.model)} · validation AP</span><b class="metadata-value"><span class="comparison-old">${fmt(model.baseline_validation_average_precision)}</span><span aria-hidden="true"> → </span><span class="comparison-new">${fmt(model.challenger_validation_average_precision)}</span></b></div>`).join("")}</div><span>${copy.featureExplanation} ${featureComparison.human_explanation}</span>`;
-  const ablation = featureComparison.ablation;
+  const ablation = featureComparison?.ablation || {status: "unavailable"};
   if (ablation.status === "available") { const rows=Object.entries(ablation.results).map(([name,result])=>({name,result})); const values=rows.map(row=>row.result.validation.average_precision); const minimum=Math.min(...values); const maximum=Math.max(...values); const padding=Math.max((maximum-minimum)*.35,.0025); const range=[Math.max(0,minimum-padding),Math.min(1,maximum+padding)]; homePlot("home-feature-ablation-chart",[{type:"scatter",mode:"markers+text",orientation:"h",y:rows.map(row=>row.name),x:values,text:values.map(value=>fmt(value)),textposition:"middle right",cliponaxis:false,marker:{size:11,color:rows.map(row=>row.name==="all_v2"?"#2563eb":"#94a3b8"),line:{width:1,color:"#fff"}},customdata:rows.map(row=>[row.result.feature_count,row.result.cross_validation.average_precision,row.result.cross_validation_std.average_precision]),hovertemplate:"%{y}<br>Validation AP: %{x:.2%}<br>Features: %{customdata[0]}<br>Train-CV AP: %{customdata[1]:.2%} ± %{customdata[2]:.2%}<extra></extra>"}],{height:Math.max(300,rows.length*45),margin:{l:170,r:75,t:58,b:70},xaxis:{title:"Validation Average Precision · zoomed comparison",range, tickformat:".2%",gridcolor:"#e7edf5",zeroline:false},yaxis:{autorange:"reversed",automargin:true,showgrid:false},title:copy.ablationTitle,showlegend:false,annotations:[{text:"Zoomed scale · exact values shown",xref:"paper",yref:"paper",x:.5,y:1.12,showarrow:false,font:{size:11,color:"#64748b"}}]},plotConfig); } else document.querySelector("#home-feature-ablation-chart").innerHTML=copy.ablationUnavailable;
   document.querySelector("#home-audit-only").textContent=`${copy.audit}: ${data.audit_only.columns.join(" · ")}. ${data.audit_only.explanation}`;
   const iterations = data.iterations;
@@ -150,7 +154,16 @@ function renderHomeAcademic(data) {
     const ablationRows=Object.entries(v3.feature_ablation.results).map(([name,result])=>({name,result}));
     const resampling=v3.resampling||{}; const resamplingText=resampling.status==="available"?(()=>{const base=resampling.variants.none.validation.average_precision; const smote=resampling.variants.smote_tomek.validation.average_precision; return `No SMOTE-Tomek improvement · ${fmt(base)} → ${fmt(smote)}`;})():"Resampling comparison unavailable";
     const uncertaintyVerdict = v3.uncertainty?.comparisons?.some(item => item.verdict === "not_conclusive") ? "Small AP gaps are not conclusive when validation intervals overlap." : "The cached intervals separate the compared candidates.";
-    v3Element.innerHTML=`<h3>How was the model improved?</h3><div class="reproducibility-grid"><div class="metadata-cell"><span class="metadata-label">Feature version</span><b class="metadata-value mono">${v3.feature_version} · ${v3.feature_count} features</b></div><div class="metadata-cell"><span class="metadata-label">Selection metric</span><b class="metadata-value">Train-CV Average Precision</b></div><div class="metadata-cell"><span class="metadata-label">Tuning</span><b class="metadata-value">Optuna · ${v3.benchmark.reproducibility.cross_validation_folds} folds</b></div><div class="metadata-cell"><span class="metadata-label">Test</span><b class="metadata-value">${v3.test_status}</b></div></div><p>Feature families are compared before model tuning. The tuned candidate is selected from train out-of-fold evidence, then validation is checked once. ${v3.human_explanation} ${uncertaintyVerdict}</p><div class="benchmark-results"><div class="benchmark-result"><span>OOF blend weight</span><b>LightGBM ${Number(v3.ensemble.models.blend.selection.selected.lightgbm_weight).toFixed(2)} · XGBoost ${Number(v3.ensemble.models.blend.selection.selected.xgboost_weight).toFixed(2)}</b></div><div class="benchmark-result"><span>Blend validation AP</span><b>${fmt(v3.ensemble.models.blend.validation.metrics.average_precision)}</b></div><div class="benchmark-result"><span>Error review</span><b>${v3.error_analysis.evidence.errors.false_positives.toLocaleString()} false positives · ${v3.error_analysis.evidence.errors.false_negatives.toLocaleString()} false negatives</b></div><div class="benchmark-result"><span>Seed stability</span><b>XGBoost mean CV AP ${fmt(v3.stability.models.xgboost.mean_average_precision)} ± ${fmt(v3.stability.models.xgboost.std_average_precision)}</b></div><div class="benchmark-result"><span>Resampling check</span><b>${resamplingText}</b></div></div>`;
+    const trialCount = Object.values(v3.benchmark.models || {}).reduce((total, row) => total + Number(row.trials_completed || 0), 0);
+    v3Element.innerHTML=`<h3>How was the model improved?</h3><div class="reproducibility-grid"><div class="metadata-cell"><span class="metadata-label">Feature version</span><b class="metadata-value mono">${v3.feature_version} · ${v3.feature_count} features</b></div><div class="metadata-cell"><span class="metadata-label">Selection metric</span><b class="metadata-value">Train-CV Average Precision</b></div><div class="metadata-cell"><span class="metadata-label">Tuning</span><b class="metadata-value">Bounded candidate search · ${trialCount} completed trials · ${v3.benchmark.reproducibility.cross_validation_folds} folds</b></div><div class="metadata-cell"><span class="metadata-label">Test</span><b class="metadata-value">${v3.test_status}</b></div></div><p>Feature families are compared before model tuning. Validation has guided the historical v0→v4 development, so it is not a pristine final holdout. The final test remains unopened and is reserved for a pre-registered one-shot check. ${v3.human_explanation} ${uncertaintyVerdict}</p><div class="benchmark-results"><div class="benchmark-result"><span>OOF blend weight</span><b>LightGBM ${Number(v3.ensemble.models.blend.selection.selected.lightgbm_weight).toFixed(2)} · XGBoost ${Number(v3.ensemble.models.blend.selection.selected.xgboost_weight).toFixed(2)}</b></div><div class="benchmark-result"><span>Blend validation AP · features-v3</span><b>${fmt(v3.ensemble.models.blend.validation.metrics.average_precision)}</b></div><div class="benchmark-result"><span>Error review · validation</span><b>${v3.error_analysis.evidence.errors.false_positives.toLocaleString()} false positives · ${v3.error_analysis.evidence.errors.false_negatives.toLocaleString()} false negatives</b></div><div class="benchmark-result"><span>Seed stability · XGBoost</span><b>Mean CV AP ${fmt(v3.stability.models.xgboost.mean_average_precision)} ± ${fmt(v3.stability.models.xgboost.std_average_precision)}</b></div><div class="benchmark-result"><span>Resampling check · features-v3</span><b>${resamplingText}</b></div></div>`;
+    const versionHistory = [
+      {version: "features-v0", features: data.feature_comparison?.baseline_feature_count || 44, ap: data.feature_comparison?.models?.[0]?.baseline_validation_average_precision},
+      {version: "features-v2", features: data.feature_comparison?.ablation?.results?.baseline_v2?.feature_count || data.feature_comparison?.baseline_feature_count || 62, ap: data.feature_comparison?.ablation?.results?.baseline_v2?.validation?.average_precision},
+      {version: "features-v3", features: v3.feature_count, ap: v3.feature_ablation.results.all_v3?.validation?.average_precision},
+      {version: "features-v4", features: data.v4_feature_improvement?.feature_count || 105, ap: data.v4_feature_improvement?.report?.results?.all_v4?.validation?.average_precision}
+    ].filter(row => Number.isFinite(Number(row.ap)));
+    const versionTable = `<div class="table-wrap"><table class="evidence-table" aria-label="Home Credit feature version history"><thead><tr><th>Feature version</th><th>Model inputs</th><th>Validation AP</th><th>Interpretation</th></tr></thead><tbody>${versionHistory.map(row => `<tr><td class="mono">${row.version}</td><td>${row.features}</td><td>${fmt(row.ap)}</td><td>${row.version === "features-v4" ? "Recent-window challenger" : row.version === "features-v0" ? "Original baseline" : "Controlled development snapshot"}</td></tr>`).join("")}</tbody></table></div>`;
+    v3Element.insertAdjacentHTML("beforeend", versionTable);
     const ablationValues=ablationRows.map(row=>row.result.validation.average_precision); const ablationMin=Math.min(...ablationValues); const ablationMax=Math.max(...ablationValues); const ablationPad=Math.max((ablationMax-ablationMin)*.35,.0025);
     homePlot("home-v3-ablation-chart",[{type:"scatter",mode:"markers+text",x:ablationValues,y:ablationRows.map(row=>row.name),text:ablationValues.map(value=>fmt(value)),textposition:"middle right",cliponaxis:false,marker:{size:11,color:ablationRows.map(row=>row.name==="all_v3"?"#2563eb":"#94a3b8"),line:{width:1,color:"#fff"}},customdata:ablationRows.map(row=>[row.result.feature_count,row.result.cross_validation.average_precision,row.result.cross_validation_std.average_precision]),hovertemplate:"%{y}<br>Validation AP: %{x:.2%}<br>Features: %{customdata[0]}<br>Train-CV AP: %{customdata[1]:.2%} ± %{customdata[2]:.2%}<extra></extra>"}],{height:Math.max(320,ablationRows.length*42),margin:{l:190,r:75,t:52,b:70},xaxis:{title:"Validation Average Precision · v2 baseline vs v3 families",range:[Math.max(0,ablationMin-ablationPad),Math.min(1,ablationMax+ablationPad)],tickformat:".2%",gridcolor:"#e7edf5"},yaxis:{autorange:"reversed",automargin:true,showgrid:false},title:"Feature-family ablation · every row is a controlled comparison",showlegend:false},plotConfig);
     const benchmarkRows=Object.entries(v3.benchmark.models).filter(([,row])=>row.status==="available").map(([name,row])=>({name,row}));
@@ -168,6 +181,14 @@ function renderHomeAcademic(data) {
         v4Chart = block.querySelector("#home-v4-feature-chart");
       }
       const rows = Object.entries(v4.report.results || {}).map(([name, row]) => ({name, row}));
+      const decision = v4.report.decision || {};
+      const v4Delta = Number(decision.validation_average_precision_delta);
+      const baselineV4 = rows.find(item => item.name === "baseline_v3")?.row.validation.average_precision;
+      const recentV4 = rows.find(item => item.name === "recent_installment_behaviour")?.row.validation.average_precision;
+      const pairedV4 = v4.report.decision?.validation_paired_delta;
+      const pairedV4Text = pairedV4?.paired_delta_ci_95 ? ` Paired 95% interval: ${(Number(pairedV4.paired_delta_ci_95[0]) * 100).toFixed(2)} to ${(Number(pairedV4.paired_delta_ci_95[1]) * 100).toFixed(2)} percentage points · ${pairedV4.verdict.replaceAll("_", " ")}.` : " The paired validation interval is unavailable.";
+      const v4Text = Number.isFinite(v4Delta) ? `Validation AP changed by ${v4Delta >= 0 ? "+" : ""}${(v4Delta * 100).toFixed(2)} percentage points (${fmt(baselineV4)} → ${fmt(recentV4)}).${pairedV4Text}` : "The v4 validation delta is unavailable.";
+      v4Chart?.closest(".home-v3-chart-block")?.querySelector(".home-v3-chart-heading p")?.replaceChildren(document.createTextNode(`${v4Text} It is retained only under the pre-declared train-CV and validation improvement rule.`));
       if (v4Chart && rows.length) homePlot("home-v4-feature-chart", [{
         type: "scatter", mode: "markers+text", x: rows.map(item => item.row.validation.average_precision),
         y: rows.map(item => item.name === "baseline_v3" ? "v3 baseline" : item.name === "recent_installment_behaviour" ? "recent windows" : "all v4 features"),
@@ -176,6 +197,54 @@ function renderHomeAcademic(data) {
         customdata: rows.map(item => [item.row.cross_validation.average_precision, item.row.cross_validation_std.average_precision, item.row.feature_count]),
         hovertemplate: "%{y}<br>Validation AP: %{x:.2%}<br>Train-CV AP: %{customdata[0]:.2%} ± %{customdata[1]:.2%}<br>Features: %{customdata[2]}<extra></extra>"
       }], {height: 280, margin: {l: 175, r: 80, t: 52, b: 70}, xaxis: {title: "Validation Average Precision", range: [.20, .30], tickformat: ".1%", gridcolor: "#e7edf5"}, yaxis: {autorange: "reversed", automargin: true, showgrid: false}, title: "Controlled feature ablation · recent repayment windows", showlegend: false}, plotConfig);
+    }
+    const v5 = data.v5_breadth_improvement || {};
+    if (v5.status === "available") {
+      let v5Chart = document.querySelector("#home-v5-breadth-chart");
+      const v4Chart = document.querySelector("#home-v4-feature-chart");
+      const anchorChart = document.querySelector("#home-v3-anchor-chart");
+      const insertionPoint = v4Chart || anchorChart;
+      if (!v5Chart && insertionPoint) {
+        const block = document.createElement("div");
+        block.className = "home-v3-chart-block";
+        block.innerHTML = '<div class="home-v3-chart-heading"><span class="eyebrow">FEATURE BREADTH V5</span><h3>Did broader history add stable signal?</h3><p>We add leakage-safe aggregates from bureau balance, POS cash and credit-card history. The same validation applications are reused for a paired comparison.</p></div><div id="home-v5-breadth-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit v5 historical feature breadth comparison"></div><div id="home-v5-breadth-evidence" class="technical-note"></div>';
+        insertionPoint.closest(".home-v3-chart-block")?.after(block);
+        v5Chart = block.querySelector("#home-v5-breadth-chart");
+      }
+      const models = Object.entries(v5.comparison?.models || {}).map(([name, row]) => ({name, row}));
+      const baselineValues = models.map(item => Number(item.row.baseline.average_precision));
+      const breadthValues = models.map(item => Number(item.row.breadth.average_precision));
+      const allValues = baselineValues.concat(breadthValues).filter(Number.isFinite);
+      const minValue = Math.min(...allValues, .2);
+      const maxValue = Math.max(...allValues, .3);
+      const padding = Math.max((maxValue - minValue) * .35, .0025);
+      const range = [Math.max(0, minValue - padding), Math.min(1, maxValue + padding)];
+      const labels = models.map(item => modelLabel(item.name));
+      if (v5Chart && models.length) {
+        homePlot("home-v5-breadth-chart", [
+          {type: "scatter", mode: "markers+text", name: "features-v3 · existing history", x: baselineValues, y: labels, text: baselineValues.map(value => fmt(value)), textposition: "middle left", cliponaxis: false, marker: {size: 11, color: "#94a3b8", line: {width: 1, color: "#fff"}}, hovertemplate: "%{y}<br>features-v3 validation AP: %{x:.2%}<extra></extra>"},
+          {type: "scatter", mode: "markers+text", name: "features-v5 · broader history", x: breadthValues, y: labels, text: breadthValues.map(value => fmt(value)), textposition: "middle right", cliponaxis: false, marker: {size: 13, color: models.map(item => chartColors[item.name] || "#2563eb"), line: {width: 1, color: "#fff"}}, customdata: models.map(item => [item.row.paired_delta.point, item.row.paired_delta.ci_95[0], item.row.paired_delta.ci_95[1], item.row.paired_delta.verdict]), hovertemplate: "%{y}<br>features-v5 validation AP: %{x:.2%}<br>Paired delta: %{customdata[0]:+.2%}<br>95% paired interval: %{customdata[1]:+.2%} to %{customdata[2]:+.2%}<br>Verdict: %{customdata[3]}<extra></extra>"},
+          {type: "scatter", mode: "lines", name: "Change", x: models.flatMap(item => [Number(item.row.baseline.average_precision), Number(item.row.breadth.average_precision), null]), y: models.flatMap(item => [modelLabel(item.name), modelLabel(item.name), null]), line: {color: "#cbd5e1", width: 2}, hoverinfo: "skip", showlegend: false}
+        ], {height: Math.max(330, models.length * 54), margin: {l: 165, r: 110, t: 60, b: 95}, xaxis: {title: "Validation Average Precision · same rows, paired comparison", range, tickformat: ".1%", gridcolor: "#e7edf5"}, yaxis: {autorange: "reversed", automargin: true, showgrid: false}, title: "Historical breadth · v5 versus the v3 feature contract", legend: {orientation: "h", x: .5, y: -0.28, xanchor: "center", yanchor: "top"}}, plotConfig);
+      }
+      const checkpoints = Object.entries(v5.execution?.checkpoints || {});
+      const evidence = document.querySelector("#home-v5-breadth-evidence");
+      if (evidence) {
+        const isSpanish = document.documentElement.lang === "es";
+        const summary = models.map(item => `${modelLabel(item.name)} ${fmt(item.row.baseline.average_precision)} → ${fmt(item.row.breadth.average_precision)} (${item.row.paired_delta.point >= 0 ? "+" : ""}${(item.row.paired_delta.point * 100).toFixed(2)} pp; ${item.row.paired_delta.verdict.replaceAll("_", " ")})`).join(" · ");
+        const resources = checkpoints.map(([name, row]) => `${modelLabel(name)} ${Math.round(Number(row.elapsed_seconds || 0))}s · ${row.threads || "—"} threads`).join(" · ");
+        const benchmarkModels = v5.benchmark?.models || {};
+        const evidenceRows = models.map(item => {
+          const benchmark = benchmarkModels[item.name] || {};
+          const checkpoint = v5.execution?.checkpoints?.[item.name] || {};
+          const iterations = benchmark.early_stopping?.best_iterations || [];
+          const stopping = iterations.length ? `${Math.round(Math.max(...iterations))} max rounds` : "Not applicable";
+          return `<tr><td>${modelLabel(item.name)}</td><td>${benchmark.trials_completed || "—"}</td><td>${fmt(benchmark.cross_validation?.average_precision)}</td><td>${fmt(item.row.breadth.average_precision)}</td><td>${stopping}</td><td>${Math.round(Number(checkpoint.elapsed_seconds || 0))}s · ${checkpoint.threads || "—"}</td></tr>`;
+        }).join("");
+        const tableTitle = isSpanish ? "Registro de ejecución cacheado" : "Cached execution record";
+        const tableHeaders = isSpanish ? "Modelo,Trials,CV AP,Validation AP,Early stopping,Tiempo · hilos" : "Model,Trials,CV AP,Validation AP,Early stopping,Time · threads";
+        evidence.innerHTML = `<p>${isSpanish ? `AP en validation: ${summary}. La app no entrena modelos.` : `Validation AP: ${summary}. The app never trains models.`}</p><div class="table-wrap"><table class="evidence-table" aria-label="${tableTitle}"><caption>${tableTitle} · ${isSpanish ? "las familias pesadas permanecen visibles" : "heavy model families remain visible"}</caption><thead><tr>${tableHeaders.split(",").map(header => `<th>${header}</th>`).join("")}</tr></thead><tbody>${evidenceRows}</tbody></table></div><p class="technical-note">${isSpanish ? `Logs y checkpoints almacenados localmente: ${resources}.` : `Logs and checkpoints are stored locally: ${resources}.`}</p>`;
+      }
     }
     const qualityRows=Object.entries(v3.decision_quality.models); const capacityValues=(qualityRows[0]?.[1].raw_capacity||[]).map(row=>Number(row.capacity)); const qualityTraces=qualityRows.flatMap(([name,row])=>[{type:"scatter",mode:"lines+markers",name:`${modelLabel(name)} · precision`,x:row.raw_capacity.map(item=>Number(item.capacity)),y:row.raw_capacity.map(item=>item.precision_at_capacity),line:{color:chartColors[name]||"#64748b"},hovertemplate:`${modelLabel(name)} precision<br>Capacity: %{x:.0%}<br>Value: %{y:.1%}<extra></extra>`},{type:"scatter",mode:"lines+markers",name:`${modelLabel(name)} · recall`,x:row.raw_capacity.map(item=>Number(item.capacity)),y:row.raw_capacity.map(item=>item.recall_at_capacity),line:{color:chartColors[name]||"#64748b",dash:"dot"},hovertemplate:`${modelLabel(name)} recall<br>Capacity: %{x:.0%}<br>Value: %{y:.1%}<extra></extra>`}]);
     homePlot("home-v3-capacity-chart",qualityTraces,{height:370,margin:{l:70,r:20,t:52,b:105},xaxis:{title:"Available review capacity",tickformat:".0%",tickvals:capacityValues},yaxis:{title:"Proportion",range:[0,1],tickformat:".0%"},title:"Decision quality · precision and recall are different operating questions",legend:{orientation:"h",x:.5,y:-.28,xanchor:"center",yanchor:"top"}},plotConfig);
@@ -195,8 +264,29 @@ function renderHomeAcademic(data) {
   homePlot("home-policy-chart",policyTraces,{height:360,margin:{l:65,r:18,t:20,b:95},xaxis:{title:"Available review capacity",tickformat:".0%",tickvals:capacities},yaxis:{title:"Proportion",range:[0,1],tickformat:".0%"},legend:{orientation:"h",x:.5,y:-.28,xanchor:"center",yanchor:"top"},shapes:[{type:"line",x0:.1,x1:.1,y0:0,y1:1,yref:"paper",line:{dash:"dash",color:"#111827",width:1.2},opacity:.65}],annotations:[{x:.1,y:1.03,xref:"x",yref:"paper",text:"Current 10% reference",showarrow:false,font:{size:11}}]},plotConfig);
   const liftTraces = Object.entries(data.policy.models).map(([name,rows])=>({type:"scatter",mode:"lines+markers",name:modelLabel(name),x:rows.map(row=>Number(row.capacity)),y:rows.map(row=>row.lift),line:{color:modelColors[name]},hovertemplate:`${modelLabel(name)}<br>Capacity: %{x:.0%}<br>Lift: %{y:.2f}×<extra></extra>`}));
   homePlot("home-policy-lift-chart",liftTraces,{height:290,margin:{l:65,r:18,t:20,b:70},xaxis:{title:"Available review capacity",tickformat:".0%",tickvals:capacities},yaxis:{title:"Lift vs prevalence",rangemode:"tozero"},showlegend:false},plotConfig);
-  const best = data.models.reduce((winner,item)=>item.selected_validation.average_precision>winner.selected_validation.average_precision?item:winner,data.models[0]);
-  document.querySelector("#home-academic-conclusion").textContent=document.documentElement.lang === "es"?`${modelLabel(best.model)} es el candidato seleccionado más fuerte según Average Precision en validation (${fmt(best.selected_validation.average_precision)}). Esta conclusión queda limitada al protocolo estático; no es una promoción ni una aprobación productiva.`:`${modelLabel(best.model)} is the strongest selected candidate under validation Average Precision (${fmt(best.selected_validation.average_precision)}). This conclusion is bounded to the static validation protocol; it is not a promotion or production approval.`;
+  const uncertaintyModels = data.v3_model_improvement?.uncertainty?.models || {};
+  const boosted = ["lightgbm", "xgboost", "catboost", "blend"].map(name => uncertaintyModels[name]).filter(Boolean);
+  const boostedValues = boosted.map(row => Number(row.average_precision));
+  const prevalence = Number(data.dataset?.validation_prevalence || 0);
+  const boostedMin = boostedValues.length ? Math.min(...boostedValues) : 0;
+  const boostedMax = boostedValues.length ? Math.max(...boostedValues) : 0;
+  const blendAp = Number(uncertaintyModels.blend?.average_precision || 0);
+  const breadth = data.v5_breadth_improvement || {};
+  const breadthRows = Object.entries(breadth.comparison?.models || {}).map(([name, row]) => ({name, row}));
+  const breadthValues = breadthRows.map(item => Number(item.row.breadth.average_precision)).filter(Number.isFinite);
+  const breadthBaselineValues = breadthRows.map(item => Number(item.row.baseline.average_precision)).filter(Number.isFinite);
+  const breadthMin = breadthValues.length ? Math.min(...breadthValues) : 0;
+  const breadthMax = breadthValues.length ? Math.max(...breadthValues) : 0;
+  const breadthBaselineMin = breadthBaselineValues.length ? Math.min(...breadthBaselineValues) : 0;
+  const breadthBaselineMax = breadthBaselineValues.length ? Math.max(...breadthBaselineValues) : 0;
+  const breadthDeltaMin = breadthRows.length ? Math.min(...breadthRows.map(item => Number(item.row.paired_delta.point))) : 0;
+  const breadthDeltaMax = breadthRows.length ? Math.max(...breadthRows.map(item => Number(item.row.paired_delta.point))) : 0;
+  const breadthSummary = breadth.status === "available" ? `The v5 historical-breadth candidate adds bureau balance, POS cash and credit-card aggregates. Across the four families, validation AP moves from ${fmt(breadthBaselineMin)}–${fmt(breadthBaselineMax)} to ${fmt(breadthMin)}–${fmt(breadthMax)}; paired deltas range from ${(breadthDeltaMin * 100).toFixed(2)} to ${(breadthDeltaMax * 100).toFixed(2)} percentage points. This is evidence for broader history in this frozen validation sample, not an automatic promotion.` : "The v5 historical-breadth comparison is unavailable.";
+  const conclusion = `Gradient-boosted candidates are not statistically distinguishable on the earlier validation sample: ${fmt(boostedMin)}–${fmt(boostedMax)} AP, with overlapping bootstrap intervals. Logistic Regression is lower at ${fmt(uncertaintyModels.logistic_regression?.average_precision || 0)}. The portfolio carries the OOF blend forward as the documented challenger because it was selected from train-only out-of-fold evidence, not because validation proves it is a winner. Its AP is about ${(blendAp / prevalence).toFixed(1)}× the ${fmt(prevalence)} prevalence reference. ${breadthSummary} The final test remains unopened.`;
+  const conclusionEs = `Los candidatos boosted no se distinguen estadísticamente en la validación anterior: ${fmt(boostedMin)}–${fmt(boostedMax)} AP, con intervalos bootstrap solapados. Logistic Regression queda por debajo con ${fmt(uncertaintyModels.logistic_regression?.average_precision || 0)}. El portfolio conserva el blend OOF como challenger documentado porque fue seleccionado con evidencia out-of-fold de train, no porque validation pruebe un ganador. Su AP es aproximadamente ${(blendAp / prevalence).toFixed(1)}× la prevalencia de referencia ${fmt(prevalence)}. ${breadth.status === "available" ? `La amplitud histórica v5 añade agregados de bureau balance, POS cash y tarjetas. En esta validación congelada, los deltas pareados van de ${(breadthDeltaMin * 100).toFixed(2)} a ${(breadthDeltaMax * 100).toFixed(2)} puntos porcentuales; es evidencia de señal adicional, no una promoción automática.` : "La comparación v5 de amplitud histórica no está disponible."} El test final permanece sin abrir.`;
+  document.querySelector("#home-academic-conclusion").textContent=document.documentElement.lang === "es" ? conclusionEs : conclusion;
+  const journeyDecision = document.querySelector("#journey-decision");
+  if (journeyDecision) journeyDecision.textContent = document.documentElement.lang === "es" ? conclusionEs : conclusion;
   const testStatus = data.test_status === "unopened" ? copy.testUnopened : data.test_status;
   document.querySelector("#home-iteration-contract").innerHTML=`<h3>${copy.futureTitle}</h3><p>${copy.futureCopy} ${document.documentElement.lang === "es"?"El contrato actual exige":"The current contract requires"}: ${data.future_iteration_contract.required_fields.join(" · ")}.</p><span class="pill">${copy.currentTest}: ${testStatus}</span><p class="technical-note">${copy.testExplanation}</p>`;
   observeHomeCharts();

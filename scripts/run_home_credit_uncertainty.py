@@ -6,6 +6,7 @@ import argparse
 import json
 from pathlib import Path
 
+from cop.data.hashing import sha256_file
 from cop.runtime import configure_local_threads
 
 
@@ -17,7 +18,9 @@ def main() -> int:
     parser.add_argument(
         "--predictions",
         type=Path,
-        default=Path("runs/home-credit-static-v3/validation-predictions-with-blend.csv"),
+        default=Path(
+            "runs/home-credit-static-v3/validation-predictions-with-blend.csv"
+        ),
     )
     parser.add_argument(
         "--output",
@@ -30,10 +33,15 @@ def main() -> int:
     configure_local_threads()
     import pandas as pd
 
+    from cop.evaluation.artifacts import attach_source_hashes
     from cop.evaluation.uncertainty import validation_uncertainty
 
     validation = pd.read_parquet(args.snapshot / "validation.parquet")
     predictions = pd.read_csv(args.predictions)
+    if "TARGET" not in predictions.columns:
+        raise ValueError("prediction CSV must contain TARGET for auditability")
+    if not validation["TARGET"].equals(predictions["TARGET"]):
+        raise ValueError("prediction TARGET does not match the snapshot")
     if not validation["SK_ID_CURR"].equals(predictions["SK_ID_CURR"]):
         raise ValueError("validation rows and prediction rows are not aligned")
     model_columns = {
@@ -50,10 +58,13 @@ def main() -> int:
     manifest = json.loads((args.snapshot / "manifest.json").read_text(encoding="utf-8"))
     report["feature_version"] = manifest["feature_version"]
     report["reproducibility"] = {
-        "dataset_fingerprint": manifest["logical_sha256"],
+        "dataset_fingerprint": sha256_file(args.snapshot / "manifest.json"),
         "split_seed": manifest["split_seed"],
         "experiment_seed": args.seed,
     }
+    attach_source_hashes(
+        report, args.snapshot, args.predictions.parent, args.predictions.name
+    )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
         json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"

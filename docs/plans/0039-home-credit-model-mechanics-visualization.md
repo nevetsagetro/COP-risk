@@ -240,9 +240,11 @@ Acceptance criteria:
 
 - [x] Wave 01 — evidence contract.
 - [x] Wave 02 — offline representation materialization (pending review).
-- [x] Wave 03 — model mechanics SVG/DOM components (implementation pending visual review).
-- [ ] Wave 04 — scroll and UX integration.
-- [ ] Wave 05 — review and closure.
+- [x] Wave 03 — model mechanics SVG/DOM components and artifact-backed Home
+  panel.
+- [x] Wave 04 — scroll and UX integration.
+- [x] Wave 05 — read-only review; finisher pending because the cumulative
+  worktree contains changes outside this plan's allowlist.
 
 ## Hallazgos inesperados
 
@@ -269,16 +271,32 @@ Acceptance criteria:
 
 ## Resultados y retrospectiva
 
-The representation artifact now includes a deterministic LightGBM tree sample
-and explicit MLP layers. The frontend mechanics components are in progress;
-the current v2 walkthrough and global summaries remain intact. Browser visual
-review is still required after implementation.
+The representation artifact includes a deterministic LightGBM tree sample and
+explicit MLP layers. `app/web/home/mechanics.js` now consumes that payload in
+an optional Home-only panel: Logistic Regression coefficients, the
+representative LightGBM tree, and MLP layer dimensions are factual; XGBoost
+and CatBoost use clearly labelled conceptual schematics because no fitted
+internal representation is materialized for those families. The panel is
+keyboard-selectable, collapsed by default, reduced-motion aware, and keeps
+UCI outside its DOM and CSS scope. Chromium validation confirmed all five
+views render without console errors or 404s at desktop and 390px mobile.
+
+The optional panel now includes a four-step scroll guide with keyboard and
+click equivalents. A sticky stage follows the active step and keeps the
+artifact-backed model visual visible while the reader moves through inputs,
+signals, calculation, and output. The stage remains Home-only and does not
+recreate the quantitative Plotly charts. The read-only review is recorded in
+`docs/reviews/0039-home-credit-model-mechanics-visualization-review.md` and
+the required workflow, static, type, test, and Chromium checks passed.
 
 ## Version-control allowlist
 
 Tracked files or directories allowed:
 
 - app/web/index.html
+- app/web/home/mechanics.js
+- app/web/home/academic.js
+- app/web/home/controller.js
 - app/web/app.js
 - app/web/language.js
 - app/web/styles.css

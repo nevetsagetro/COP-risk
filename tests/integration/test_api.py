@@ -99,6 +99,8 @@ def test_health_and_static_frontend() -> None:
     assert 'id="home-chapter-neural"' in frontend.text
     assert 'id="home-deep-learning-chart"' in frontend.text
     assert 'id="home-deep-learning-comparison"' in frontend.text
+    assert 'id="home-mechanics-panel"' in frontend.text
+    assert 'data-mechanics-model="lightgbm"' in frontend.text
     assert 'id="home-chapter-v3"' in frontend.text
     assert 'id="home-v3-ablation-chart"' in frontend.text
     assert 'id="home-v3-benchmark-chart"' in frontend.text
@@ -139,15 +141,15 @@ def test_health_and_static_frontend() -> None:
     assert "/assets/core/chart-lifecycle.js?v=core-5" in frontend.text
     assert "/assets/home/chart-lifecycle.js?v=home-3" in frontend.text
     assert "/assets/uci/chart-lifecycle.js?v=uci-3" in frontend.text
-    assert "/assets/core/presentation.js?v=core-2" in frontend.text
+    assert "/assets/core/presentation.js?v=core-3" in frontend.text
     assert "/assets/core/runtime.js?v=core-2" in frontend.text
-    assert "/assets/shared/model-lab.js?v=shared-2" in frontend.text
+    assert "/assets/shared/model-lab.js?v=shared-3" in frontend.text
     assert "/assets/uci/controller.js?v=uci-2" in frontend.text
     assert "/assets/home/overview.js?v=home-2" in frontend.text
     assert "/assets/home/eda.js?v=home-2" in frontend.text
-    assert "/assets/home/academic.js?v=home-4" in frontend.text
-    assert "/assets/home/controller.js?v=home-2" in frontend.text
-    assert 'href="/assets/styles.css?v=home-layout-86"' in frontend.text
+    assert "/assets/home/academic.js?v=home-8" in frontend.text
+    assert "/assets/home/controller.js?v=home-3" in frontend.text
+    assert 'href="/assets/styles.css?v=home-layout-89"' in frontend.text
     assert 'class="model-contract-flow"' in frontend.text
     assert "TARGET probability" in frontend.text
     assert 'id="roc-chart" class="chart uci-chart chart-wide"' in frontend.text
@@ -158,7 +160,7 @@ def test_health_and_static_frontend() -> None:
     assert 'id="tab-uci" class="dataset-tab-panel"' in frontend.text
     assert 'id="home-iteration-result"' in frontend.text
     assert 'class="lab-conclusion iteration-results"' in frontend.text
-    assert "/assets/language.js?v=toggle-5" in frontend.text
+    assert "/assets/language.js?v=toggle-6" in frontend.text
     app_script = request("GET", "/assets/app.js?v=model-lab-5")
     assert app_script.status_code == 200
     plotly_layout = request("GET", "/assets/core/plotly-layout.js?v=core-5")
@@ -179,15 +181,16 @@ def test_health_and_static_frontend() -> None:
     uci_charts = request("GET", "/assets/uci/chart-lifecycle.js?v=uci-3")
     assert uci_charts.status_code == 200
     assert "CopUciCharts" in uci_charts.text
-    presentation = request("GET", "/assets/core/presentation.js?v=core-2")
+    presentation = request("GET", "/assets/core/presentation.js?v=core-3")
     assert presentation.status_code == 200
     assert "CopPresentation" in presentation.text
     runtime = request("GET", "/assets/core/runtime.js?v=core-2")
     assert runtime.status_code == 200
     assert "CopRuntime" in runtime.text
-    model_lab = request("GET", "/assets/shared/model-lab.js?v=shared-2")
+    model_lab = request("GET", "/assets/shared/model-lab.js?v=shared-3")
     assert model_lab.status_code == 200
     assert "CopModelLab" in model_lab.text
+    assert 'querySelector("#journey-decision")' not in model_lab.text
     uci_controller = request("GET", "/assets/uci/controller.js?v=uci-2")
     assert uci_controller.status_code == 200
     assert "CopUci" in uci_controller.text
@@ -197,7 +200,7 @@ def test_health_and_static_frontend() -> None:
         ("academic", "CopHomeAcademic"),
         ("controller", "CopHomeController"),
     ):
-        home_module = request("GET", f"/assets/home/{path}.js?v=home-2")
+        home_module = request("GET", f"/assets/home/{path}.js?v=home-3")
         assert home_module.status_code == 200
         assert marker in home_module.text
     assert "function resize(scope)" in chart_lifecycle.text
@@ -218,16 +221,33 @@ def test_health_and_static_frontend() -> None:
     )
     assert 'api("/api/home-credit/eda")' in home_eda.text
     assert 'window.location.hash==="#home-eda-panel"' in home_eda.text
+    mechanics = request("GET", "/assets/home/mechanics.js?v=home-2")
+    assert mechanics.status_code == 200
+    assert "CopHomeMechanics" in mechanics.text
+    assert "data-mechanics-phase" in mechanics.text
+    assert "observeGuide" in mechanics.text
+    assert "representative_tree" in mechanics.text
+    assert "home-artifact-tree-split" in mechanics.text
+    assert "home-mechanics-tree-split" not in mechanics.text
     assert (
         'chapters.forEach(chapter=>chapter.classList.add("is-visible"))'
         in request("GET", "/assets/home/controller.js?v=home-2").text
     )
-    home_academic = request("GET", "/assets/home/academic.js?v=home-4")
+    home_academic = request("GET", "/assets/home/academic.js?v=home-8")
     assert "testUnopened" in home_academic.text
     assert "iteration-result-line" in home_academic.text
     assert "home-v3-uncertainty-chart" in home_academic.text
+    presentation = request("GET", "/assets/core/presentation.js?v=core-3")
+    assert 'name === "blend"' in presentation.text
+    assert '"OOF Blend"' in presentation.text
     assert "home-v3-anchor-chart" in home_academic.text
     assert "home-v4-feature-chart" in home_academic.text
+    assert "home-v5-breadth-chart" in home_academic.text
+    assert "historical-breadth candidate" in home_academic.text
+    assert "Cached execution record" in home_academic.text
+    assert (
+        'featureComparison?.ablation || {status: "unavailable"}' in home_academic.text
+    )
     assert "function persistDataset(target)" in uci_controller.text
     assert 'searchParams.set("dataset"' in uci_controller.text
     assert 'xanchor:"center"' in home_academic.text
@@ -249,7 +269,7 @@ def test_health_and_static_frontend() -> None:
         in home_academic.text
     )
     assert "/assets/app.js?v=frontend-modular-2" in frontend.text
-    assert 'href="/assets/styles.css?v=home-layout-86"' in frontend.text
+    assert 'href="/assets/styles.css?v=home-layout-89"' in frontend.text
     assert "data-home-view-jump" in home_eda.text
     assert "Seven questions, one visual journey" not in frontend.text
     language_script = request("GET", "/assets/language.js?v=toggle-3")
@@ -272,7 +292,7 @@ def test_health_and_static_frontend() -> None:
     assert "You can apply more changes before calculating" in uci_controller.text
     assert "renderCaseSummary" in uci_controller.text
     assert "await setupExamples()" in uci_controller.text
-    home_controller = request("GET", "/assets/home/controller.js?v=home-2")
+    home_controller = request("GET", "/assets/home/controller.js?v=home-3")
     assert "Academic evidence unavailable" in home_controller.text
     assert "Academic evidence loaded" in home_academic.text
     plotly_asset = request("GET", "/assets/plotly.min.js?v=english-1")
@@ -362,22 +382,52 @@ def test_read_only_analytical_endpoints_keep_test_closed() -> None:
     assert v4["status"] == "available"
     assert v4["feature_version"] == "features-v4"
     assert v4["test_status"] == "unopened"
-    assert v4["report"]["results"]["recent_installment_behaviour"][
-        "validation"
-    ]["average_precision"] > v4["report"]["results"]["baseline_v3"][
-        "validation"
-    ]["average_precision"]
+    assert (
+        v4["report"]["results"]["recent_installment_behaviour"]["validation"][
+            "average_precision"
+        ]
+        > v4["report"]["results"]["baseline_v3"]["validation"]["average_precision"]
+    )
     assert v4["report"]["decision"]["status"] == "keep_recent_installment_behaviour"
+    v5 = academic["v5_breadth_improvement"]
+    assert v5["status"] == "available"
+    assert v5["feature_version"] == "features-v5"
+    assert v5["feature_count"] == 105
+    assert v5["test_status"] == "unopened"
+    assert set(v5["comparison"]["models"]) == {
+        "logistic_regression",
+        "lightgbm",
+        "xgboost",
+        "catboost",
+    }
+    assert all(
+        row["paired_delta"]["verdict"] == "breadth_supported"
+        for row in v5["comparison"]["models"].values()
+    )
+    assert all(
+        checkpoint["status"] == "completed"
+        for checkpoint in v5["execution"]["checkpoints"].values()
+    )
+    assert all(
+        str(checkpoint["log"]).startswith("logs/")
+        for checkpoint in v5["execution"]["checkpoints"].values()
+    )
     assert academic["v3_model_improvement"]["stability"]["test_status"] == "unopened"
     assert academic["v3_model_improvement"]["stability"]["seed_count"] == 2
-    assert academic["v3_model_improvement"]["resampling"]["status"] == "available"
-    assert academic["v3_model_improvement"]["resampling"]["test_status"] == "unopened"
+    assert academic["v3_model_improvement"]["resampling"]["status"] == "unavailable"
+    assert set(academic["v3_model_improvement"]["stability"]["models"]) == {
+        "lightgbm",
+        "xgboost",
+        "catboost",
+    }
+    assert "reason" in academic["v3_model_improvement"]["resampling"]
     uncertainty = academic["v3_model_improvement"]["uncertainty"]
     assert uncertainty["status"] == "available"
     assert uncertainty["test_status"] == "unopened"
     assert uncertainty["resamples"] == 250
-    assert uncertainty["models"]["lightgbm"]["average_precision_ci_95"][0] < (
-        uncertainty["models"]["lightgbm"]["average_precision"]
+    assert (
+        uncertainty["models"]["lightgbm"]["average_precision_ci_95"][0]
+        < (uncertainty["models"]["lightgbm"]["average_precision"])
     )
     assert academic["v3_model_improvement"]["anchor"]["status"] == "available"
     assert academic["v3_model_improvement"]["anchor"]["feature_count"] == 3
@@ -389,15 +439,10 @@ def test_read_only_analytical_endpoints_keep_test_closed() -> None:
         "catboost",
     }
     assert all(
-        {0.05, 0.1, 0.2, 0.3}
-        == {row["capacity"] for row in payload["raw_capacity"]}
+        {0.05, 0.1, 0.2, 0.3} == {row["capacity"] for row in payload["raw_capacity"]}
         for payload in decision_quality["models"].values()
     )
     assert decision_quality["evaluation_split"] == "validation"
-    assert (
-        academic["v3_model_improvement"]["resampling"]["findings"][0]["decision"]
-        == "keep_default_without_smote_tomek"
-    )
     assert academic["model_representation"]["status"] == "available"
     assert academic["model_representation"]["test_status"] == "unopened"
     assert (

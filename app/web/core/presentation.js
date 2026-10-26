@@ -15,7 +15,7 @@
   });
   const fmt = value => `${(Number(value) * 100).toFixed(1)}%`;
   const readableTestStatus = status => status === "unopened" ? "final test held out for final evaluation" : status;
-  const modelLabel = name => name === "lightgbm" || name === "lightgbm_optuna" ? "LightGBM" : name === "catboost" ? "CatBoost" : name === "xgboost" ? "XGBoost" : name === "mlp" ? "MLP" : name === "knn" ? "KNN" : "Logistic Regression";
+  const modelLabel = name => name === "blend" || name === "lightgbm_xgboost_oof_blend" ? "OOF Blend" : name === "lightgbm" || name === "lightgbm_optuna" ? "LightGBM" : name === "catboost" ? "CatBoost" : name === "xgboost" ? "XGBoost" : name === "mlp" ? "MLP" : name === "knn" ? "KNN" : "Logistic Regression";
   const trialLabel = (name, candidate) => `${modelLabel(name)} · Trial ${String(candidate.trial_id).split("-trial-")[1]}`;
   const parameterText = parameters => Object.entries(parameters).map(([key, value]) => `${key}=${value}`).join(" · ");
   window.CopPresentation = Object.freeze({ chartColors, fmt, readableTestStatus, modelLabel, trialLabel, parameterText });

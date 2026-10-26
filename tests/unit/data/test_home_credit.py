@@ -5,7 +5,10 @@ import pytest
 from cop.data.home_credit import (
     HOME_CREDIT_APPLICATION_FEATURES,
     aggregate_bureau,
+    aggregate_bureau_balance,
+    aggregate_credit_card,
     aggregate_installments,
+    aggregate_pos_cash,
     aggregate_previous_applications,
     aggregate_recent_installments,
     build_static_feature_frame,
@@ -71,6 +74,73 @@ def test_static_feature_frame_aggregates_only_historical_rows() -> None:
     assert row["PREVIOUS_APPLICATION_COUNT"] == 1
     assert row["INSTALLMENT_COUNT"] == 1
     assert row["INSTALLMENT_SHORTFALL_SUM"] == 20
+
+
+def test_installment_aggregates_reject_positive_relative_days() -> None:
+    installments = pd.DataFrame(
+        {
+            "SK_ID_CURR": [10, 10, 10],
+            "DAYS_INSTALMENT": [-4, 4, -8],
+            "DAYS_ENTRY_PAYMENT": [-3, -2, 5],
+            "AMT_INSTALMENT": [100, 900, 300],
+            "AMT_PAYMENT": [80, 900, 250],
+        }
+    )
+
+    result = aggregate_installments(installments)
+
+    assert int((installments["DAYS_INSTALMENT"] > 0).sum()) == 1
+    assert int((installments["DAYS_ENTRY_PAYMENT"] > 0).sum()) == 1
+    assert result.loc[0, "INSTALLMENT_COUNT"] == 1
+
+
+def test_new_history_aggregates_are_loan_level_and_leakage_safe() -> None:
+    bureau = pd.DataFrame(
+        {
+            "SK_ID_CURR": [10, 10, 11],
+            "SK_ID_BUREAU": [100, 101, 102],
+        }
+    )
+    bureau_balance = pd.DataFrame(
+        {
+            "SK_ID_BUREAU": [100, 100, 101, 101],
+            "MONTHS_BALANCE": [-1, 0, -1, 2],
+            "STATUS": ["0", "1", "C", "5"],
+        }
+    )
+    pos_cash = pd.DataFrame(
+        {
+            "SK_ID_CURR": [10, 10, 10],
+            "SK_ID_PREV": [200, 200, 201],
+            "MONTHS_BALANCE": [-1, 0, 2],
+            "CNT_INSTALMENT_FUTURE": [4, 3, 99],
+            "SK_DPD": [0, 2, 99],
+            "SK_DPD_DEF": [0, 1, 99],
+        }
+    )
+    credit_card = pd.DataFrame(
+        {
+            "SK_ID_CURR": [10, 10, 10],
+            "SK_ID_PREV": [300, 300, 301],
+            "MONTHS_BALANCE": [-1, 0, 2],
+            "AMT_BALANCE": [50, 100, 999],
+            "AMT_CREDIT_LIMIT_ACTUAL": [100, 100, 1],
+            "AMT_DRAWINGS_CURRENT": [10, 20, 999],
+            "AMT_PAYMENT_CURRENT": [5, 10, 999],
+            "SK_DPD": [0, 2, 99],
+        }
+    )
+
+    bureau_result = aggregate_bureau_balance(bureau_balance, bureau)
+    pos_result = aggregate_pos_cash(pos_cash)
+    card_result = aggregate_credit_card(credit_card)
+
+    assert bureau_result.loc[0, "BUREAU_BALANCE_RECORD_COUNT"] == 3
+    assert bureau_result.loc[0, "BUREAU_BALANCE_LOAN_COUNT"] == 2
+    assert pos_result.loc[0, "POS_CASH_RECORD_COUNT"] == 2
+    assert pos_result.loc[0, "POS_CASH_LOAN_COUNT"] == 1
+    assert card_result.loc[0, "CREDIT_CARD_RECORD_COUNT"] == 2
+    assert card_result.loc[0, "CREDIT_CARD_UTILIZATION_MEAN"] == pytest.approx(0.75)
 
 
 def test_static_split_is_deterministic_and_entity_disjoint() -> None:

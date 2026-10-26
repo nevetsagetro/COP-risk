@@ -446,9 +446,13 @@ Human review must verify:
 
 ## Resultados y retrospectiva
 
-V2 implementation starts on this branch with cached evidence already
-available. Existing uncommitted v1 changes remain part of the working tree and
-must not be discarded or reset as part of the migration.
+The existing technical story remains the stable primary presentation. The
+artifact-backed model mechanics panel is now implemented separately at the
+end of the Home Credit story, so it does not replace or destabilize the
+academic chapters. The panel provides factual Logistic Regression, LightGBM,
+and MLP views plus explicitly schematic XGBoost/CatBoost views. The broader
+always-oriented scroll-deep-dive replacement described by this plan remains
+unclosed and is not claimed as implemented.
 
 ## Version-control allowlist
 
