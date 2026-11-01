@@ -6,10 +6,13 @@ from cop.data.home_credit import (
     HOME_CREDIT_APPLICATION_FEATURES,
     aggregate_bureau,
     aggregate_bureau_balance,
+    aggregate_bureau_rich,
     aggregate_credit_card,
     aggregate_installments,
+    aggregate_installments_rich,
     aggregate_pos_cash,
     aggregate_previous_applications,
+    aggregate_previous_applications_rich,
     aggregate_recent_installments,
     build_static_feature_frame,
     build_static_feature_frame_v2,
@@ -92,6 +95,50 @@ def test_installment_aggregates_reject_positive_relative_days() -> None:
     assert int((installments["DAYS_INSTALMENT"] > 0).sum()) == 1
     assert int((installments["DAYS_ENTRY_PAYMENT"] > 0).sum()) == 1
     assert result.loc[0, "INSTALLMENT_COUNT"] == 1
+
+
+def test_rich_history_aggregates_preserve_distribution_and_exclude_future_rows() -> (
+    None
+):
+    bureau = pd.DataFrame(
+        {
+            "SK_ID_CURR": [10, 10, 10],
+            "CREDIT_ACTIVE": ["Active", "Closed", "Active"],
+            "DAYS_CREDIT": [-10, -20, 4],
+            "CREDIT_DAY_OVERDUE": [0, 4, 99],
+            "AMT_CREDIT_SUM": [100.0, 300.0, 999.0],
+            "AMT_CREDIT_SUM_DEBT": [50.0, 100.0, 999.0],
+        }
+    )
+    previous = pd.DataFrame(
+        {
+            "SK_ID_CURR": [10, 10, 10],
+            "DAYS_DECISION": [-20, -40, 2],
+            "NAME_CONTRACT_STATUS": ["Approved", "Refused", "Approved"],
+            "AMT_CREDIT": [100.0, 300.0, 999.0],
+        }
+    )
+    installments = pd.DataFrame(
+        {
+            "SK_ID_CURR": [10, 10, 10],
+            "DAYS_INSTALMENT": [-10, -20, 2],
+            "DAYS_ENTRY_PAYMENT": [-9, -19, 3],
+            "AMT_INSTALMENT": [100.0, 200.0, 999.0],
+            "AMT_PAYMENT": [80.0, 200.0, 999.0],
+        }
+    )
+
+    bureau_result = aggregate_bureau_rich(bureau)
+    previous_result = aggregate_previous_applications_rich(previous)
+    installment_result = aggregate_installments_rich(installments)
+
+    assert bureau_result.loc[0, "BUREAU_CREDIT_MEAN"] == pytest.approx(200.0)
+    assert bureau_result.loc[0, "BUREAU_OVERDUE_RATE"] == pytest.approx(0.5)
+    assert previous_result.loc[0, "PREVIOUS_CREDIT_STD_RICH"] == pytest.approx(
+        np.sqrt(20_000)
+    )
+    assert installment_result.loc[0, "INSTALLMENT_RICH_COUNT"] == 2
+    assert installment_result.loc[0, "INSTALLMENT_LATE_RATE_RICH"] == pytest.approx(1.0)
 
 
 def test_new_history_aggregates_are_loan_level_and_leakage_safe() -> None:

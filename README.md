@@ -13,7 +13,7 @@ The repository currently contains two separate academic data verticals:
 | **Home Credit** | Model-development evidence: feature construction, trials, validation, policy analysis, and the cached MLP challenger | FastAPI + static Plotly frontend |
 | **UCI Default of Credit Card Clients** | Reproducible baseline with Logistic Regression and LightGBM, threshold analysis, and anonymized what-if cases | FastAPI + static Plotly frontend; Streamlit fallback |
 
-The frontend keeps both projects separate. It reads local cached artifacts and does not train models, tune parameters, or open the final test while the application is running.
+The frontend keeps both projects separate. It reads local cached artifacts and does not train models, tune parameters, or open the final test while the application is running. The Home Credit final test is consumed only by the explicit pre-registered one-shot command described below.
 
 Implemented and verified in the repository:
 
@@ -22,9 +22,13 @@ Implemented and verified in the repository:
 - Home Credit cached academic artifacts for feature engineering, ablation, cross-validation, tuning, classical challengers, policy analysis, and the MLP milestone;
 - Home Credit v3 cached evidence for leakage-safe feature families, multi-model Optuna search, OOF probabilities, calibration, capacity, error/segment analysis, and an OOF LightGBM/XGBoost blend;
 - bounded bootstrap uncertainty for cached validation Average Precision and review-capacity estimates, shown in the Home Credit model-development story;
+- repeated train-CV stability evidence for LightGBM, XGBoost, and CatBoost across independently shuffled fold seeds, with validation and test kept closed;
+- explicit cached review-policy cost sensitivity showing how false negatives, unnecessary reviews, and review capacity change the academic trade-off under documented relative assumptions;
 - a strong `EXT_SOURCE_1/2/3` anchor comparison showing whether engineered features add signal beyond a compact reference;
 - a bounded v4 challenger using 90-, 180- and 365-day relative installment windows, with a cached v3-to-v4 ablation;
 - a cached v5 historical-breadth challenger using `bureau_balance`, `POS_CASH_balance`, and `credit_card_balance`, with paired v3-to-v5 validation deltas and resource checkpoints;
+- a pre-registered one-shot Home Credit v6 final evaluation: LightGBM on train plus validation, evaluated once on the reserved test, with hashes and target-bearing predictions stored locally;
+- an interactive Home Credit model demo that lets a reader change model and review capacity while keeping the technical evidence drilldown available;
 - FastAPI endpoints and an English-first static HTML/Plotly frontend with an optional `EN / ES` toggle;
 - reproducible CLI jobs, tests, linting, and type checking;
 - synthetic data generation and split utilities kept isolated from the UCI pipeline.
@@ -175,7 +179,8 @@ python3 scripts/run_home_credit_model_benchmark_v3.py \
 
 The browser reads the resulting reports only. Feature families are selected
 with train cross-validation, selected candidates are checked once on
-validation, and the final test remains unopened. The current local report
+validation, and the final test is opened only by the explicit finalization
+command after selection. The current local report
 records the blend and segment evidence as academic analysis, not as a lending
 model or production champion.
 
@@ -196,6 +201,72 @@ make breadth-report
 
 The frontend shows the cached v3-to-v5 comparison and execution evidence. It
 does not start these jobs, and the final test remains unopened.
+
+After all model, calibration, policy and uncertainty decisions are frozen, the
+Home Credit final test can be consumed exactly once:
+
+```bash
+COP_NUM_THREADS=2 .venv/bin/python scripts/finalize_home_credit_test.py --open-test
+```
+
+This command requires the checked-in pre-registration at
+`configs/home-credit-final-v7.json`, writes a claim before reading the test,
+stores target-bearing predictions and hashes, and cannot be retried for the
+same run. The resulting metric is a final academic check, not a production or
+future-performance guarantee.
+
+The v6 rich-history challenger is a separate, local-only experiment. It keeps
+v5 intact and adds distributional statistics to the existing bureau, previous
+application, and installment aggregates. It is materialized in chunks so the
+browser remains cache-only:
+
+```bash
+COP_NUM_THREADS=2 .venv/bin/python scripts/materialize_home_credit_v6.py
+COP_NUM_THREADS=2 .venv/bin/python scripts/run_home_credit_model_benchmark_v3.py \
+  --snapshot data/processed/home-credit-static-v6 --model lightgbm \
+  --trials 3 --folds 3 --batch-size 5 \
+  --output runs/home-credit-static-v6/benchmarks/lightgbm/model-benchmark-v3.json
+```
+
+The first controlled LightGBM check improved cross-validation AP from 26.16%
+to 26.30%, but the frozen validation AP was 27.12% versus 27.11% for v5; the
+paired interval crossed zero. v6 is therefore retained as an honest challenger,
+not promoted as a more accurate model.
+
+The separate LightGBM tuning profile uses a wider search space and lower
+learning rates while retaining fold-local early stopping. Its eleven completed
+trials reached 27.52% validation AP versus 27.12% for the v5 candidate. The
+paired interval still crosses zero, so this is promising evidence rather than
+a final model-selection claim. One additional trial was interrupted under the
+CPU budget and is recorded as failed; it is not hidden or treated as a result:
+
+```bash
+COP_NUM_THREADS=2 .venv/bin/python scripts/run_home_credit_model_benchmark_v3.py \
+  --snapshot data/processed/home-credit-static-v6 --model lightgbm \
+  --trials 5 --folds 3 --batch-size 1 \
+  --output runs/home-credit-static-v6/benchmarks/lightgbm-rich/model-benchmark-v3.json
+```
+
+XGBoost was also checked on the same v6 snapshot with ten bounded trials. It
+reached 27.35% validation AP versus 27.31% for its v5 baseline, but the paired
+interval crosses zero, so the apparent +0.04 percentage-point change is not
+conclusive. Both comparisons are shown in the Home Credit evidence panel;
+neither family is promoted automatically.
+
+CatBoost was checked under the same protocol with ten completed trials and
+reached 27.08% versus 27.23% for v5. The current three-family comparison is
+therefore: LightGBM 27.52%, XGBoost 27.35%, and CatBoost 27.08% AP on
+validation. These are cached academic results,
+not evidence of a production winner.
+
+The v7 quality artifacts are also cache-backed. Sigmoid calibration is fitted
+only on train OOF probabilities and then evaluated on validation. The current
+frontend compares raw and calibrated Brier scores without implying that
+calibration improves ranking. The current LightGBM error analysis uses the
+10% review-capacity queue, derives its threshold from the ranked scores, and
+reports false positives/negatives by permitted observable segments. These
+reports are explanatory evidence, not fairness certification or an automatic
+credit decision.
 
 Reproduction requires the recorded dataset fingerprint, feature version, split seed, experiment seed, and model parameters. The final test remains closed during development.
 

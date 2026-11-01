@@ -110,6 +110,17 @@ def get_home_credit_service() -> HomeCreditService:
         if configured_v5_run
         else PROJECT_ROOT / "runs/home-credit-static-v5"
     )
+    v6_snapshot = _project_path(
+        os.environ.get(
+            "COP_HOME_CREDIT_V6_SNAPSHOT", "data/processed/home-credit-static-v6"
+        )
+    )
+    configured_v6_run = os.environ.get("COP_HOME_CREDIT_V6_RUN")
+    v6_run = (
+        _project_path(configured_v6_run)
+        if configured_v6_run
+        else PROJECT_ROOT / "runs/home-credit-static-v6"
+    )
     return HomeCreditService(
         snapshot,
         run,
@@ -123,6 +134,8 @@ def get_home_credit_service() -> HomeCreditService:
         v4_run_directory=v4_run if v4_run.exists() else None,
         v5_snapshot_directory=v5_snapshot if v5_run.exists() else None,
         v5_run_directory=v5_run if v5_run.exists() else None,
+        v6_snapshot_directory=v6_snapshot if v6_run.exists() else None,
+        v6_run_directory=v6_run if v6_run.exists() else None,
     )
 
 

@@ -78,6 +78,7 @@ def test_health_and_static_frontend() -> None:
     assert "Loading cases" in frontend.text
     assert "Play the story" in frontend.text
     assert 'id="capacity-panel"' in frontend.text
+    assert 'id="home-policy-cost-chart"' in frontend.text
     assert "Precision@capacity" in frontend.text
     assert 'id="calibration-panel"' in frontend.text
     assert "Perfect calibration" in frontend.text
@@ -147,9 +148,11 @@ def test_health_and_static_frontend() -> None:
     assert "/assets/uci/controller.js?v=uci-2" in frontend.text
     assert "/assets/home/overview.js?v=home-2" in frontend.text
     assert "/assets/home/eda.js?v=home-2" in frontend.text
-    assert "/assets/home/academic.js?v=home-9" in frontend.text
+    assert "/assets/home/academic.js?v=home-23" in frontend.text
+    assert "How to read the trade-off" in frontend.text
+    assert 'id="home-policy-feasibility"' in frontend.text
     assert "/assets/home/controller.js?v=home-3" in frontend.text
-    assert 'href="/assets/styles.css?v=home-layout-89"' in frontend.text
+    assert 'href="/assets/styles.css?v=home-layout-99"' in frontend.text
     assert 'class="model-contract-flow"' in frontend.text
     assert "TARGET probability" in frontend.text
     assert 'id="roc-chart" class="chart uci-chart chart-wide"' in frontend.text
@@ -233,7 +236,7 @@ def test_health_and_static_frontend() -> None:
         'chapters.forEach(chapter=>chapter.classList.add("is-visible"))'
         in request("GET", "/assets/home/controller.js?v=home-2").text
     )
-    home_academic = request("GET", "/assets/home/academic.js?v=home-9")
+    home_academic = request("GET", "/assets/home/academic.js?v=home-23")
     assert "testUnopened" in home_academic.text
     assert "iteration-result-line" in home_academic.text
     assert "home-v3-uncertainty-chart" in home_academic.text
@@ -245,6 +248,12 @@ def test_health_and_static_frontend() -> None:
     assert "home-v5-breadth-chart" in home_academic.text
     assert "historical-breadth candidate" in home_academic.text
     assert "Cached execution record" in home_academic.text
+    assert "home-v6-tuning-chart" in home_academic.text
+    assert "home-v7-calibration-chart" in home_academic.text
+    assert "home-v7-calibration-evidence" in home_academic.text
+    assert "home-v7-errors-chart" in home_academic.text
+    assert "home-v7-errors-evidence" in home_academic.text
+    assert "paired delta" in home_academic.text
     assert (
         'featureComparison?.ablation || {status: "unavailable"}' in home_academic.text
     )
@@ -269,7 +278,7 @@ def test_health_and_static_frontend() -> None:
         in home_academic.text
     )
     assert "/assets/app.js?v=frontend-modular-2" in frontend.text
-    assert 'href="/assets/styles.css?v=home-layout-89"' in frontend.text
+    assert 'href="/assets/styles.css?v=home-layout-99"' in frontend.text
     assert "data-home-view-jump" in home_eda.text
     assert "Seven questions, one visual journey" not in frontend.text
     language_script = request("GET", "/assets/language.js?v=toggle-3")
@@ -359,7 +368,7 @@ def test_read_only_analytical_endpoints_keep_test_closed() -> None:
     home_credit = request("GET", "/api/home-credit")
     assert home_credit.status_code == 200
     assert home_credit.json()["authorized_use"] == "academic_static_benchmark_only"
-    assert home_credit.json()["test_status"] == "unopened"
+    assert home_credit.json()["test_status"] == "consumed"
     assert {row["model"] for row in home_credit.json()["models"]} == {
         "logistic_regression",
         "lightgbm",
@@ -368,7 +377,10 @@ def test_read_only_analytical_endpoints_keep_test_closed() -> None:
     home_credit_academic = request("GET", "/api/home-credit/academic")
     assert home_credit_academic.status_code == 200
     academic = home_credit_academic.json()
-    assert academic["test_status"] == "unopened"
+    assert academic["test_status"] == "consumed"
+    assert academic["final_test"]["test_status"] == "consumed"
+    assert academic["final_test"]["candidate_model"] == "lightgbm"
+    assert academic["final_test"]["metrics"]["average_precision"] > 0
     assert academic["evidence_boundary"]["fit_split"] == "train"
     assert academic["evidence_boundary"]["evaluation_split"] == "validation"
     assert academic["reproducibility"]["split_seed"] == 42
@@ -412,6 +424,33 @@ def test_read_only_analytical_endpoints_keep_test_closed() -> None:
         str(checkpoint["log"]).startswith("logs/")
         for checkpoint in v5["execution"]["checkpoints"].values()
     )
+    v6 = academic["v6_tuning_improvement"]
+    assert v6["status"] == "available"
+    assert v6["feature_version"] == "features-v6"
+    assert v6["test_status"] == "unopened"
+    assert (
+        v6["comparison"]["paired_challenger_minus_baseline"]["verdict"]
+        == "not_conclusive"
+    )
+    assert set(v6["model_comparisons"]) == {"lightgbm", "xgboost", "catboost"}
+    assert v6["model_comparisons"]["xgboost"]["model"] == "xgboost"
+    assert v6["model_comparisons"]["catboost"]["model"] == "catboost"
+    assert v6["repeated_cv"]["test_status"] == "unopened"
+    assert v6["repeated_cv"]["models"]["lightgbm"]["summary"]["repeats"] == 3
+    assert v6["decision_quality"]["status"] == "available"
+    assert set(v6["decision_quality"]["models"]) == {
+        "lightgbm",
+        "xgboost",
+        "catboost",
+    }
+    assert all(
+        "raw_validation" in payload and "calibrated_validation" in payload
+        for payload in v6["decision_quality"]["models"].values()
+    )
+    assert all(
+        payload["oof_selected_policy"]["selection_split"] == "train_oof"
+        for payload in v6["decision_quality"]["models"].values()
+    )
     assert academic["v3_model_improvement"]["stability"]["test_status"] == "unopened"
     assert academic["v3_model_improvement"]["stability"]["seed_count"] == 2
     resampling = academic["v3_model_improvement"]["resampling"]
@@ -449,6 +488,14 @@ def test_read_only_analytical_endpoints_keep_test_closed() -> None:
         for payload in decision_quality["models"].values()
     )
     assert decision_quality["evaluation_split"] == "validation"
+    assert (
+        decision_quality["models"]["lightgbm"]["cost_policy"]["primary_scenario"]
+        == "review_priority"
+    )
+    assert (
+        "review_priority"
+        in decision_quality["models"]["lightgbm"]["cost_policy"]["scenarios"]
+    )
     assert academic["model_representation"]["status"] == "available"
     assert academic["model_representation"]["test_status"] == "unopened"
     assert (

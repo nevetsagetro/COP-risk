@@ -1,0 +1,10 @@
+{
+  "candidate_model": "lightgbm",
+  "feature_snapshot": "data/processed/home-credit-static-v6",
+  "benchmark_report": "runs/home-credit-static-v6/benchmarks/lightgbm-rich/model-benchmark-v3.json",
+  "repeated_cv_report": "runs/home-credit-static-v6/repeated-cv-v7.json",
+  "selection_rule": "highest mean train-CV Average Precision; ties resolved by calibration and simplicity",
+  "policy_report": "runs/home-credit-static-v6/benchmarks/lightgbm-rich/decision-quality-v7.json",
+  "test_status": "unopened",
+  "test_opening": "one-shot after pre-registration"
+}

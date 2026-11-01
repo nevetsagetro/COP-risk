@@ -40,6 +40,8 @@ class HomeCreditService:
         v4_run_directory: Path | None = None,
         v5_snapshot_directory: Path | None = None,
         v5_run_directory: Path | None = None,
+        v6_snapshot_directory: Path | None = None,
+        v6_run_directory: Path | None = None,
     ) -> None:
         self._snapshot_directory = snapshot_directory.resolve()
         self._run_directory = run_directory.resolve()
@@ -77,12 +79,54 @@ class HomeCreditService:
         self._v5_run_directory = (
             v5_run_directory.resolve() if v5_run_directory is not None else None
         )
+        self._v6_snapshot_directory = (
+            v6_snapshot_directory.resolve()
+            if v6_snapshot_directory is not None
+            else None
+        )
+        self._v6_run_directory = (
+            v6_run_directory.resolve() if v6_run_directory is not None else None
+        )
+
+    def _final_test_evidence(self) -> dict[str, Any]:
+        """Expose the one-shot final report only when its hashes still match."""
+        if self._v6_snapshot_directory is None or self._v6_run_directory is None:
+            return {"status": "unavailable", "test_status": "unopened"}
+        report_path = self._v6_run_directory / "final-test-report.json"
+        if not report_path.is_file():
+            return {
+                "status": "unavailable",
+                "test_status": "unopened",
+                "reason": (
+                    "The pre-registered final Home Credit evaluation has not "
+                    "been opened."
+                ),
+            }
+        report = _json(report_path)
+        hashes = report.get("source_hashes", {})
+        expected = {
+            "snapshot/manifest.json": self._v6_snapshot_directory / "manifest.json",
+            "snapshot/test.parquet": self._v6_snapshot_directory / "test.parquet",
+        }
+        if any(
+            hashes.get(name) != sha256_file(path) for name, path in expected.items()
+        ):
+            return {
+                "status": "unavailable",
+                "test_status": "unopened",
+                "reason": (
+                    "The final report source hashes no longer match the local "
+                    "artifacts."
+                ),
+            }
+        return report
 
     def summary(self) -> dict[str, Any]:
         manifest = _json(self._snapshot_directory / "manifest.json")
         baseline = _json(self._run_directory / "results.json")
         model_lab = _json(self._run_directory.parent / "model-lab-results.json")
         policy = _json(self._run_directory.parent / "policy-results.json")
+        final_test = self._final_test_evidence()
         models = []
         for name, result in cast(dict[str, Any], baseline["models"]).items():
             selected = cast(dict[str, Any], model_lab["models"][name])
@@ -108,7 +152,14 @@ class HomeCreditService:
         return {
             "dataset": "Home Credit Default Risk",
             "authorized_use": "academic_static_benchmark_only",
-            "test_status": "unopened",
+            "test_status": final_test.get("test_status", "unopened"),
+            "final_test": {
+                "status": final_test.get("status", "unavailable"),
+                "test_status": final_test.get("test_status", "unopened"),
+                "candidate_model": final_test.get("candidate_model"),
+                "metrics": final_test.get("metrics"),
+                "human_explanation": final_test.get("human_explanation"),
+            },
             "snapshot": {
                 "rows": manifest["rows"],
                 "features": len(manifest["model_features"]),
@@ -161,6 +212,7 @@ class HomeCreditService:
         validation_predictions = pd.read_csv(
             self._run_directory / "validation-predictions.csv"
         )
+        final_test = self._final_test_evidence()
 
         feature_columns = [str(value) for value in manifest["model_features"]]
         feature_groups = [
@@ -319,7 +371,7 @@ class HomeCreditService:
                 "fit_split": baseline["fit_split"],
                 "selection_split": model_lab["selection_split"],
                 "evaluation_split": baseline["evaluation_split"],
-                "test_status": baseline["test_status"],
+                "test_status": final_test.get("test_status", baseline["test_status"]),
                 "split_strategy": manifest["static_split_strategy"],
                 "split_rows": manifest["split_rows"],
             },
@@ -352,10 +404,19 @@ class HomeCreditService:
             "v3_model_improvement": self._v3_model_improvement(),
             "v4_feature_improvement": self._v4_feature_improvement(),
             "v5_breadth_improvement": self._v5_breadth_improvement(),
+            "v6_tuning_improvement": self._v6_tuning_improvement(),
             "policy": {
                 "capacities": policy["capacities"],
                 "models": policy["models"],
                 "test_status": policy["test_status"],
+            },
+            "final_test": {
+                "status": final_test.get("status", "unavailable"),
+                "test_status": final_test.get("test_status", "unopened"),
+                "candidate_model": final_test.get("candidate_model"),
+                "metrics": final_test.get("metrics"),
+                "feature_version": final_test.get("feature_version"),
+                "human_explanation": final_test.get("human_explanation"),
             },
             "calibration": {
                 "status": "available",
@@ -401,7 +462,7 @@ class HomeCreditService:
                     "not promoted automatically."
                 ),
             },
-            "test_status": "unopened",
+            "test_status": final_test.get("test_status", "unopened"),
             "authorized_use": "academic_static_benchmark_only",
         }
         evidence["feature_comparison"] = self._feature_comparison()
@@ -506,6 +567,190 @@ class HomeCreditService:
                     "training job."
                 ),
             },
+        }
+
+    def _v6_tuning_improvement(self) -> dict[str, Any]:
+        """Expose optional v6 tuning evidence only when its hashes still match."""
+        unavailable = {
+            "status": "unavailable",
+            "reason": "Cached Home Credit v6 tuning artifacts are not configured.",
+            "test_status": "unopened",
+        }
+        if self._v6_snapshot_directory is None or self._v6_run_directory is None:
+            return unavailable
+        manifest_path = self._v6_snapshot_directory / "manifest.json"
+        comparison_path = self._v6_run_directory / "tuning-comparison-v5-v6.json"
+        benchmark_path = (
+            self._v6_run_directory / "benchmarks/lightgbm-rich/model-benchmark-v3.json"
+        )
+        repeated_path = self._v6_run_directory / "repeated-cv-v7.json"
+        if not all(
+            path.is_file() for path in (manifest_path, comparison_path, benchmark_path)
+        ):
+            return {
+                **unavailable,
+                "reason": "Cached Home Credit v6 tuning artifacts are incomplete.",
+            }
+        manifest = _json(manifest_path)
+        comparison = _json(comparison_path)
+        benchmark = _json(benchmark_path)
+        if (
+            manifest.get("feature_version") != "features-v6"
+            or comparison.get("test_status") != "unopened"
+            or benchmark.get("test_status") != "unopened"
+        ):
+            return {
+                **unavailable,
+                "reason": "The v6 tuning evidence does not preserve the unopened test.",
+            }
+        if self._v5_run_directory is None:
+            return unavailable
+        source_paths = {
+            "baseline_report": self._v5_run_directory
+            / "benchmarks/lightgbm/model-benchmark-v3.json",
+            "baseline_predictions": self._v5_run_directory
+            / "benchmarks/lightgbm/validation-predictions.csv",
+            "challenger_report": benchmark_path,
+            "challenger_predictions": benchmark_path.with_name(
+                "validation-predictions.csv"
+            ),
+        }
+        report_hashes = comparison.get("source_hashes", {})
+        if any(
+            not path.is_file() or report_hashes.get(name) != sha256_file(path)
+            for name, path in source_paths.items()
+        ):
+            return {
+                **unavailable,
+                "reason": "The v6 tuning report source hashes no longer match.",
+            }
+        model_comparisons: dict[str, Any] = {"lightgbm": comparison}
+        model_benchmarks: dict[str, Any] = {
+            "lightgbm": benchmark["models"].get("lightgbm", {})
+        }
+        for model in ("xgboost", "catboost"):
+            comparison_candidate = self._v6_run_directory / (
+                f"{model}-tuning-comparison-v5-v6.json"
+            )
+            report_candidate = self._v6_run_directory / (
+                f"benchmarks/{model}/model-benchmark-v3.json"
+            )
+            if not comparison_candidate.is_file() or not report_candidate.is_file():
+                continue
+            candidate_comparison = _json(comparison_candidate)
+            candidate_report = _json(report_candidate)
+            candidate_paths = {
+                "baseline_report": self._v5_run_directory / "model-benchmark-v3.json",
+                "baseline_predictions": self._v5_run_directory
+                / f"benchmarks/{model}/validation-predictions.csv",
+                "challenger_report": report_candidate,
+                "challenger_predictions": report_candidate.with_name(
+                    "validation-predictions.csv"
+                ),
+            }
+            candidate_hashes = candidate_comparison.get("source_hashes", {})
+            if (
+                all(
+                    path.is_file() and candidate_hashes.get(name) == sha256_file(path)
+                    for name, path in candidate_paths.items()
+                )
+                and candidate_comparison.get("test_status") == "unopened"
+            ):
+                model_comparisons[model] = candidate_comparison
+                model_benchmarks[model] = candidate_report["models"].get(model, {})
+        repeated_cv: dict[str, Any] | None = None
+        if repeated_path.is_file():
+            candidate = _json(repeated_path)
+            if candidate.get("test_status") == "unopened" and source_hashes_match(
+                candidate, self._v6_snapshot_directory, self._v6_run_directory
+            ):
+                repeated_cv = candidate
+        current_decision_quality: dict[str, Any] = {}
+        current_error_analysis: dict[str, Any] = {}
+        quality_directories = {
+            "lightgbm": self._v6_run_directory / "benchmarks/lightgbm-rich",
+            "xgboost": self._v6_run_directory / "benchmarks/xgboost",
+            "catboost": self._v6_run_directory / "benchmarks/catboost",
+        }
+        for name, quality_directory in quality_directories.items():
+            quality_path = quality_directory / "decision-quality-v7.json"
+            if not quality_path.is_file():
+                continue
+            quality = _json(quality_path)
+            if quality.get("test_status") == "unopened" and source_hashes_match(
+                quality, self._v6_snapshot_directory, quality_directory
+            ):
+                current_decision_quality[name] = quality["models"].get(name, {})
+            error_path = quality_directory / "error-analysis-v7.json"
+            if error_path.is_file():
+                error_report = _json(error_path)
+                if error_report.get("test_status") == "unopened" and (
+                    source_hashes_match(
+                        error_report, self._v6_snapshot_directory, quality_directory
+                    )
+                ):
+                    current_error_analysis[name] = error_report
+        selection: dict[str, Any] = {
+            "status": "unavailable",
+            "rule": "highest mean train-CV Average Precision",
+            "test_status": "unopened",
+        }
+        if repeated_cv is not None:
+            means = {
+                name: float(payload["summary"]["metrics"]["average_precision"]["mean"])
+                for name, payload in repeated_cv.get("models", {}).items()
+                if payload.get("summary", {})
+                .get("metrics", {})
+                .get("average_precision")
+            }
+            if means:
+                selected_model = max(means, key=lambda name: means[name])
+                selection = {
+                    "status": "available",
+                    "rule": "highest mean train-CV Average Precision",
+                    "selected_model": selected_model,
+                    "mean_average_precision": means[selected_model],
+                    "candidates": means,
+                    "test_status": "unopened",
+                    "human_explanation": (
+                        "This is a train-only selection signal. Validation remains "
+                        "a separate external check and does not prove a winner."
+                    ),
+                }
+        return {
+            "status": "available",
+            "feature_version": manifest["feature_version"],
+            "feature_count": len(manifest.get("model_features", [])),
+            "comparison": comparison,
+            "model_comparisons": model_comparisons,
+            "benchmark": benchmark["models"].get("lightgbm", {}),
+            "model_benchmarks": model_benchmarks,
+            "repeated_cv": repeated_cv,
+            "selection": selection,
+            "decision_quality": {
+                "status": "available" if current_decision_quality else "unavailable",
+                "evaluation_split": "validation",
+                "models": current_decision_quality,
+                "test_status": "unopened",
+                "reason": (
+                    "Current v6 probabilities are calibrated from train OOF only."
+                    if current_decision_quality
+                    else "Current v6 calibration artifacts are unavailable or stale."
+                ),
+            },
+            "error_analysis": {
+                "status": "available" if current_error_analysis else "unavailable",
+                "models": current_error_analysis,
+                "evaluation_split": "validation",
+                "test_status": "unopened",
+                "reason": (
+                    "Errors are evaluated at a cached review-capacity operating point."
+                    if current_error_analysis
+                    else "Current v6 error-analysis artifacts are unavailable or stale."
+                ),
+            },
+            "test_status": "unopened",
+            "source_hashes": report_hashes,
         }
 
     def _v3_model_improvement(self) -> dict[str, Any]:

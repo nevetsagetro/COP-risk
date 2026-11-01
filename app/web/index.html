@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>COP · Credit Risk Model Labs</title>
-    <link rel="stylesheet" href="/assets/styles.css?v=home-layout-89" />
+    <link rel="stylesheet" href="/assets/styles.css?v=home-layout-99" />
     <script src="/assets/plotly.min.js?v=english-1"></script>
     <script src="/assets/core/runtime.js?v=core-2"></script>
     <script src="/assets/core/presentation.js?v=core-3"></script>
@@ -14,10 +14,10 @@
     <script src="/assets/uci/chart-lifecycle.js?v=uci-3"></script>
     <script src="/assets/shared/model-lab.js?v=shared-3"></script>
     <script src="/assets/uci/controller.js?v=uci-2"></script>
-    <script src="/assets/home/overview.js?v=home-2"></script>
+    <script src="/assets/home/overview.js?v=home-24"></script>
     <script src="/assets/home/eda.js?v=home-2"></script>
-    <script src="/assets/home/mechanics.js?v=home-2"></script>
-    <script src="/assets/home/academic.js?v=home-9"></script>
+    <script src="/assets/home/mechanics.js?v=home-14"></script>
+    <script src="/assets/home/academic.js?v=home-23"></script>
     <script src="/assets/home/controller.js?v=home-3"></script>
   </head>
   <body>
@@ -52,6 +52,20 @@
         <p>The static benchmark uses the source-provided <b>TARGET</b> exactly as documented. It is an academic classification outcome, not a new prediction horizon and not a credit approval or rejection decision.</p>
         <div class="target-example"><span>Input</span><b>Application data and prior-history aggregates</b><span>→</span><span>Output</span><b>Academic probability for the source TARGET</b></div>
       </section>
+      <section class="home-demo panel" id="home-demo" aria-labelledby="home-demo-title">
+        <div class="eyebrow">INTERACTIVE MODEL DEMO · CACHED EVIDENCE</div>
+        <h2 id="home-demo-title">See how the model helps a team decide where to look first</h2>
+        <p class="lead">Imagine a team cannot review every application today. The model puts the cases that look more associated with the observed target near the top of the queue. It does not predict a person’s future with certainty and it does not make the final credit decision.</p>
+        <div class="home-demo-flow" aria-label="Application to human review flow">
+          <div><span>01</span><b>Application</b><small>Observed inputs and public history</small></div><i aria-hidden="true">→</i><div><span>02</span><b>Model signal</b><small>A ranking, not a certainty</small></div><i aria-hidden="true">→</i><div><span>03</span><b>Review queue</b><small>Choose a declared capacity</small></div><i aria-hidden="true">→</i><div><span>04</span><b>Human review</b><small>People make the final decision</small></div>
+        </div>
+        <div class="home-demo-controls" aria-label="Cached review scenario controls"><label>Which approach should we compare?<select id="home-demo-model"></select><small>Technical name: model family</small></label><label>How many cases can the team review?<select id="home-demo-capacity"></select><small>Technical name: review capacity</small></label><span>Move the controls to see how the size of the queue changes the evidence. Nothing is trained in the browser.</span></div>
+        <div id="home-demo-evidence" class="home-demo-evidence" aria-live="polite">Loading final evidence…</div>
+        <div class="home-demo-chart-block"><div><div class="eyebrow">SAME REVIEW BUDGET · DIFFERENT ORDER</div><h3>What does the ranking change?</h3><p>We compare the model queue with choosing cases at random. The budget stays the same; only the order changes.</p></div><div id="home-demo-chart" class="home-chart chart-wide" role="img" aria-label="Comparison of model ranking and random ordering at the selected review capacity"></div><p id="home-demo-chart-note" class="technical-note"></p></div>
+        <div class="home-demo-queue"><div><div class="eyebrow">A QUEUE YOU CAN SEE</div><h3>The review budget becomes a shortlist</h3><p>The blue segment is the share selected for review. The individual cases are intentionally schematic; the percentages above are the measured validation evidence.</p></div><div id="home-demo-queue-cells" class="home-demo-queue-cells" role="img" aria-label="Schematic review queue"></div><div class="home-demo-queue-labels"><span>Not selected yet</span><b id="home-demo-queue-label">10% selected</b><span>Lower priority</span></div></div>
+        <div class="home-demo-actions"><a class="button button-primary" href="#home-chapter-v3">Explore technical evidence</a><a class="button button-secondary" href="#home-chapter-policy">See the review trade-off</a></div>
+        <details class="home-demo-boundary"><summary>What this demonstration does not claim</summary><p>This is a static academic benchmark. It does not approve or reject credit, prove performance for rejected applicants, establish future stability, or replace policy and human review.</p></details>
+      </section>
       <section class="quick-start panel">
         <div class="eyebrow">QUICK TOUR</div>
         <h2>If you only have two minutes</h2>
@@ -79,7 +93,7 @@
           <article class="journey-step"><span>03 · SPLITS</span><h3>Protect the evidence</h3><p>Entity-disjoint train and validation splits support static comparison; test remains unopened until explicit finalization.</p><small><b>215,024</b> train · <b>46,281</b> validation · <b>46,206</b> test</small></article>
           <article class="journey-step"><span>04 · EXPERIMENT</span><h3>Try controlled candidates</h3><p>Logistic Regression, LightGBM, XGBoost and CatBoost are evaluated with reproducible cross-validation and recorded parameters.</p><small>Selection metric: <b>Average Precision</b></small></article>
           <article class="journey-step"><span>05 · OPERATING POLICY</span><h3>Prioritize under capacity</h3><p>Cases are ranked by estimated probability and the review budget is tested at 1%, 5%, 10% and 20%.</p><small>Primary policy view: <b>precision@capacity</b></small></article>
-          <article class="journey-step journey-decision"><span>06 · DECISION</span><h3>Make a bounded academic conclusion</h3><p id="journey-decision">The cached evidence compares candidates and records a bounded academic conclusion. It does not authorize production use.</p><small>Final test: <b>closed by default</b></small></article>
+          <article class="journey-step journey-decision"><span>06 · DECISION</span><h3>Make a bounded academic conclusion</h3><p id="journey-decision">The cached evidence compares candidates and records a bounded academic conclusion. It does not authorize production use.</p><small>Final test: <b>one-shot academic check</b></small></article>
         </div>
       </section>
 
@@ -95,7 +109,7 @@
         </article>
 
         <article class="home-chapter" id="home-chapter-data" data-story-chapter tabindex="-1">
-          <div class="home-chapter-copy"><span class="chapter-number">02 · DATA BOUNDARY</span><h2>Which evidence is open to the model?</h2><p>We fit on train, select with train cross-validation, evaluate the selected candidates on validation, and keep the final test unopened. The split is entity-disjoint and static because the source archive has no defensible application timestamp.</p><div class="story-checkpoint"><b>What this protects</b><span>Selection decisions do not use the final test.</span></div></div>
+          <div class="home-chapter-copy"><span class="chapter-number">02 · DATA BOUNDARY</span><h2>Which evidence is open to the model?</h2><p>We fit on train, select with train cross-validation, evaluate the selected candidates on validation, and reserve the final test for a single pre-registered check. The split is entity-disjoint and static because the source archive has no defensible application timestamp.</p><div class="story-checkpoint"><b>What this protects</b><span>Selection decisions did not use the final test.</span></div></div>
           <div class="home-chapter-stage"><div id="home-split-chart" class="home-chart chart-wide" role="img" aria-label="Home Credit train validation and test split chart"></div><div id="home-data-summary" class="story-data-summary"></div><div id="home-reproducibility" class="reproducibility-card" aria-live="polite">Loading reproducibility contract…</div></div>
         </article>
 
@@ -166,6 +180,14 @@
         <p class="lead">The Home Credit policy report ranks validation cases by estimated probability and measures what is found when only a fixed fraction can be reviewed.</p>
         <div id="home-credit-policy-cards" class="model-cards"></div>
         <p class="technical-note">Precision@capacity answers “how many reviewed cases were observed defaults?” Recall@capacity answers “how many observed defaults did the review budget find?” Lift compares precision with validation prevalence.</p>
+        <div id="home-policy-cost-chart" class="chart chart-wide" role="img" aria-label="Home Credit expected cost by review capacity"></div>
+        <p id="home-policy-cost-note" class="technical-note">Cached cost sensitivity evidence loads with the validation report.</p>
+        <div id="home-policy-feasibility" class="policy-feasibility" aria-live="polite">Loading review-burden check…</div>
+        <details class="policy-reading-note">
+          <summary>How to read the trade-off</summary>
+          <p>Move right to review more cases. This usually captures more observed positives, but also creates more unnecessary reviews. The chart uses relative cost units: it is a sensitivity analysis, not a currency estimate or an automatic approval rule.</p>
+          <p>Hover a point to see the selected cases, unnecessary reviews, and missed positives behind that capacity.</p>
+        </details>
       </section>
 
       </div>

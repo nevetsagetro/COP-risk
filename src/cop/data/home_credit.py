@@ -16,6 +16,7 @@ HOME_CREDIT_FEATURE_VERSION_V2 = "features-v2"
 HOME_CREDIT_FEATURE_VERSION_V3 = "features-v3"
 HOME_CREDIT_FEATURE_VERSION_V4 = "features-v4"
 HOME_CREDIT_FEATURE_VERSION_V5 = "features-v5"
+HOME_CREDIT_FEATURE_VERSION_V6 = "features-v6"
 
 HOME_CREDIT_AUDIT_ONLY_COLUMNS = (
     "CODE_GENDER",
@@ -265,6 +266,119 @@ def aggregate_installments(frame: pd.DataFrame) -> pd.DataFrame:
         INSTALLMENT_SHORTFALL_SUM=("_shortfall", "sum"),
         INSTALLMENT_PAYMENT_SUM=("_payment", "sum"),
         INSTALLMENT_AMOUNT_DUE_SUM=("_amount_due", "sum"),
+    )
+
+
+def aggregate_bureau_rich(frame: pd.DataFrame) -> pd.DataFrame:
+    """Preserve distributional bureau history beyond sums and counts.
+
+    The statistics are computed only from rows available before the
+    application snapshot.  ``std`` is intentionally calculated across bureau
+    accounts, so the model can distinguish concentrated debt from distributed
+    debt rather than seeing only the applicant total.
+    """
+    required = {
+        HOME_CREDIT_ID,
+        "CREDIT_ACTIVE",
+        "DAYS_CREDIT",
+        "CREDIT_DAY_OVERDUE",
+        "AMT_CREDIT_SUM",
+        "AMT_CREDIT_SUM_DEBT",
+    }
+    missing = sorted(required - set(frame.columns))
+    if missing:
+        raise ValueError(f"bureau frame missing required columns: {missing}")
+    historical = frame[_numeric(frame, "DAYS_CREDIT").fillna(0) <= 0].copy()
+    historical["_overdue"] = _numeric(historical, "CREDIT_DAY_OVERDUE")
+    historical["_credit"] = _numeric(historical, "AMT_CREDIT_SUM")
+    historical["_debt"] = _numeric(historical, "AMT_CREDIT_SUM_DEBT")
+    historical["_active"] = historical["CREDIT_ACTIVE"].eq("Active").astype(float)
+    historical["_age_days"] = _numeric(historical, "DAYS_CREDIT").abs()
+    return historical.groupby(HOME_CREDIT_ID, as_index=False).agg(
+        BUREAU_CREDIT_MEAN=("_credit", "mean"),
+        BUREAU_CREDIT_MAX=("_credit", "max"),
+        BUREAU_CREDIT_STD=("_credit", "std"),
+        BUREAU_DEBT_MEAN=("_debt", "mean"),
+        BUREAU_DEBT_MAX=("_debt", "max"),
+        BUREAU_DEBT_STD=("_debt", "std"),
+        BUREAU_OVERDUE_MEAN=("_overdue", "mean"),
+        BUREAU_OVERDUE_RATE=("_overdue", lambda values: float((values > 0).mean())),
+        BUREAU_ACTIVE_RATE=("_active", "mean"),
+        BUREAU_RECENCY_DAYS=("_age_days", "min"),
+    )
+
+
+def aggregate_previous_applications_rich(frame: pd.DataFrame) -> pd.DataFrame:
+    """Add spread, recency and outcome rates for prior applications."""
+    required = {HOME_CREDIT_ID, "DAYS_DECISION", "NAME_CONTRACT_STATUS", "AMT_CREDIT"}
+    missing = sorted(required - set(frame.columns))
+    if missing:
+        raise ValueError(
+            f"previous application frame missing required columns: {missing}"
+        )
+    historical = frame[_numeric(frame, "DAYS_DECISION").fillna(0) <= 0].copy()
+    historical["_credit"] = _numeric(historical, "AMT_CREDIT")
+    historical["_age_days"] = _numeric(historical, "DAYS_DECISION").abs()
+    historical["_approved"] = (
+        historical["NAME_CONTRACT_STATUS"].eq("Approved").astype(float)
+    )
+    historical["_refused"] = (
+        historical["NAME_CONTRACT_STATUS"].eq("Refused").astype(float)
+    )
+    return historical.groupby(HOME_CREDIT_ID, as_index=False).agg(
+        PREVIOUS_CREDIT_MEAN_RICH=("_credit", "mean"),
+        PREVIOUS_CREDIT_MAX_RICH=("_credit", "max"),
+        PREVIOUS_CREDIT_STD_RICH=("_credit", "std"),
+        PREVIOUS_APPROVAL_RATE_RICH=("_approved", "mean"),
+        PREVIOUS_REFUSAL_RATE_RICH=("_refused", "mean"),
+        PREVIOUS_RECENCY_DAYS_RICH=("_age_days", "min"),
+    )
+
+
+def aggregate_installments_rich(frame: pd.DataFrame) -> pd.DataFrame:
+    """Summarize payment dispersion and shortfall severity leakage-safely."""
+    required = {
+        HOME_CREDIT_ID,
+        "DAYS_INSTALMENT",
+        "DAYS_ENTRY_PAYMENT",
+        "AMT_INSTALMENT",
+        "AMT_PAYMENT",
+    }
+    missing = sorted(required - set(frame.columns))
+    if missing:
+        raise ValueError(f"installments frame missing required columns: {missing}")
+    installment_days = _numeric(frame, "DAYS_INSTALMENT")
+    payment_days = _numeric(frame, "DAYS_ENTRY_PAYMENT")
+    historical = frame[
+        (installment_days.fillna(0) <= 0) & (payment_days.fillna(0) <= 0)
+    ].copy()
+    due = _numeric(historical, "AMT_INSTALMENT").fillna(0)
+    paid = _numeric(historical, "AMT_PAYMENT").fillna(0)
+    historical["_shortfall"] = (due - paid).clip(lower=0)
+    historical["_coverage"] = paid / due.mask(due == 0)
+    historical["_late"] = (
+        payment_days.loc[historical.index] > installment_days.loc[historical.index]
+    ).astype(float)
+    historical["_age_days"] = installment_days.loc[historical.index].abs()
+    return historical.groupby(HOME_CREDIT_ID, as_index=False).agg(
+        INSTALLMENT_RICH_COUNT=(HOME_CREDIT_ID, "size"),
+        INSTALLMENT_SHORTFALL_SUM_RICH=("_shortfall", "sum"),
+        INSTALLMENT_SHORTFALL_MEAN_RICH=("_shortfall", "mean"),
+        INSTALLMENT_SHORTFALL_MAX_RICH=("_shortfall", "max"),
+        INSTALLMENT_SHORTFALL_SQ_SUM_RICH=(
+            "_shortfall",
+            lambda values: float((values**2).sum()),
+        ),
+        INSTALLMENT_COVERAGE_SUM_RICH=("_coverage", "sum"),
+        INSTALLMENT_COVERAGE_SQ_SUM_RICH=(
+            "_coverage",
+            lambda values: float((values**2).sum()),
+        ),
+        INSTALLMENT_PAYMENT_COVERAGE_MEAN_RICH=("_coverage", "mean"),
+        INSTALLMENT_PAYMENT_COVERAGE_STD_RICH=("_coverage", "std"),
+        INSTALLMENT_LATE_SUM_RICH=("_late", "sum"),
+        INSTALLMENT_LATE_RATE_RICH=("_late", "mean"),
+        INSTALLMENT_RECENCY_DAYS_RICH=("_age_days", "min"),
     )
 
 

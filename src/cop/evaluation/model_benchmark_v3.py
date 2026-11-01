@@ -28,7 +28,7 @@ from cop.training.home_credit import (
 )
 
 MODEL_NAMES = ("logistic_regression", "lightgbm", "xgboost", "catboost")
-SEARCH_SPACE_VERSION = "v2"
+SEARCH_SPACE_VERSION = "v4"
 
 
 def _persistent_study_paths(
@@ -214,17 +214,22 @@ def _suggest(
         }
     if name == "lightgbm":
         return {
-            "learning_rate": trial.suggest_float("learning_rate", 0.03, 0.12, log=True),
-            "n_estimators": trial.suggest_int("n_estimators", 200, 1000, step=100),
-            "num_leaves": trial.suggest_int("num_leaves", 15, 63, step=8),
-            "max_depth": trial.suggest_int("max_depth", 3, 8),
+            # The previous MVP space stopped at 1,000 trees and 0.03 learning
+            # rate. This profile lets early stopping decide whether a slower
+            # learner continues to add signal instead of truncating it first.
+            "learning_rate": trial.suggest_float("learning_rate", 0.01, 0.08, log=True),
+            "n_estimators": trial.suggest_int("n_estimators", 400, 2500, step=100),
+            "num_leaves": trial.suggest_int("num_leaves", 15, 127),
+            "max_depth": trial.suggest_categorical(
+                "max_depth", [-1, 3, 4, 5, 6, 7, 8, 10, 12]
+            ),
             "min_child_samples": trial.suggest_int(
-                "min_child_samples", 20, 120, step=20
+                "min_child_samples", 20, 240, step=20
             ),
             "subsample": trial.suggest_float("subsample", 0.75, 1.0),
             "colsample_bytree": trial.suggest_float("colsample_bytree", 0.75, 1.0),
-            "reg_lambda": trial.suggest_float("reg_lambda", 0.0, 8.0),
-            "reg_alpha": trial.suggest_float("reg_alpha", 1e-8, 8.0, log=True),
+            "reg_lambda": trial.suggest_float("reg_lambda", 1e-8, 20.0, log=True),
+            "reg_alpha": trial.suggest_float("reg_alpha", 1e-8, 20.0, log=True),
             "class_weight": trial.suggest_categorical(
                 "class_weight", ["none", "balanced"]
             ),
@@ -562,9 +567,16 @@ def _optuna_search(
         )
         storage = f"sqlite:///{storage_path.resolve()}"
     fold_matrices = _prepare_fold_matrices(data, name, folds=folds, seed=seed)
+    resume_offset = 0
+    if storage is not None and storage_path.exists():
+        try:
+            existing = optuna.load_study(study_name=study_name, storage=storage)
+            resume_offset = len(existing.trials)
+        except Exception:  # pragma: no cover - only reached for a new/partial DB
+            resume_offset = 0
     study = optuna.create_study(
         direction="maximize",
-        sampler=optuna.samplers.TPESampler(seed=seed),
+        sampler=optuna.samplers.TPESampler(seed=seed + resume_offset),
         storage=storage,
         study_name=study_name,
         load_if_exists=storage is not None,
@@ -616,8 +628,16 @@ def _optuna_search(
         {
             "status": "available",
             "search": "Optuna TPE",
+            "search_space_version": SEARCH_SPACE_VERSION,
+            "sampler_seed": seed + resume_offset,
             "trials_requested": trials,
-            "trials_completed": len(study.trials),
+            "trials_completed": sum(
+                trial.state == optuna.trial.TrialState.COMPLETE
+                for trial in study.trials
+            ),
+            "trials_failed": sum(
+                trial.state == optuna.trial.TrialState.FAIL for trial in study.trials
+            ),
             "parameters": selected_parameters,
             **selected_cv,
             "trial_history": [

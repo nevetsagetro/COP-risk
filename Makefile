@@ -1,4 +1,4 @@
-.PHONY: all reproduce reproduce-home-credit resampling-report materialize-home-credit-v5 breadth breadth-report
+.PHONY: all reproduce reproduce-home-credit resampling-report materialize-home-credit-v5 materialize-home-credit-v6 breadth breadth-report
 
 TRIALS ?= 50
 # Match the bounded budget used by the published evidence so the one-command
@@ -11,6 +11,7 @@ BREADTH_SNAPSHOT ?= data/processed/home-credit-static-v5
 BREADTH_RUN ?= runs/home-credit-static-v5
 BREADTH_BASELINE_RUN ?= runs/home-credit-static-v3
 BREADTH_BASELINE_MANIFEST ?= data/processed/home-credit-static-v3/manifest.json
+V6_SNAPSHOT ?= data/processed/home-credit-static-v6
 
 all: reproduce breadth-report
 
@@ -26,6 +27,9 @@ resampling-report:
 
 materialize-home-credit-v5:
 	.venv/bin/python scripts/materialize_home_credit_v5.py --source data/processed/home-credit-static-v3 --raw data/raw/home-credit --output $(BREADTH_SNAPSHOT)
+
+materialize-home-credit-v6:
+	COP_NUM_THREADS=$(THREADS) .venv/bin/python scripts/materialize_home_credit_v6.py --source $(BREADTH_SNAPSHOT) --raw data/raw/home-credit --output $(V6_SNAPSHOT)
 
 breadth: materialize-home-credit-v5
 	COP_NUM_THREADS=$(THREADS) .venv/bin/python scripts/run_home_credit_breadth_benchmark.py --snapshot $(BREADTH_SNAPSHOT) --run $(BREADTH_RUN) --threads $(THREADS) --trials $(BREADTH_TRIALS)

@@ -16,6 +16,8 @@ def test_capacity_metrics_ranks_cases_and_reports_lift() -> None:
     assert result["precision_at_capacity"] == pytest.approx(0.5)
     assert result["recall_at_capacity"] == pytest.approx(0.5)
     assert result["lift"] == pytest.approx(1.0)
+    assert result["beats_prevalence"] is False
+    assert result["reviews_per_positive"] == pytest.approx(2.0)
     assert result["minimum_selected_probability"] == pytest.approx(0.8)
 
 

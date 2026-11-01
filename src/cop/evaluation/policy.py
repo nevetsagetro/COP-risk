@@ -48,5 +48,9 @@ def capacity_metrics(
         "recall_at_capacity": recall,
         "prevalence": prevalence,
         "lift": precision / prevalence,
+        "beats_prevalence": precision > prevalence,
+        "reviews_per_positive": (
+            float(reviewed / defaults_found) if defaults_found else None
+        ),
         "minimum_selected_probability": float(score[selected[-1]]),
     }

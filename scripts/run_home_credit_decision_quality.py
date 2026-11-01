@@ -86,7 +86,7 @@ def main() -> int:
     attach_source_hashes(
         result,
         args.snapshot,
-        args.output.parent,
+        args.benchmark.parent,
         args.benchmark.name,
         "oof-predictions.csv",
         "validation-predictions.csv",

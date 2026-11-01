@@ -5,6 +5,7 @@ from typing import Any, cast
 
 import numpy as np
 import numpy.typing as npt
+import optuna
 from pytest import MonkeyPatch
 
 from cop.evaluation import model_benchmark_v3
@@ -64,4 +65,10 @@ def test_optuna_search_resumes_completed_trials(
     assert first["trials_completed"] == 2
     assert second["trials_completed"] == 3
     assert calls == 3 + 2  # three trials plus one OOF fit per invocation
-    assert progress.with_name("lightgbm-progress-v2.db").is_file()
+    assert progress.with_name("lightgbm-progress-v4.db").is_file()
+    study = optuna.load_study(
+        study_name="cop-lightgbm-v4-folds3-seed42-smote0",
+        storage=f"sqlite:///{progress.with_name('lightgbm-progress-v4.db')}",
+    )
+    values = [trial.params["x"] for trial in study.trials if trial.value is not None]
+    assert len(values) == len(set(values))
