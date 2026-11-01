@@ -53,18 +53,29 @@
         <div class="target-example"><span>Input</span><b>Application data and prior-history aggregates</b><span>→</span><span>Output</span><b>Academic probability for the source TARGET</b></div>
       </section>
       <section class="home-demo panel" id="home-demo" aria-labelledby="home-demo-title">
-        <div class="eyebrow">INTERACTIVE MODEL DEMO · CACHED EVIDENCE</div>
-        <h2 id="home-demo-title">See how the model helps a team decide where to look first</h2>
-        <p class="lead">Imagine a team cannot review every application today. The model puts the cases that look more associated with the observed target near the top of the queue. It does not predict a person’s future with certainty and it does not make the final credit decision.</p>
-        <div class="home-demo-flow" aria-label="Application to human review flow">
-          <div><span>01</span><b>Application</b><small>Observed inputs and public history</small></div><i aria-hidden="true">→</i><div><span>02</span><b>Model signal</b><small>A ranking, not a certainty</small></div><i aria-hidden="true">→</i><div><span>03</span><b>Review queue</b><small>Choose a declared capacity</small></div><i aria-hidden="true">→</i><div><span>04</span><b>Human review</b><small>People make the final decision</small></div>
+        <div class="home-demo-intro">
+          <div class="eyebrow">INTERACTIVE MODEL DEMO · CACHED EVIDENCE</div>
+          <h2 id="home-demo-title">See how the model helps a team decide where to look first</h2>
+          <p class="lead">Imagine a team cannot review every application today. The model puts the cases that look more associated with the observed target near the top of the queue. It does not predict a person’s future with certainty and it does not make the final credit decision.</p>
         </div>
-        <div class="home-demo-controls" aria-label="Cached review scenario controls"><label>Which approach should we compare?<select id="home-demo-model"></select><small>Technical name: model family</small></label><label>How many cases can the team review?<select id="home-demo-capacity"></select><small>Technical name: review capacity</small></label><span>Move the controls to see how the size of the queue changes the evidence. Nothing is trained in the browser.</span></div>
-        <div id="home-demo-evidence" class="home-demo-evidence" aria-live="polite">Loading final evidence…</div>
-        <div class="home-demo-chart-block"><div><div class="eyebrow">SAME REVIEW BUDGET · DIFFERENT ORDER</div><h3>What does the ranking change?</h3><p>We compare the model queue with choosing cases at random. The budget stays the same; only the order changes.</p></div><div id="home-demo-chart" class="home-chart chart-wide" role="img" aria-label="Comparison of model ranking and random ordering at the selected review capacity"></div><p id="home-demo-chart-note" class="technical-note"></p></div>
-        <div class="home-demo-queue"><div><div class="eyebrow">A QUEUE YOU CAN SEE</div><h3>The review budget becomes a shortlist</h3><p>The blue segment is the share selected for review. The individual cases are intentionally schematic; the percentages above are the measured validation evidence.</p></div><div id="home-demo-queue-cells" class="home-demo-queue-cells" role="img" aria-label="Schematic review queue"></div><div class="home-demo-queue-labels"><span>Not selected yet</span><b id="home-demo-queue-label">10% selected</b><span>Lower priority</span></div></div>
-        <div class="home-demo-actions"><a class="button button-primary" href="#home-chapter-v3">Explore technical evidence</a><a class="button button-secondary" href="#home-chapter-policy">See the review trade-off</a></div>
-        <details class="home-demo-boundary"><summary>What this demonstration does not claim</summary><p>This is a static academic benchmark. It does not approve or reject credit, prove performance for rejected applicants, establish future stability, or replace policy and human review.</p></details>
+        <div class="home-demo-process"><span class="home-demo-process-label">How the signal becomes a review queue</span><div class="home-demo-flow" aria-label="Application to human review flow"><div><span>01</span><b>Application</b><small>Observed inputs and public history</small></div><i aria-hidden="true">→</i><div><span>02</span><b>Model signal</b><small>A ranking, not a certainty</small></div><i aria-hidden="true">→</i><div><span>03</span><b>Review queue</b><small>Choose a declared capacity</small></div><i aria-hidden="true">→</i><div><span>04</span><b>Human review</b><small>People make the final decision</small></div></div></div>
+        <div class="home-demo-workbench">
+          <div class="home-demo-config">
+            <div class="eyebrow">01 · CONFIGURE</div>
+            <h3>Choose the scenario</h3>
+            <div class="home-demo-controls" aria-label="Cached review scenario controls"><label>Which approach should we compare?<select id="home-demo-model"></select><small>Technical name: model family</small></label><label>How many cases can the team review?<select id="home-demo-capacity"></select><small>Technical name: review capacity</small></label></div>
+            <p>Changing these controls reads cached validation evidence. Nothing is trained in the browser.</p>
+          </div>
+          <div class="home-demo-result-panel">
+            <div class="eyebrow">02 · RESULTS</div>
+            <h3>What changes for this scenario?</h3>
+            <div id="home-demo-evidence" class="home-demo-evidence" aria-live="polite">Loading final evidence…</div>
+            <div id="home-demo-meta" class="home-demo-meta" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="home-demo-chart-block"><div><div class="eyebrow">03 · COMPARISON</div><h3>What does the ranking change?</h3><p>We compare the model queue with choosing cases at random. The review budget stays the same; only the order changes.</p></div><div id="home-demo-chart" class="home-chart chart-wide" role="img" aria-label="Comparison of model ranking and random ordering at the selected review capacity"></div><p id="home-demo-chart-note" class="technical-note"></p></div>
+        <div class="home-demo-queue"><div><div class="eyebrow">04 · REVIEW QUEUE</div><h3>The review budget becomes a shortlist</h3><p>The blue segment is the share selected for review. The individual cases are intentionally schematic; the percentages above are the measured validation evidence.</p></div><div id="home-demo-queue-cells" class="home-demo-queue-cells" role="img" aria-label="Schematic review queue"></div><div class="home-demo-queue-labels"><span>Not selected yet</span><b id="home-demo-queue-label">10% selected</b><span>Lower priority</span></div></div>
+        <div class="home-demo-footer"><div><div class="eyebrow">05 · TECHNICAL EVIDENCE</div><p>Open the methodology, validation, calibration, limitations, and model mechanics when you want to inspect how the result was produced.</p></div><div class="home-demo-actions"><a class="button button-primary" href="#home-chapter-v3">Explore technical evidence</a><a class="button button-secondary" href="#home-chapter-policy">See the review trade-off</a></div><details class="home-demo-boundary"><summary>What this demonstration does not claim</summary><p>This is a static academic benchmark. It does not approve or reject credit, prove performance for rejected applicants, establish future stability, or replace policy and human review.</p></details></div>
       </section>
       <section class="quick-start panel">
         <div class="eyebrow">QUICK TOUR</div>

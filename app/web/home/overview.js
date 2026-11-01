@@ -9,6 +9,7 @@
   document.querySelector("#home-credit-policy-cards").innerHTML=Object.entries(atTen).map(([name,row])=>`<article class="model-card"><h3>${modelLabel(name)} · 10% review</h3><div><span>Cases reviewed</span><b>${row.reviewed_rows.toLocaleString()}</b></div><div><span>Precision@capacity</span><b>${fmt(row.precision_at_capacity)}</b></div><div><span>Recall@capacity</span><b>${fmt(row.recall_at_capacity)}</b></div><div><span>Lift</span><b>${Number(row.lift).toFixed(2)}×</b></div></article>`).join("");
   document.querySelector("#home-credit-limitation").textContent=`${data.note} ${data.limitation}`;
   const evidence = document.querySelector("#home-demo-evidence");
+  const meta = document.querySelector("#home-demo-meta");
   const modelSelect = document.querySelector("#home-demo-model");
   const capacitySelect = document.querySelector("#home-demo-capacity");
   if (evidence && modelSelect && capacitySelect) {
@@ -24,10 +25,11 @@
       const model = modelSelect.value || final.candidate_model || "lightgbm";
       const capacity = Number(capacitySelect.value || .1);
       const row = (policyModels[model] || []).find(item => Number(item.capacity) === capacity);
-      const finalCard = available ? `<article><span>Final candidate</span><b>${modelLabel(final.candidate_model || "lightgbm")}</b><small>One-shot test AP ${fmt(metrics.average_precision)} · ROC-AUC ${Number(metrics.roc_auc || 0).toFixed(3)}</small></article>` : "";
+      const finalCard = available ? `<span>Final candidate</span><b>${modelLabel(final.candidate_model || "lightgbm")}</b><small>One-shot test AP ${fmt(metrics.average_precision)} · ROC-AUC ${Number(metrics.roc_auc || 0).toFixed(3)}</small>` : `<span>Final evidence</span><b>Academic validation only</b><small>No final result is invented.</small>`;
       evidence.innerHTML = row
-      ? `${finalCard}<article><span>Cases to look at first</span><b>${Number(row.reviewed_rows).toLocaleString()}</b><small>The selected share of the queue · technical name: review capacity</small></article><article><span>Useful alerts in that group</span><b>${fmt(row.precision_at_capacity)}</b><small>Of the cases reviewed, this share matched the observed target · precision@capacity</small></article><article><span>Observed cases found</span><b>${fmt(row.recall_at_capacity)}</b><small>Share of all observed positives found by this queue · recall@capacity</small></article><article><span>What a person does next</span><b>Review the cases</b><small>The model prioritizes attention; it does not approve or reject credit</small></article>`
+        ? `<article><span>Cases to look at first</span><b>${Number(row.reviewed_rows).toLocaleString()}</b><small>The selected share of the queue · technical name: review capacity</small></article><article><span>Useful alerts in that group</span><b>${fmt(row.precision_at_capacity)}</b><small>Of the cases reviewed, this share matched the observed target · precision@capacity</small></article><article><span>Observed cases found</span><b>${fmt(row.recall_at_capacity)}</b><small>Share of all observed positives found by this queue · recall@capacity</small></article>`
         : `<article class="is-unavailable"><span>Scenario evidence</span><b>Unavailable</b><small>No cached result exists for this model and capacity.</small></article>`;
+      if (meta) meta.innerHTML = `<div>${finalCard}</div><div><span>Human responsibility</span><b>Review the cases</b><small>The model prioritizes attention; it does not approve or reject credit.</small></div>`;
       const chart = document.querySelector("#home-demo-chart");
       const note = document.querySelector("#home-demo-chart-note");
       if (chart && row && window.Plotly) {
