@@ -23,6 +23,13 @@
       step2Title: "See the shortlist",
       step2Lead: "The highest-ranked applications, up to the review capacity, form the shortlist.",
       shortlistCount: value => `${value} applications`,
+      scenarioTitle: "Current scenario",
+      scenarioCountLabel: "Applications for review",
+      scenarioSelected: value => `${value}% selected for review`,
+      scenarioRemaining: value => `${value}% not reviewed`,
+      scenarioFoot: "Change the model or capacity below to update this preview.",
+      scenarioBarAria: (selected, remaining) => `Review capacity: ${selected}% of applications selected, ${remaining}% not reviewed.`,
+      scenarioSummary: (model, count, selected) => `Current scenario: ${model}, ${count} applications for review (${selected}% capacity).`,
       shortlistDetail: (capacity, model) => `selected for review: the top ${capacity}% of the ${model} ranking`,
       higherRisk: "Higher estimated risk",
       lowerRisk: "Lower estimated risk",
@@ -99,6 +106,13 @@
       step2Title: "Mira la lista corta",
       step2Lead: "Las solicitudes mejor clasificadas, hasta la capacidad de revisión, forman la lista corta.",
       shortlistCount: value => `${value} solicitudes`,
+      scenarioTitle: "Escenario actual",
+      scenarioCountLabel: "Solicitudes para revisar",
+      scenarioSelected: value => `${value}% seleccionado para revisión`,
+      scenarioRemaining: value => `${value}% sin revisar`,
+      scenarioFoot: "Cambia el modelo o la capacidad abajo para actualizar esta vista previa.",
+      scenarioBarAria: (selected, remaining) => `Capacidad de revisión: ${selected}% de las solicitudes seleccionadas, ${remaining}% sin revisar.`,
+      scenarioSummary: (model, count, selected) => `Escenario actual: ${model}, ${count} solicitudes para revisar (capacidad del ${selected}%).`,
       shortlistDetail: (capacity, model) => `seleccionadas para revisión: el ${capacity}% superior del ranking de ${model}`,
       higherRisk: "Mayor riesgo estimado",
       lowerRisk: "Menor riesgo estimado",
@@ -237,6 +251,53 @@
     setText("#home-demo-ev-restrictions", current.restrictionsValue);
   }
 
+  /* Current-scenario panel: a preview of the selected cached validation row.
+     The count tweens and the bar transitions over 400ms; reduced motion jumps. */
+  const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  let countFrame = 0;
+  let shownCount = null;
+  function animateCount(element, target) {
+    cancelAnimationFrame(countFrame);
+    const start = shownCount;
+    if (start === null || reducedMotion() || start === target) {
+      shownCount = target;
+      element.textContent = number(target);
+      return;
+    }
+    const began = performance.now();
+    const step = now => {
+      const progress = Math.min(1, (now - began) / 400);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      shownCount = Math.round(start + (target - start) * eased);
+      element.textContent = number(shownCount);
+      if (progress < 1) countFrame = requestAnimationFrame(step);
+    };
+    countFrame = requestAnimationFrame(step);
+  }
+
+  function renderScenarioPanel(row, model, capacityPercent) {
+    const current = text();
+    const count = document.querySelector("#home-demo-scenario-count");
+    const bar = document.querySelector("#home-demo-scenario-bar");
+    setText("#home-demo-scenario-model", modelLabel(model));
+    if (!row || !count || !bar) {
+      if (count) { cancelAnimationFrame(countFrame); shownCount = null; count.textContent = "—"; }
+      setText("#home-demo-scenario-selected", "");
+      setText("#home-demo-scenario-remaining", "");
+      return;
+    }
+    // Capacity is the share of the queue reviewed; the count is the saved row size.
+    const selectedShare = Math.max(0, Math.min(1, Number(row.review_rate) > 0 ? Number(row.review_rate) : capacityPercent / 100));
+    const selected = number(selectedShare * 100);
+    const remaining = number((1 - selectedShare) * 100);
+    animateCount(count, Number(row.reviewed_rows));
+    bar.style.setProperty("--scenario-share", selectedShare.toFixed(4));
+    bar.setAttribute("aria-label", current.scenarioBarAria(selected, remaining));
+    setText("#home-demo-scenario-selected", current.scenarioSelected(selected));
+    setText("#home-demo-scenario-remaining", current.scenarioRemaining(remaining));
+    setText("#home-demo-scenario-summary", current.scenarioSummary(modelLabel(model), number(row.reviewed_rows), selected));
+  }
+
   function renderScenario() {
     const current = text();
     const modelSelect = document.querySelector("#home-demo-model");
@@ -253,6 +314,7 @@
     const insight = document.querySelector("#home-demo-insight");
     renderQueue(capacityPercent);
     renderEvidence(row, model, capacityPercent);
+    renderScenarioPanel(row, model, capacityPercent);
     if (!row) {
       if (count) count.textContent = "—";
       if (detail) detail.textContent = current.unavailable;

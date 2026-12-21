@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Added a "Current scenario" panel beside the demo introduction (52/48 grid,
+  40px gap; stacked above the process diagram under 900px). It shows the
+  selected model and the number of applications for review, with a capacity
+  bar and selected/remaining shares. Every value comes from the cached
+  validation row of the active selection. The bar transitions over 400ms, the
+  count tweens, and reduced motion jumps. English and Spanish.
+- Trimmed the README badges to the essentials (live site, deploy status,
+  Python, LightGBM, scikit-learn, PyTorch, FastAPI). The full stack stays in
+  the Tech stack table.
+
 - Refined the top-10% markers in the risk animation. Each selected dot is a
   6-unit dot inside an 8.75-unit white-filled ring (1.5 stroke), with the ring
   drawn beneath. Spacing is 26 × 26 units, so neighbouring rings keep a gap of

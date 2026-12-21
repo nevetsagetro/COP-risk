@@ -8,7 +8,7 @@
     <meta name="theme-color" content="#0f172a" />
     <link rel="icon" href="assets/favicon.svg?v=brand-2" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=brand-2" />
-    <link rel="stylesheet" href="assets/styles.css?v=design-system-3" />
+    <link rel="stylesheet" href="assets/styles.css?v=design-system-4" />
     <script src="assets/plotly.min.js?v=english-1"></script>
     <script src="assets/core/runtime.js?v=core-3"></script>
     <script src="assets/core/presentation.js?v=core-6"></script>
@@ -18,11 +18,11 @@
     <script src="assets/uci/chart-lifecycle.js?v=uci-3"></script>
     <script src="assets/shared/model-lab.js?v=shared-5"></script>
     <script src="assets/uci/controller.js?v=uci-5"></script>
-    <script src="assets/shared/icons.js?v=icons-1"></script>
+    <script src="assets/shared/icons.js?v=icons-2"></script>
     <script src="assets/shared/components.js?v=shared-2"></script>
     <script src="assets/shared/review-impact.js?v=shared-2"></script>
     <script src="assets/shared/risk-distribution.js?v=shared-2"></script>
-    <script src="assets/home/demo.js?v=home-2"></script>
+    <script src="assets/home/demo.js?v=home-3"></script>
     <script src="assets/home/overview.js?v=home-26"></script>
     <script src="assets/home/eda.js?v=home-4"></script>
     <script src="assets/home/mechanics.js?v=home-16"></script>
@@ -101,12 +101,29 @@
         <p id="home-journey-verdict" class="home-journey-verdict"></p>
       </section>
       <section class="home-demo panel" id="home-demo" aria-labelledby="home-demo-title">
-        <header class="demo-intro">
-          <div class="eyebrow" data-demo-text="eyebrow">Interactive model demo · Cached evidence</div>
-          <h2 id="home-demo-title" data-demo-text="title">Where should a review team look first?</h2>
-          <p class="lead" data-demo-text="lead">Imagine a team cannot review every application today. The model puts the cases that look more associated with the observed target near the top of the queue. It does not predict a person’s future with certainty and it does not make the final credit decision.</p>
-          <p class="demo-cached" data-demo-text="cached">Cached evidence: every number below was computed earlier on validation applications and saved. Changing the controls looks up those saved results; nothing is trained or scored in your browser.</p>
-        </header>
+        <div class="demo-intro-grid">
+          <header class="demo-intro">
+            <div class="eyebrow" data-demo-text="eyebrow">Interactive model demo · Cached evidence</div>
+            <h2 id="home-demo-title" data-demo-text="title">Where should a review team look first?</h2>
+            <p class="lead" data-demo-text="lead">Imagine a team cannot review every application today. The model puts the cases that look more associated with the observed target near the top of the queue. It does not predict a person’s future with certainty and it does not make the final credit decision.</p>
+            <p class="demo-cached" data-demo-text="cached">Cached evidence: every number below was computed earlier on validation applications and saved. Changing the controls looks up those saved results; nothing is trained or scored in your browser.</p>
+          </header>
+          <aside class="scenario-panel" aria-labelledby="scenario-title">
+            <header class="scenario-head">
+              <span class="icon-slot" data-icon="layers" data-icon-size="20"></span>
+              <h3 id="scenario-title" data-demo-text="scenarioTitle">Current scenario</h3>
+              <span class="scenario-model" id="home-demo-scenario-model">—</span>
+            </header>
+            <div class="scenario-main">
+              <b class="scenario-count" id="home-demo-scenario-count">—</b>
+              <span class="scenario-count-label" data-demo-text="scenarioCountLabel">Applications for review</span>
+            </div>
+            <div class="scenario-bar" id="home-demo-scenario-bar" role="img" aria-label=""><span class="scenario-bar-fill"></span></div>
+            <div class="scenario-split"><span id="home-demo-scenario-selected"></span><span id="home-demo-scenario-remaining"></span></div>
+            <p class="scenario-foot" data-demo-text="scenarioFoot">Change the model or capacity below to update this preview.</p>
+            <p class="visually-hidden" id="home-demo-scenario-summary" aria-live="polite"></p>
+          </aside>
+        </div>
         <ul class="demo-process" aria-label="How the signal becomes a review queue">
           <li data-demo-process="0"><span class="demo-process-icon"><span class="icon-slot" data-icon="file-text" data-icon-size="22"></span></span><b>Application</b><small>Observed inputs and public history</small></li>
           <li class="demo-process-arrow" aria-hidden="true"><span class="icon-slot" data-icon="arrow-right" data-icon-size="18"></span></li>
