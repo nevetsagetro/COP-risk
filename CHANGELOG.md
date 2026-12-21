@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Fixed the "All saved combinations" table layout. It now spans the full
+  content width, flush with the text above. The model column is fixed and the
+  capacity columns are equal, with headers centred exactly over their cells
+  and "Model" aligned with the model names. The stray global table borders are
+  gone, and it fits without scrolling from 340px.
+
 - Made the target explicit. Step 02 explains what the model looks for:
   Home Credit `TARGET = 1`, a payment more than X days late on one of the
   first Y instalments (X and Y unpublished), called "defaults" on the page.
