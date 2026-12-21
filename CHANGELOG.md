@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Fixed the demo's model selector feeling inert. The application count
+  depends only on capacity, and the three finalists differ by about one
+  point. The scenario panel now shows the saved defaults found by the selected
+  model and its gap to the best model at the same capacity. A note under the
+  selector gives the measured precision spread between models. Updated values
+  briefly highlight on change (not under reduced motion).
+
 - Recorded the owner's confirmation (2026-12-21) that the Home Credit
   competition terms allow publishing derived aggregates, closing GP52-002.
   Linked the Kaggle source in the dataset doc and README. The site footer now

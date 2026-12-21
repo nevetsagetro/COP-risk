@@ -151,7 +151,7 @@ def test_health_and_static_frontend() -> None:
     assert "How to read the trade-off" in frontend.text
     assert 'id="home-policy-feasibility"' in frontend.text
     assert "assets/home/controller.js?v=home-7" in frontend.text
-    assert 'href="assets/styles.css?v=design-system-5"' in frontend.text
+    assert 'href="assets/styles.css?v=design-system-6"' in frontend.text
     assert 'class="model-contract-flow"' in frontend.text
     assert "TARGET probability" in frontend.text
     assert 'id="roc-chart" class="chart uci-chart chart-wide"' in frontend.text
@@ -277,7 +277,7 @@ def test_health_and_static_frontend() -> None:
         in home_academic.text
     )
     assert "assets/app.js?v=frontend-modular-5" in frontend.text
-    assert 'href="assets/styles.css?v=design-system-5"' in frontend.text
+    assert 'href="assets/styles.css?v=design-system-6"' in frontend.text
     assert "data-home-view-jump" in home_eda.text
     assert "Seven questions, one visual journey" not in frontend.text
     language_script = request("GET", "/assets/language.js?v=toggle-3")
@@ -683,7 +683,7 @@ def test_home_page_leads_with_journey_and_collapses_the_deep_dive() -> None:
     controller = request("GET", "/assets/home/controller.js?v=home-7").text
     assert "function setupDeepDive()" in controller
     assert "CopHomeDemo.useCurrentPolicy(academic)" in controller
-    demo_script = request("GET", "/assets/home/demo.js?v=home-3").text
+    demo_script = request("GET", "/assets/home/demo.js?v=home-4").text
     assert "v6_tuning_improvement?.decision_quality?.models" in demo_script
     language = request("GET", "/assets/language.js?v=toggle-11").text
     assert "closed by default" not in language
@@ -708,7 +708,7 @@ def test_site_header_links_every_story_section() -> None:
 
 
 def test_stylesheet_uses_design_tokens() -> None:
-    css = request("GET", "/assets/styles.css?v=design-system-5").text
+    css = request("GET", "/assets/styles.css?v=design-system-6").text
     root, rules = css.split("\n}\n", 1)
     for token in (
         "--color-primary:",
@@ -749,7 +749,7 @@ def test_hero_has_animation_kpis_and_dataset_aware_impact_panel() -> None:
         "shared/components.js?v=shared-2",
         "shared/review-impact.js?v=shared-2",
         "shared/risk-distribution.js?v=shared-2",
-        "home/demo.js?v=home-3",
+        "home/demo.js?v=home-4",
     ):
         assert f"assets/{asset}" in page
         assert request("GET", f"/assets/{asset}").status_code == 200
@@ -805,7 +805,7 @@ def test_guided_demo_has_four_steps_and_keeps_evidence_controls() -> None:
     assert 'data-demo-text="limitsBody"' in demo
     for target in ("models", "validation", "conclusion"):
         assert f'href="#home-chapter-{target}"' in demo
-    script = request("GET", "/assets/home/demo.js?v=home-3").text
+    script = request("GET", "/assets/home/demo.js?v=home-4").text
     assert "¿Dónde debería mirar primero un equipo de revisión?" in script
     assert "fetch(" not in script
 
@@ -869,14 +869,29 @@ def test_demo_intro_has_a_live_current_scenario_panel() -> None:
     demo = page[page.index('id="home-demo"') : page.index('class="demo-process"')]
     grid = demo[demo.index('class="demo-intro-grid"') :]
     assert grid.index('class="demo-intro"') < grid.index('class="scenario-panel"')
-    for element in ("model", "count", "bar", "selected", "remaining", "summary"):
+    for element in (
+        "model",
+        "count",
+        "bar",
+        "selected",
+        "remaining",
+        "summary",
+        "defaults",
+        "found",
+        "rank",
+    ):
         assert f'id="home-demo-scenario-{element}"' in grid
     assert 'data-icon="layers"' in grid
-    script = request("GET", "/assets/home/demo.js?v=home-3").text
+    script = request("GET", "/assets/home/demo.js?v=home-4").text
     # Values come from the cached capacity row, never from literals.
     assert "renderScenarioPanel(row, model, capacityPercent)" in script
     assert "row.reviewed_rows" in script and "Escenario actual" in script
-    css = request("GET", "/assets/styles.css?v=design-system-5").text
+    # The model choice must change a prominent value: saved defaults found.
+    assert (
+        "row.defaults_found" in script and "renderModelComparison(row, model)" in script
+    )
+    assert 'id="home-demo-model-spread"' in page
+    css = request("GET", "/assets/styles.css?v=design-system-6").text
     assert "transition:transform 400ms ease" in css
 
 

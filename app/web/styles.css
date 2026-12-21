@@ -1172,3 +1172,15 @@ footer p { margin:0; max-width:none; }
 .footer-sources { margin-top:var(--space-2); font-size:var(--text-xs); }
 .footer-sources a { color:var(--color-text-secondary); text-decoration:underline; text-underline-offset:2px; }
 .footer-sources a:hover { color:var(--color-primary); }
+
+/* Model-dependent outcome in the scenario panel, and change feedback. */
+.scenario-defaults { display:flex; align-items:flex-start; gap:var(--icon-gap); padding:var(--space-3); border-radius:var(--radius-sm); background:var(--color-surface); color:var(--color-text-secondary); font-size:var(--text-secondary); line-height:1.5; }
+.scenario-defaults[hidden] { display:none; }
+.scenario-defaults > .icon-slot { color:var(--color-primary); margin-top:2px; }
+.scenario-defaults b { color:var(--color-text-primary); font-variant-numeric:tabular-nums; }
+.scenario-defaults small { display:block; color:var(--color-text-muted); font-size:var(--text-xs); }
+.demo-model-spread { color:var(--color-text-secondary); }
+.demo-model-spread:empty { display:none; }
+@keyframes cop-updated { from { box-shadow:0 0 0 3px var(--color-primary-soft); background-color:var(--color-primary-subtle); } to { box-shadow:0 0 0 3px transparent; } }
+.is-updated { animation:cop-updated 900ms ease-out; border-radius:var(--radius-sm); }
+@media (prefers-reduced-motion: reduce) { .is-updated { animation:none; } }

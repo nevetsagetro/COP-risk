@@ -24,6 +24,11 @@
       step2Lead: "The highest-ranked applications, up to the review capacity, form the shortlist.",
       shortlistCount: value => `${value} applications`,
       scenarioTitle: "Current scenario",
+      scenarioFound: value => `${value} defaults found`,
+      scenarioFoundDetail: share => `· ${share} of all observed defaults`,
+      scenarioBest: "Most defaults found at this capacity.",
+      scenarioBehind: (gap, best) => `${gap} fewer than ${best} at this capacity.`,
+      modelSpread: (spread, capacity) => `At ${capacity}% capacity the models differ by up to ${spread} percentage points in precision: the review capacity changes the result much more than the model.`,
       scenarioCountLabel: "Applications for review",
       scenarioSelected: value => `${value}% selected for review`,
       scenarioRemaining: value => `${value}% not reviewed`,
@@ -107,6 +112,11 @@
       step2Lead: "Las solicitudes mejor clasificadas, hasta la capacidad de revisión, forman la lista corta.",
       shortlistCount: value => `${value} solicitudes`,
       scenarioTitle: "Escenario actual",
+      scenarioFound: value => `${value} impagos encontrados`,
+      scenarioFoundDetail: share => `· ${share} de todos los impagos observados`,
+      scenarioBest: "El que más impagos encuentra con esta capacidad.",
+      scenarioBehind: (gap, best) => `${gap} menos que ${best} con esta capacidad.`,
+      modelSpread: (spread, capacity) => `Con capacidad del ${capacity}% los modelos difieren hasta ${spread} puntos porcentuales en precisión: la capacidad de revisión cambia el resultado mucho más que el modelo.`,
       scenarioCountLabel: "Solicitudes para revisar",
       scenarioSelected: value => `${value}% seleccionado para revisión`,
       scenarioRemaining: value => `${value}% sin revisar`,
@@ -296,6 +306,50 @@
     setText("#home-demo-scenario-selected", current.scenarioSelected(selected));
     setText("#home-demo-scenario-remaining", current.scenarioRemaining(remaining));
     setText("#home-demo-scenario-summary", current.scenarioSummary(modelLabel(model), number(row.reviewed_rows), selected));
+    renderModelComparison(row, model);
+  }
+
+  /* The count above depends only on capacity, so the panel also shows the
+     model-dependent outcome: saved defaults found, and the gap to the best
+     model at the same capacity. Rows without defaults_found hide the line. */
+  function rowsAtCapacity(capacity) {
+    return Object.entries(state.models)
+      .map(([name, rows]) => [name, rows.find(item => Number(item.capacity) === capacity)])
+      .filter(([, item]) => item);
+  }
+
+  function renderModelComparison(row, model) {
+    const current = text();
+    const container = document.querySelector("#home-demo-scenario-defaults");
+    const found = Number(row.defaults_found);
+    const peers = rowsAtCapacity(Number(row.capacity));
+    const spreadElement = document.querySelector("#home-demo-model-spread");
+    if (spreadElement) {
+      const precisions = peers.map(([, item]) => Number(item.precision_at_capacity)).filter(Number.isFinite);
+      spreadElement.textContent = precisions.length > 1
+        ? current.modelSpread(number((Math.max(...precisions) - Math.min(...precisions)) * 100, 1), number(Number(row.capacity) * 100))
+        : "";
+    }
+    if (!container) return;
+    if (!Number.isFinite(found)) { container.hidden = true; return; }
+    container.hidden = false;
+    setText("#home-demo-scenario-found", current.scenarioFound(number(found)));
+    setText("#home-demo-scenario-found-detail", current.scenarioFoundDetail(percent(row.recall_at_capacity)));
+    const ranked = peers.filter(([, item]) => Number.isFinite(Number(item.defaults_found)))
+      .sort((left, right) => Number(right[1].defaults_found) - Number(left[1].defaults_found));
+    const [bestName, bestRow] = ranked[0] || [];
+    const gap = bestRow ? Number(bestRow.defaults_found) - found : 0;
+    setText("#home-demo-scenario-rank", !bestRow || ranked.length < 2 ? "" : gap <= 0 || bestName === model ? current.scenarioBest : current.scenarioBehind(number(gap), modelLabel(bestName)));
+  }
+
+  /* A brief highlight shows which values a control change updated. */
+  function flashUpdated() {
+    if (reducedMotion()) return;
+    document.querySelectorAll(".scenario-model, #home-demo-scenario-defaults, #home-demo-impact, #home-demo-insight").forEach(element => {
+      element.classList.remove("is-updated");
+      void element.offsetWidth; // restart the animation
+      element.classList.add("is-updated");
+    });
   }
 
   function renderScenario() {
@@ -358,8 +412,8 @@
     applyStaticCopy();
     const controls = fillControls();
     if (!controls) return;
-    controls.modelSelect.onchange = renderScenario;
-    controls.capacitySelect.onchange = renderScenario;
+    controls.modelSelect.onchange = () => { renderScenario(); flashUpdated(); };
+    controls.capacitySelect.onchange = () => { renderScenario(); flashUpdated(); };
     renderScenario();
   }
 
