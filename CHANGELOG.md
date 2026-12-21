@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Shortened the README into a recruiter and technical summary (447 → 106
+  lines); the full command reference moved to `docs/reproducibility.md`.
+- The Home page now leads with the improvement journey and the interactive
+  demo. Earlier the demo showed baseline (v0) policy numbers; it now reads the
+  final v6 validation evidence (29.9% precision, 36.8% recall at 10%). The
+  methodology chapters, model mechanics and benchmark tables sit in a collapsed
+  "Technical deep dive" that opens automatically for in-page links and URL
+  hashes. The page goes from about 24,000 px to 3,600 px when the deep dive is
+  collapsed.
+- Removed the redundant "two minutes" and "idea" cards. The sticky chapter nav
+  now stops at the end of the story, and the journey's decision card shows a
+  two-sentence summary instead of the full conclusion. Replaced the stale
+  "Final test: closed by default" label.
 - Added a static portfolio build for GitHub Pages: aggregate-only evidence
   exported to `static-evidence/` from runs pinned in
   `configs/static-site.yaml`, a standard-library site builder, contract and
