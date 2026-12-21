@@ -18,6 +18,7 @@ from sklearn.pipeline import Pipeline  # type: ignore[import-untyped]
 from cop.evaluation.calibration import calibration_bins
 from cop.evaluation.policy import capacity_metrics
 from cop.features.uci import UCI_APPROVED_FEATURES
+from cop.serving.evidence_status import UCI_CLAIM_FILE, TestStatus, final_test_status
 from cop.training.config import BaselineConfig, load_baseline_config
 from cop.training.uci_baseline import (
     MODEL_NAMES,
@@ -36,26 +37,46 @@ class AcademicArtifacts:
     validation_predictions: pd.DataFrame
     validation_features: pd.DataFrame
     validation_target: npt.NDArray[np.int64]
+    test_status: TestStatus
+
+
+def select_uci_run(config: BaselineConfig) -> Path:
+    """Return the single frozen run produced by the current training config.
+
+    Run directories are named by content hash, so ordering them says nothing
+    about recency. The run that belongs to the served config is the one whose
+    manifest records the same file and canonical config hashes.
+    """
+    matches = []
+    for directory in sorted(config.run_root.glob("*/")):
+        manifest_path = directory / "run-manifest.json"
+        if not manifest_path.exists():
+            continue
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        frozen_config = manifest.get("config", {})
+        if (
+            frozen_config.get("file_sha256") == config.file_sha256
+            and frozen_config.get("canonical_sha256") == config.canonical_sha256
+        ):
+            matches.append(directory)
+    if not matches:
+        raise FileNotFoundError(
+            "No frozen UCI development artifact matches the current training "
+            "config; run the training CLI offline."
+        )
+    if len(matches) > 1:
+        raise ValueError(
+            "Several UCI runs match the current training config: "
+            + ", ".join(path.name for path in matches)
+        )
+    return matches[0].resolve()
 
 
 @lru_cache(maxsize=1)
 def load_academic_artifacts(config_path: str) -> AcademicArtifacts:
     """Load frozen local academic artifacts without training on request."""
     config = load_baseline_config(Path(config_path))
-    candidates = []
-    for directory in sorted(config.run_root.glob("*/")):
-        manifest_path = directory / "run-manifest.json"
-        if not manifest_path.exists():
-            continue
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        if manifest.get("test_status") == "unopened":
-            candidates.append(directory)
-    if not candidates:
-        raise FileNotFoundError(
-            "No frozen UCI development artifact is available; run the training "
-            "CLI offline."
-        )
-    run_directory = candidates[-1]
+    run_directory = select_uci_run(config)
     manifest = json.loads(
         (run_directory / "run-manifest.json").read_text(encoding="utf-8")
     )
@@ -94,6 +115,7 @@ def load_academic_artifacts(config_path: str) -> AcademicArtifacts:
         ),
         validation_features=development.validation.features.reset_index(drop=True),
         validation_target=development.validation.target,
+        test_status=final_test_status(run_directory, UCI_CLAIM_FILE),
     )
 
 
@@ -122,6 +144,11 @@ class AcademicService:
     def artifacts(self) -> AcademicArtifacts:
         return load_academic_artifacts(str(self._config_path))
 
+    def final_test_status(self) -> TestStatus:
+        """Read the claim file of the served run without loading its models."""
+        config = load_baseline_config(self._config_path)
+        return final_test_status(select_uci_run(config), UCI_CLAIM_FILE)
+
     def overview(self) -> dict[str, Any]:
         artifacts = self.artifacts
         split_files = artifacts.config.raw["splits"]["development_files"]
@@ -133,7 +160,7 @@ class AcademicService:
             ),
             "target_event": "default recorded next month",
             "authorized_use": "academic_baseline_only",
-            "test_status": "unopened",
+            "test_status": artifacts.test_status,
             "models": list(MODEL_NAMES),
             "features": len(UCI_APPROVED_FEATURES),
             "run_id": artifacts.run_directory.name,
@@ -156,7 +183,7 @@ class AcademicService:
                     "train": int(split_files["train"]["rows"]),
                     "validation": int(split_files["validation"]["rows"]),
                     "test": 4500,
-                    "test_status": "unopened",
+                    "test_status": artifacts.test_status,
                 },
                 "selection": {
                     "models": ["Logistic Regression", "LightGBM", "KNN"],
@@ -267,7 +294,8 @@ class AcademicService:
 
     def calibration(self, bins: int = 10) -> dict[str, Any]:
         """Return validation calibration bins without recalibrating models."""
-        predictions = self.artifacts.validation_predictions
+        artifacts = self.artifacts
+        predictions = artifacts.validation_predictions
         target = predictions["target"].to_numpy(dtype=np.int64)
         return {
             "bins": bins,
@@ -289,7 +317,8 @@ class AcademicService:
                 "Validation-only calibration evidence. Brier score summarizes the "
                 "same probability error; this chart shows where it occurs."
             ),
-            "test_status": "unopened",
+            "evaluation_split": "validation",
+            "test_status": artifacts.test_status,
         }
 
     def examples(self, limit: int = 6) -> dict[str, Any]:
@@ -370,7 +399,8 @@ class AcademicService:
 
     def capacity_policy(self, capacity: float = 0.10) -> dict[str, Any]:
         """Compare top-capacity review policies on validation predictions."""
-        predictions = self.artifacts.validation_predictions
+        artifacts = self.artifacts
+        predictions = artifacts.validation_predictions
         target = predictions["target"].to_numpy(dtype=np.int64)
         models = [
             {
@@ -394,7 +424,8 @@ class AcademicService:
                 "This is a validation policy comparison, not a production credit "
                 "decision or a model promotion."
             ),
-            "test_status": "unopened",
+            "evaluation_split": "validation",
+            "test_status": artifacts.test_status,
         }
 
     def predict(self, features: dict[str, float]) -> dict[str, Any]:

@@ -1,0 +1,30 @@
+# Pinned evidence for the local API and the public static site (ExecPlan 0052).
+#
+# Run directories are named by content hash, so "the latest" cannot be inferred
+# from their names. These pins name the exact runs that are served and
+# exported. Each sha256 is the hash of the file named in `verify`; the exporter
+# refuses to publish when a pinned file no longer matches.
+#
+# Paths are relative to the repository root. Environment variables such as
+# COP_HOME_CREDIT_RUN still override these values for local experiments.
+version: 1
+
+uci:
+  training_config: configs/training/uci-baseline.yaml
+  run: runs/uci-baseline/uci-baseline-c52cb3e02f0bec92fa6675a21a55af04e73cdd40027762a1c373d98599a299fb
+  run_verify: run-manifest.json
+  run_sha256: "3dc69d0269cf70688586a474bcf85f06d50925dfbd5d290e074a32b2f227e08e"
+  study: runs/academic-study/academic-study-b3b9e0dc01e8179c
+  study_verify: study-results.json
+  study_sha256: "1906514c6ae08891272c46e914f8f29cdc0be5d2194ee44013d8e8b353f9d6a2"
+
+home_credit:
+  run: runs/home-credit-static/home-credit-static-c35fc2a46f267270
+  run_verify: results.json
+  run_sha256: "8be4b56ae94a1a976b1a5b541d22b702925bdaa72f0cf02c1c3f527093b249d7"
+  comparison_run: runs/home-credit-static-v2/home-credit-static-0e665a9f439a39a4
+  comparison_run_verify: results.json
+  comparison_run_sha256: "31b0970e913417fd5da1b3e18fab2394693cf5916f358a7a1cc825bd84496c39"
+  final_test_run: runs/home-credit-static-v6
+  final_test_run_verify: final-test-report.json
+  final_test_run_sha256: "b0dd0840ffd8f4ef6955f083e89ebc00311fc1c1aa9b44e4b5cf1bd4b0dc0c28"

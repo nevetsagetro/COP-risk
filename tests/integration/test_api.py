@@ -29,7 +29,9 @@ def test_home_credit_paths_are_stable_when_launched_outside_project(
 
     service = get_home_credit_service()
 
-    assert service.eda_report()["test_status"] == "unopened"
+    eda = service.eda_report()
+    assert eda["artifact_test_status"] == "unopened"
+    assert eda["test_status"] == service.final_test_status()
     get_home_credit_service.cache_clear()
 
 
@@ -51,7 +53,10 @@ def test_uci_dataset_url_selects_uci_panel_in_server_html() -> None:
 def test_health_and_static_frontend() -> None:
     health = request("GET", "/health")
     assert health.status_code == 200
-    assert health.json() == {"status": "ok", "test_status": "unopened"}
+    assert health.json() == {
+        "status": "ok",
+        "final_test": {"uci": "consumed", "home_credit": "consumed"},
+    }
 
     frontend = request("GET", "/")
     assert frontend.status_code == 200
@@ -312,12 +317,12 @@ def test_health_and_static_frontend() -> None:
 def test_read_only_analytical_endpoints_keep_test_closed() -> None:
     overview = request("GET", "/api/overview")
     assert overview.status_code == 200
-    assert overview.json()["test_status"] == "unopened"
+    assert overview.json()["test_status"] == "consumed"
     assert overview.json()["description"].startswith("Local demo")
     assert overview.json()["target_event"] == "default recorded next month"
     assert overview.json()["disclaimer"] == "Not approved for real credit decisions."
     assert overview.json()["journey"]["dataset"]["rows"] == 30000
-    assert overview.json()["journey"]["splits"]["test_status"] == "unopened"
+    assert overview.json()["journey"]["splits"]["test_status"] == "consumed"
     assert (
         overview.json()["journey"]["selection"]["primary_metric"] == "Average Precision"
     )
@@ -340,7 +345,8 @@ def test_read_only_analytical_endpoints_keep_test_closed() -> None:
 
     calibration = request("GET", "/api/calibration")
     assert calibration.status_code == 200
-    assert calibration.json()["test_status"] == "unopened"
+    assert calibration.json()["test_status"] == "consumed"
+    assert calibration.json()["evaluation_split"] == "validation"
     assert {row["model"] for row in calibration.json()["models"]} == {
         "logistic_regression",
         "lightgbm",
@@ -543,7 +549,8 @@ def test_read_only_analytical_endpoints_keep_test_closed() -> None:
     home_credit_eda = request("GET", "/api/home-credit/eda")
     assert home_credit_eda.status_code == 200
     eda = home_credit_eda.json()
-    assert eda["test_status"] == "unopened"
+    assert eda["test_status"] == "consumed"
+    assert eda["artifact_test_status"] == "unopened"
     assert eda["population"]["final_test_used"] is False
     assert eda["population"]["analysis_split"] == "train"
     assert eda["correlations"]["method"] == "Pearson correlation"
@@ -578,7 +585,8 @@ def test_read_only_analytical_endpoints_keep_test_closed() -> None:
 
     policy = request("GET", "/api/policy-capacity", params={"capacity": 0.1})
     assert policy.status_code == 200
-    assert policy.json()["test_status"] == "unopened"
+    assert policy.json()["test_status"] == "consumed"
+    assert policy.json()["evaluation_split"] == "validation"
     assert {row["model"] for row in policy.json()["models"]} == {
         "logistic_regression",
         "lightgbm",

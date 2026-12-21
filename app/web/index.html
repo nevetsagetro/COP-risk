@@ -101,7 +101,7 @@
         <div class="journey-grid">
           <article class="journey-step"><span>01 · DATASET</span><h3>Start with a public source</h3><p>Home Credit Default Risk, 307,511 applications and four source tables used for static aggregates.</p><small>Target: <b>TARGET as supplied</b></small></article>
           <article class="journey-step"><span>02 · CONTRACT</span><h3>Define what is allowed</h3><p>Missing values fail validation. Protected/audit-only attributes stay physically outside the model inputs.</p><small>Use: <b>academic baseline only</b></small></article>
-          <article class="journey-step"><span>03 · SPLITS</span><h3>Protect the evidence</h3><p>Entity-disjoint train and validation splits support static comparison; test remains unopened until explicit finalization.</p><small><b>215,024</b> train · <b>46,281</b> validation · <b>46,206</b> test</small></article>
+          <article class="journey-step"><span>03 · SPLITS</span><h3>Protect the evidence</h3><p>Entity-disjoint train and validation splits support static comparison; the final test is opened only once, after selection.</p><small><b>215,024</b> train · <b>46,281</b> validation · <b>46,206</b> test</small></article>
           <article class="journey-step"><span>04 · EXPERIMENT</span><h3>Try controlled candidates</h3><p>Logistic Regression, LightGBM, XGBoost and CatBoost are evaluated with reproducible cross-validation and recorded parameters.</p><small>Selection metric: <b>Average Precision</b></small></article>
           <article class="journey-step"><span>05 · OPERATING POLICY</span><h3>Prioritize under capacity</h3><p>Cases are ranked by estimated probability and the review budget is tested at 1%, 5%, 10% and 20%.</p><small>Primary policy view: <b>precision@capacity</b></small></article>
           <article class="journey-step journey-decision"><span>06 · DECISION</span><h3>Make a bounded academic conclusion</h3><p id="journey-decision">The cached evidence compares candidates and records a bounded academic conclusion. It does not authorize production use.</p><small>Final test: <b>one-shot academic check</b></small></article>
@@ -305,7 +305,7 @@
       </section>
       </div>
     </main>
-    <footer>COP · two independent public academic benchmarks · final tests closed</footer>
+    <footer>COP · two independent public academic benchmarks · final tests used once, after selection</footer>
     <script src="/assets/app.js?v=frontend-modular-2"></script>
     <script src="/assets/language.js?v=toggle-6"></script>
   </body>

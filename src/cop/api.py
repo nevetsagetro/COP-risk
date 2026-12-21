@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -14,19 +15,30 @@ from pydantic import BaseModel, Field
 
 from cop.serving.academic import AcademicService
 from cop.serving.home_credit import HomeCreditService
+from cop.serving.pins import EvidencePins, load_evidence_pins
 
-CONFIG_PATH = Path(
-    os.environ.get("COP_CONFIG_PATH", "configs/training/uci-baseline.yaml")
-)
-WEB_DIRECTORY = Path(__file__).resolve().parents[2] / "app" / "web"
-PLOTLY_ASSET = Path(plotly.__file__).resolve().parent / "package_data" / "plotly.min.js"
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+WEB_DIRECTORY = PROJECT_ROOT / "app" / "web"
+PLOTLY_ASSET = Path(plotly.__file__).resolve().parent / "package_data" / "plotly.min.js"
 
 
 def _project_path(value: str) -> Path:
     """Resolve local configuration paths independently from the launch cwd."""
     path = Path(value)
     return path if path.is_absolute() else PROJECT_ROOT / path
+
+
+CONFIG_PATH = _project_path(
+    os.environ.get("COP_CONFIG_PATH", "configs/training/uci-baseline.yaml")
+)
+PINS_PATH = _project_path(
+    os.environ.get("COP_EVIDENCE_PINS", "configs/static-site.yaml")
+)
+
+
+@lru_cache(maxsize=1)
+def get_evidence_pins() -> EvidencePins:
+    return load_evidence_pins(PINS_PATH, PROJECT_ROOT)
 
 
 class PredictionRequest(BaseModel):
@@ -51,32 +63,22 @@ def get_home_credit_service() -> HomeCreditService:
     snapshot = _project_path(
         os.environ.get("COP_HOME_CREDIT_SNAPSHOT", "data/processed/home-credit-static")
     )
+    pins = get_evidence_pins()
     configured_run = os.environ.get("COP_HOME_CREDIT_RUN")
-    if configured_run:
-        run = _project_path(configured_run)
-    else:
-        candidates = sorted(
-            (PROJECT_ROOT / "runs/home-credit-static").glob("*/results.json")
-        )
-        if not candidates:
-            raise FileNotFoundError(
-                "Home Credit static baseline artifacts are not available"
-            )
-        run = candidates[-1].parent
+    run = _project_path(configured_run) if configured_run else pins.home_credit_run.path
     comparison_snapshot = _project_path(
         os.environ.get(
             "COP_HOME_CREDIT_V2_SNAPSHOT", "data/processed/home-credit-static-v2"
         )
     )
     configured_comparison_run = os.environ.get("COP_HOME_CREDIT_V2_RUN")
-    comparison_run: Path | None
-    if configured_comparison_run:
-        comparison_run = _project_path(configured_comparison_run)
-    else:
-        comparison_runs = sorted(
-            (PROJECT_ROOT / "runs/home-credit-static-v2").glob("*/results.json")
-        )
-        comparison_run = comparison_runs[-1].parent if comparison_runs else None
+    comparison_run: Path | None = (
+        _project_path(configured_comparison_run)
+        if configured_comparison_run
+        else pins.home_credit_comparison_run.path
+    )
+    if comparison_run is not None and not comparison_run.exists():
+        comparison_run = None
     v3_snapshot = _project_path(
         os.environ.get(
             "COP_HOME_CREDIT_V3_SNAPSHOT", "data/processed/home-credit-static-v3"
@@ -149,9 +151,25 @@ app = FastAPI(
 )
 
 
+def _final_test_status(load: Callable[[], str]) -> str:
+    try:
+        return load()
+    except (FileNotFoundError, KeyError, ValueError):
+        return "unavailable"
+
+
 @app.get("/health")
-async def health() -> dict[str, str]:
-    return {"status": "ok", "test_status": "unopened"}
+def health() -> dict[str, Any]:
+    """Report liveness and the recorded state of each dataset's final test."""
+    return {
+        "status": "ok",
+        "final_test": {
+            "uci": _final_test_status(lambda: get_service().final_test_status()),
+            "home_credit": _final_test_status(
+                lambda: get_home_credit_service().final_test_status()
+            ),
+        },
+    }
 
 
 @app.get("/api/overview")

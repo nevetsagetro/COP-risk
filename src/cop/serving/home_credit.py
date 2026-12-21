@@ -15,6 +15,11 @@ from cop.data.home_credit import (
 )
 from cop.evaluation.artifacts import source_hashes_match
 from cop.evaluation.calibration import calibration_bins
+from cop.serving.evidence_status import (
+    HOME_CREDIT_CLAIM_FILE,
+    TestStatus,
+    final_test_status,
+)
 from cop.training.home_credit import HOME_CREDIT_EXPERIMENT_SEED
 
 
@@ -88,8 +93,21 @@ class HomeCreditService:
             v6_run_directory.resolve() if v6_run_directory is not None else None
         )
 
+    def final_test_status(self) -> TestStatus:
+        """Return the dataset-level final-test state from the claim file."""
+        return final_test_status(self._v6_run_directory, HOME_CREDIT_CLAIM_FILE)
+
     def _final_test_evidence(self) -> dict[str, Any]:
-        """Expose the one-shot final report only when its hashes still match."""
+        """Expose the one-shot final report only when its hashes still match.
+
+        ``test_status`` always reflects the claim file: a missing or stale report
+        never turns a consumed test back into an unopened one.
+        """
+        evidence = self._final_test_report()
+        evidence["test_status"] = self.final_test_status()
+        return evidence
+
+    def _final_test_report(self) -> dict[str, Any]:
         if self._v6_snapshot_directory is None or self._v6_run_directory is None:
             return {"status": "unavailable", "test_status": "unopened"}
         report_path = self._v6_run_directory / "final-test-report.json"
@@ -184,7 +202,13 @@ class HomeCreditService:
             raise FileNotFoundError(
                 "The Home Credit EDA report has not been materialized"
             )
-        return _json(report_path)
+        report = _json(report_path)
+        # The EDA artifact records whether it read the test split itself; the
+        # top-level status describes the dataset's final test, like every other
+        # payload.
+        report["artifact_test_status"] = report.get("test_status", "unopened")
+        report["test_status"] = self.final_test_status()
+        return report
 
     def academic_evidence(self) -> dict[str, Any]:
         """Expose the cached evidence chain used by the Home Credit story."""
