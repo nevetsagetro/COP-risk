@@ -10,6 +10,6 @@ const plotConfig = {displayModeBar:false, scrollZoom:false, responsive:true};
 CopChartLifecycle.configurePlotly(chartTheme, plotConfig);
 const {setupDatasetTabs} = CopUci;
 
-const {setupHomeViewTabs, setupHomeStoryMotion, loadHomeCredit, handleLanguageChange} = CopHomeController;
-function init() { document.addEventListener("cop-language-change",handleLanguageChange); setupDatasetTabs(); setupHomeViewTabs(); setupHomeStoryMotion(); loadHomeCredit(); window.addEventListener("load",()=>{CopUciCharts.resize(); CopHomeCharts.observe();}); }
+const {setupHomeViewTabs, setupHomeStoryMotion, setupDeepDive, loadHomeCredit, handleLanguageChange} = CopHomeController;
+function init() { document.addEventListener("cop-language-change",handleLanguageChange); setupDatasetTabs(); setupHomeViewTabs(); setupHomeStoryMotion(); setupDeepDive(); loadHomeCredit(); window.addEventListener("load",()=>{CopUciCharts.resize(); CopHomeCharts.observe();}); }
 init();

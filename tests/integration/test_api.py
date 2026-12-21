@@ -135,7 +135,7 @@ def test_health_and_static_frontend() -> None:
     assert "Which trial performed best?" in frontend.text
     assert 'id="journey-panel"' in frontend.text
     assert "From dataset to final model decision" in frontend.text
-    assert "assets/app.js?v=frontend-modular-3" in frontend.text
+    assert "assets/app.js?v=frontend-modular-4" in frontend.text
     assert "assets/core/plotly-layout.js?v=core-5" in frontend.text
     assert "assets/core/chart-lifecycle.js?v=core-5" in frontend.text
     assert "assets/home/chart-lifecycle.js?v=home-3" in frontend.text
@@ -146,11 +146,11 @@ def test_health_and_static_frontend() -> None:
     assert "assets/uci/controller.js?v=uci-3" in frontend.text
     assert "assets/home/overview.js?v=home-2" in frontend.text
     assert "assets/home/eda.js?v=home-2" in frontend.text
-    assert "assets/home/academic.js?v=home-23" in frontend.text
+    assert "assets/home/academic.js?v=home-24" in frontend.text
     assert "How to read the trade-off" in frontend.text
     assert 'id="home-policy-feasibility"' in frontend.text
-    assert "assets/home/controller.js?v=home-4" in frontend.text
-    assert 'href="assets/styles.css?v=home-layout-100"' in frontend.text
+    assert "assets/home/controller.js?v=home-5" in frontend.text
+    assert 'href="assets/styles.css?v=home-layout-101"' in frontend.text
     assert 'class="model-contract-flow"' in frontend.text
     assert "TARGET probability" in frontend.text
     assert 'id="roc-chart" class="chart uci-chart chart-wide"' in frontend.text
@@ -161,7 +161,7 @@ def test_health_and_static_frontend() -> None:
     assert 'id="tab-uci" class="dataset-tab-panel"' in frontend.text
     assert 'id="home-iteration-result"' in frontend.text
     assert 'class="lab-conclusion iteration-results"' in frontend.text
-    assert "assets/language.js?v=toggle-7" in frontend.text
+    assert "assets/language.js?v=toggle-8" in frontend.text
     app_script = request("GET", "/assets/app.js?v=model-lab-5")
     assert app_script.status_code == 200
     plotly_layout = request("GET", "/assets/core/plotly-layout.js?v=core-5")
@@ -275,8 +275,8 @@ def test_health_and_static_frontend() -> None:
         "Stability check · whiskers show variation across experiment seeds"
         in home_academic.text
     )
-    assert "assets/app.js?v=frontend-modular-3" in frontend.text
-    assert 'href="assets/styles.css?v=home-layout-100"' in frontend.text
+    assert "assets/app.js?v=frontend-modular-4" in frontend.text
+    assert 'href="assets/styles.css?v=home-layout-101"' in frontend.text
     assert "data-home-view-jump" in home_eda.text
     assert "Seven questions, one visual journey" not in frontend.text
     language_script = request("GET", "/assets/language.js?v=toggle-3")
@@ -654,5 +654,35 @@ def test_recruiter_hero_and_improvement_journey_are_served() -> None:
     assert "CopHomeJourney" in journey.text
     assert "fetch(" not in journey.text
 
-    controller = request("GET", "/assets/home/controller.js?v=home-4")
+    controller = request("GET", "/assets/home/controller.js?v=home-5")
     assert "CopHomeJourney.render(academic)" in controller.text
+
+
+def test_home_page_leads_with_journey_and_collapses_the_deep_dive() -> None:
+    page = request("GET", "/").text
+
+    journey = page.index('id="home-journey"')
+    demo = page.index('id="home-demo"')
+    deep_dive = page.index('<details class="home-deep-dive" id="home-deep-dive">')
+    assert journey < demo < deep_dive
+    # Collapsed by default: no "open" attribute on the deep dive.
+    assert '<details class="home-deep-dive" id="home-deep-dive" open' not in page
+    for anchor in (
+        'id="home-academic-story"',
+        'id="home-mechanics-panel"',
+        'id="home-credit-panel"',
+        'id="home-credit-policy-panel"',
+    ):
+        assert deep_dive < page.index(anchor)
+    # The sticky chapter nav lives inside the story, so it stops with it.
+    assert page.index('id="home-academic-story"') < page.index("home-story-nav")
+    assert 'class="quick-start' not in page
+    assert 'class="story-grid"' not in page
+
+    controller = request("GET", "/assets/home/controller.js?v=home-5").text
+    assert "function setupDeepDive()" in controller
+    assert "CopHomeOverview.useCurrentPolicy(academic)" in controller
+    overview = request("GET", "/assets/home/overview.js?v=home-25").text
+    assert "v6_tuning_improvement?.decision_quality?.models" in overview
+    language = request("GET", "/assets/language.js?v=toggle-8").text
+    assert "closed by default" not in language

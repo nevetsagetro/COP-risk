@@ -819,3 +819,14 @@ footer { padding:26px 28px 50px; color:var(--muted); font-size:.85rem; }
   .home-journey-steps { grid-template-columns:1fr; }
 }
 .hero-actions .button:not(.button-primary) { background:var(--surface); color:var(--blue); border:1px solid var(--line); }
+
+/* Collapsed technical deep dive (ExecPlan 0052 follow-up). */
+.home-deep-dive { margin:18px 0; border:1px solid var(--line); border-radius:16px; background:var(--surface); }
+.home-deep-dive > summary { display:grid; gap:4px; padding:22px 28px 22px 56px; cursor:pointer; list-style:none; position:relative; }
+.home-deep-dive > summary::-webkit-details-marker { display:none; }
+.home-deep-dive > summary::before { content:"+"; position:absolute; left:24px; top:22px; width:22px; height:22px; border-radius:999px; background:#eef4ff; color:var(--blue); font-weight:800; text-align:center; line-height:22px; }
+.home-deep-dive[open] > summary::before { content:"−"; }
+.home-deep-dive > summary b { font-size:1.35rem; letter-spacing:-.02em; }
+.home-deep-dive > summary small { color:var(--muted); font-size:.88rem; max-width:820px; }
+.home-deep-dive > summary:hover b { color:var(--blue); }
+.home-deep-dive-content { padding:0 18px 8px; border-top:1px solid var(--line); }
