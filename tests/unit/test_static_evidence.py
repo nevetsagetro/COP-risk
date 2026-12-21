@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -138,3 +139,16 @@ def test_downsample_keeps_ends_and_knee() -> None:
     assert sampled[-1] == points[-1]
     assert knee in sampled
     assert downsample_curve(points[:10], None, 50) == points[:10]
+
+
+def test_frontend_static_mapping_matches_evidence_files() -> None:
+    runtime = (EVIDENCE.parent / "app" / "web" / "core" / "runtime.js").read_text(
+        encoding="utf-8"
+    )
+    referenced = set(re.findall(r'"([a-z_-]+\.json)"', runtime))
+    published = set(BUDGETS_KB) - {"manifest.json"}
+    sweeps = {name for name in published if name.startswith("threshold-sweep-")}
+
+    assert referenced <= published
+    assert published - sweeps == referenced
+    assert "threshold-sweep-${" in runtime

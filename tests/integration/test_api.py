@@ -71,16 +71,9 @@ def test_health_and_static_frontend() -> None:
     assert "Brier score" in frontend.text
     assert 'id="probability-chart-comparison"' in frontend.text
     assert "Logistic Regression vs LightGBM" in frontend.text
-    assert 'data-preset="late"' in frontend.text
-    assert "Edit the 19 academic variables" in frontend.text
-    assert "Every field is optional" in frontend.text
-    assert "What-if scenario" in frontend.text
-    assert "Quick change a variable" in frontend.text
-    assert 'id="focus-value" type="number" step="any"' in frontend.text
-    assert "Or use a public anonymized case" in frontend.text
-    assert 'id="case-summary"' in frontend.text
-    assert "case-summary" in frontend.text
-    assert "Loading cases" in frontend.text
+    # The live what-if predictor is not part of the public page (ExecPlan 0052).
+    assert 'id="prediction-form"' not in frontend.text
+    assert "Edit the 19 academic variables" not in frontend.text
     assert "Play the story" in frontend.text
     assert 'id="capacity-panel"' in frontend.text
     assert 'id="home-policy-cost-chart"' in frontend.text
@@ -142,22 +135,22 @@ def test_health_and_static_frontend() -> None:
     assert "Which trial performed best?" in frontend.text
     assert 'id="journey-panel"' in frontend.text
     assert "From dataset to final model decision" in frontend.text
-    assert "/assets/app.js?v=frontend-modular-2" in frontend.text
-    assert "/assets/core/plotly-layout.js?v=core-5" in frontend.text
-    assert "/assets/core/chart-lifecycle.js?v=core-5" in frontend.text
-    assert "/assets/home/chart-lifecycle.js?v=home-3" in frontend.text
-    assert "/assets/uci/chart-lifecycle.js?v=uci-3" in frontend.text
-    assert "/assets/core/presentation.js?v=core-3" in frontend.text
-    assert "/assets/core/runtime.js?v=core-2" in frontend.text
-    assert "/assets/shared/model-lab.js?v=shared-3" in frontend.text
-    assert "/assets/uci/controller.js?v=uci-2" in frontend.text
-    assert "/assets/home/overview.js?v=home-2" in frontend.text
-    assert "/assets/home/eda.js?v=home-2" in frontend.text
-    assert "/assets/home/academic.js?v=home-23" in frontend.text
+    assert "assets/app.js?v=frontend-modular-3" in frontend.text
+    assert "assets/core/plotly-layout.js?v=core-5" in frontend.text
+    assert "assets/core/chart-lifecycle.js?v=core-5" in frontend.text
+    assert "assets/home/chart-lifecycle.js?v=home-3" in frontend.text
+    assert "assets/uci/chart-lifecycle.js?v=uci-3" in frontend.text
+    assert "assets/core/presentation.js?v=core-4" in frontend.text
+    assert "assets/core/runtime.js?v=core-3" in frontend.text
+    assert "assets/shared/model-lab.js?v=shared-3" in frontend.text
+    assert "assets/uci/controller.js?v=uci-3" in frontend.text
+    assert "assets/home/overview.js?v=home-2" in frontend.text
+    assert "assets/home/eda.js?v=home-2" in frontend.text
+    assert "assets/home/academic.js?v=home-23" in frontend.text
     assert "How to read the trade-off" in frontend.text
     assert 'id="home-policy-feasibility"' in frontend.text
-    assert "/assets/home/controller.js?v=home-3" in frontend.text
-    assert 'href="/assets/styles.css?v=home-layout-99"' in frontend.text
+    assert "assets/home/controller.js?v=home-3" in frontend.text
+    assert 'href="assets/styles.css?v=home-layout-99"' in frontend.text
     assert 'class="model-contract-flow"' in frontend.text
     assert "TARGET probability" in frontend.text
     assert 'id="roc-chart" class="chart uci-chart chart-wide"' in frontend.text
@@ -168,7 +161,7 @@ def test_health_and_static_frontend() -> None:
     assert 'id="tab-uci" class="dataset-tab-panel"' in frontend.text
     assert 'id="home-iteration-result"' in frontend.text
     assert 'class="lab-conclusion iteration-results"' in frontend.text
-    assert "/assets/language.js?v=toggle-6" in frontend.text
+    assert "assets/language.js?v=toggle-7" in frontend.text
     app_script = request("GET", "/assets/app.js?v=model-lab-5")
     assert app_script.status_code == 200
     plotly_layout = request("GET", "/assets/core/plotly-layout.js?v=core-5")
@@ -282,8 +275,8 @@ def test_health_and_static_frontend() -> None:
         "Stability check · whiskers show variation across experiment seeds"
         in home_academic.text
     )
-    assert "/assets/app.js?v=frontend-modular-2" in frontend.text
-    assert 'href="/assets/styles.css?v=home-layout-99"' in frontend.text
+    assert "assets/app.js?v=frontend-modular-3" in frontend.text
+    assert 'href="assets/styles.css?v=home-layout-99"' in frontend.text
     assert "data-home-view-jump" in home_eda.text
     assert "Seven questions, one visual journey" not in frontend.text
     language_script = request("GET", "/assets/language.js?v=toggle-3")
@@ -303,9 +296,8 @@ def test_health_and_static_frontend() -> None:
     assert "home-signal-travel" in styles.text
     assert "home-residual-correct" in styles.text
     assert "#home-iteration-table { table-layout:fixed" in styles.text
-    assert "You can apply more changes before calculating" in uci_controller.text
-    assert "renderCaseSummary" in uci_controller.text
-    assert "await setupExamples()" in uci_controller.text
+    assert "setupExamples" not in uci_controller.text
+    assert "/api/predict" not in uci_controller.text
     home_controller = request("GET", "/assets/home/controller.js?v=home-3")
     assert "Academic evidence unavailable" in home_controller.text
     assert "Academic evidence loaded" in home_academic.text

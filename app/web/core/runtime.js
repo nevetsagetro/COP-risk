@@ -9,6 +9,34 @@
   const defaults = {LIMIT_BAL:50000, BILL_AMT1:20000, BILL_AMT2:20000, BILL_AMT3:20000, BILL_AMT4:20000, BILL_AMT5:20000, BILL_AMT6:20000};
   const categorical = new Set(["PAY_0","PAY_2","PAY_3","PAY_4","PAY_5","PAY_6"]);
   const state = { sweeps:{}, timer:null, features:{}, baseFeatures:{}, overrides:{}, examples:[], activeExample:null, homeAcademic:null, activeDataset:"home" };
-  const api = async (path, options={}) => { const response = await fetch(path, options); if (!response.ok) throw new Error(await response.text()); return response.json(); };
-  window.CopRuntime = Object.freeze({labels, paymentStatuses, defaults, categorical, state, api, modelLabSessionKey:"cop-model-lab-session-v1"});
+  // Static mode (GitHub Pages) reads the committed aggregate evidence instead of
+  // the local FastAPI endpoints. The mapping mirrors static-evidence/ exactly.
+  const staticMode = document.documentElement.dataset.mode === "static";
+  const staticFiles = {
+    "/api/overview": "overview.json", "/api/metrics": "metrics.json", "/api/roc": "roc.json",
+    "/api/probabilities": "probabilities.json", "/api/calibration": "calibration.json",
+    "/api/model-lab": "model-lab.json", "/api/home-credit": "home-credit.json",
+    "/api/home-credit/academic": "home-credit-academic.json", "/api/home-credit/eda": "home-credit-eda.json"
+  };
+  const staticCache = new Map();
+  const readStatic = async file => {
+    if (!staticCache.has(file)) staticCache.set(file, fetch(`data/${file}`).then(async response => { if (!response.ok) throw new Error(`Static evidence unavailable: ${file}`); return response.json(); }));
+    return staticCache.get(file);
+  };
+  const nearestCapacity = (grid, capacity) => {
+    const index = grid.capacities.reduce((best, value, position) => Math.abs(value - capacity) < Math.abs(grid.capacities[best] - capacity) ? position : best, 0);
+    return {capacity: grid.capacities[index], models: Object.values(grid.models).map(rows => rows[index]), selection: grid.selection, note: grid.note, evaluation_split: grid.evaluation_split, test_status: grid.test_status};
+  };
+  const staticApi = async path => {
+    const url = new URL(path, "http://static.local");
+    if (staticFiles[url.pathname]) return readStatic(staticFiles[url.pathname]);
+    if (url.pathname === "/api/threshold-sweep") return readStatic(`threshold-sweep-${url.searchParams.get("model") || "lightgbm"}.json`);
+    if (url.pathname === "/api/policy-capacity") return nearestCapacity(await readStatic("policy-capacity-grid.json"), Number(url.searchParams.get("capacity") || 0.1));
+    throw new Error(`Not available in the static portfolio: ${url.pathname}`);
+  };
+  const api = async (path, options={}) => {
+    if (staticMode) return staticApi(path);
+    const response = await fetch(path, options); if (!response.ok) throw new Error(await response.text()); return response.json();
+  };
+  window.CopRuntime = Object.freeze({labels, paymentStatuses, defaults, categorical, state, api, staticMode, modelLabSessionKey:"cop-model-lab-session-v1"});
 })();

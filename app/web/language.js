@@ -30,9 +30,6 @@
       chart2Lead: "Each bar groups cases with a similar estimated probability. The tallest bar only shows where there are more cases.",
       thresholdEyebrow: "UCI REFERENCE · INTERACTIVE LAB",
       thresholdTitle: "What did the reference threshold trade off?",
-      predictionEyebrow: "UCI REFERENCE DEMO",
-      predictionTitle: "Explore the original UCI case flow",
-      predictionLead: "Choose a scenario to see the full flow, and open the details only if you want to experiment with each variable.",
       journeyEyebrow: "THE FULL STORY",
       journeyTitle: "From dataset to final model decision",
       journeyLead: "COP keeps the reasoning visible: first we define what the data can support, then we train and compare models, and only then do we choose an academic operating point. Each step has a different role.",
@@ -70,9 +67,6 @@
       chart2Lead: "Cada barra agrupa casos con una probabilidad parecida. La barra más alta solo dice dónde hay más casos.",
       thresholdEyebrow: "REFERENCIA UCI · LABORATORIO INTERACTIVO",
       thresholdTitle: "¿Qué intercambiaba el threshold de referencia?",
-      predictionEyebrow: "DEMO UCI DE REFERENCIA",
-      predictionTitle: "Explora el flujo de casos UCI original",
-      predictionLead: "No necesitas inventar 19 valores. Elige un escenario para ver el flujo completo y abre los detalles solo si quieres experimentar.",
       journeyEyebrow: "LA HISTORIA COMPLETA",
       journeyTitle: "Del dataset a la decisión final del modelo",
       journeyLead: "COP mantiene visible el razonamiento: primero definimos qué puede soportar el dato, después entrenamos y comparamos modelos y sólo entonces elegimos un punto de operación académico. Cada paso tiene una función distinta.",
@@ -159,9 +153,6 @@
     text("#probability-panel > .lead", copy.chart2Lead);
     text("#threshold-panel .eyebrow", copy.thresholdEyebrow);
     text("#threshold-panel h2", copy.thresholdTitle);
-    text(".prediction-panel .eyebrow", copy.predictionEyebrow);
-    text(".prediction-panel h2", copy.predictionTitle);
-    text(".prediction-panel > .lead", copy.predictionLead);
     text("#journey-panel .eyebrow", copy.journeyEyebrow);
     text("#journey-panel h2", copy.journeyTitle);
     text("#journey-panel > .lead", copy.journeyLead);

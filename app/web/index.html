@@ -4,21 +4,21 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>COP · Credit Risk Model Labs</title>
-    <link rel="stylesheet" href="/assets/styles.css?v=home-layout-99" />
-    <script src="/assets/plotly.min.js?v=english-1"></script>
-    <script src="/assets/core/runtime.js?v=core-2"></script>
-    <script src="/assets/core/presentation.js?v=core-3"></script>
-    <script src="/assets/core/plotly-layout.js?v=core-5"></script>
-    <script src="/assets/core/chart-lifecycle.js?v=core-5"></script>
-    <script src="/assets/home/chart-lifecycle.js?v=home-3"></script>
-    <script src="/assets/uci/chart-lifecycle.js?v=uci-3"></script>
-    <script src="/assets/shared/model-lab.js?v=shared-3"></script>
-    <script src="/assets/uci/controller.js?v=uci-2"></script>
-    <script src="/assets/home/overview.js?v=home-24"></script>
-    <script src="/assets/home/eda.js?v=home-2"></script>
-    <script src="/assets/home/mechanics.js?v=home-14"></script>
-    <script src="/assets/home/academic.js?v=home-23"></script>
-    <script src="/assets/home/controller.js?v=home-3"></script>
+    <link rel="stylesheet" href="assets/styles.css?v=home-layout-99" />
+    <script src="assets/plotly.min.js?v=english-1"></script>
+    <script src="assets/core/runtime.js?v=core-3"></script>
+    <script src="assets/core/presentation.js?v=core-4"></script>
+    <script src="assets/core/plotly-layout.js?v=core-5"></script>
+    <script src="assets/core/chart-lifecycle.js?v=core-5"></script>
+    <script src="assets/home/chart-lifecycle.js?v=home-3"></script>
+    <script src="assets/uci/chart-lifecycle.js?v=uci-3"></script>
+    <script src="assets/shared/model-lab.js?v=shared-3"></script>
+    <script src="assets/uci/controller.js?v=uci-3"></script>
+    <script src="assets/home/overview.js?v=home-24"></script>
+    <script src="assets/home/eda.js?v=home-2"></script>
+    <script src="assets/home/mechanics.js?v=home-14"></script>
+    <script src="assets/home/academic.js?v=home-23"></script>
+    <script src="assets/home/controller.js?v=home-3"></script>
   </head>
   <body>
     <header class="hero">
@@ -292,21 +292,10 @@
         <p class="technical-note">Precision@capacity answers “how many reviewed cases were observed defaults?” Recall@capacity answers “how many observed defaults did the review budget find?” Lift compares precision with the validation prevalence. This remains an academic validation policy.</p>
       </section>
 
-      <section class="panel prediction-panel">
-        <div class="section-heading"><div><div class="eyebrow">UCI REFERENCE DEMO</div><h2>Explore the original UCI case flow</h2></div></div>
-        <p class="lead">You do not need to invent 19 values. Choose a scenario to see the full flow, and open the details only if you want to experiment with each variable.</p>
-        <div class="preset-grid"><button class="preset-button" data-preset="typical"><b>Typical profile</b><span>Moderate values to begin</span></button><button class="preset-button" data-preset="on-time"><b>On-time payments</b><span>Stable payment history</span></button><button class="preset-button" data-preset="late"><b>Recent delays</b><span>Higher academic risk signal</span></button></div>
-        <div id="preset-status" class="preset-status">Choose a scenario or edit fields manually.</div>
-        <div class="real-case"><div><b>Or use a public anonymized case</b><span>Start from a validation record and change one, several, or all variables.</span></div><select id="example-select"><option>Loading cases…</option></select><button id="load-example" class="button" type="button">Load case</button><p id="case-summary" class="case-summary" role="status">Loading public validation cases…</p></div>
-        <div class="quick-edit"><div><label class="control-label" for="focus-feature">Quick change a variable</label><select id="focus-feature"></select></div><div><label class="control-label" for="focus-value">New value</label><input id="focus-value" type="number" step="any" value="2000" /></div><button id="apply-focus" class="button" type="button">Apply change</button></div>
-        <p class="form-hint standalone-hint"><b>What-if scenario:</b> change one field for a simple demo, or edit as many fields as you need. Unchanged values are inherited from the selected case automatically.</p>
-        <form id="prediction-form"><details><summary>Edit the 19 academic variables</summary><p class="form-hint">Every field is optional. You can change one, several, or all 19 academic variables; the model predicts using the complete resulting scenario.</p><div id="feature-grid" class="feature-grid"></div></details><button class="button" type="submit">Calculate probability</button></form>
-        <div id="prediction-result" class="prediction-result" hidden></div>
-      </section>
       </div>
     </main>
     <footer>COP · two independent public academic benchmarks · final tests used once, after selection</footer>
-    <script src="/assets/app.js?v=frontend-modular-2"></script>
-    <script src="/assets/language.js?v=toggle-6"></script>
+    <script src="assets/app.js?v=frontend-modular-3"></script>
+    <script src="assets/language.js?v=toggle-7"></script>
   </body>
 </html>
