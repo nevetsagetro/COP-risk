@@ -4,6 +4,29 @@ COP is a local-first portfolio project for demonstrating a reproducible credit-r
 
 > **Scope:** COP is an academic and portfolio demonstration. It is not approved for real credit decisions. Use only public anonymized or synthetic data. Do not use its outputs to approve, deny, or modify credit.
 
+## Static portfolio site
+
+The same frontend can be published as a static site on GitHub Pages
+(ADR-0035, ExecPlan 0052). It is a presentation of cached evidence only:
+
+- it reads the committed aggregate JSON in `static-evidence/`, never `data/`,
+  `runs/` or model files;
+- it has no server, no live predictor, no CDN and no tracking;
+- `.github/workflows/pages.yml` tests and deploys it on pushes to `main`.
+
+Once Pages is enabled for the repository (Settings → Pages → Source: GitHub
+Actions), the site is served at `https://nevetsagetro.github.io/COP-risk/`.
+
+Refresh and check it locally:
+
+```bash
+make static-evidence   # re-export from the pinned runs; review the diff
+make site              # contract + sub-path smoke tests, then build _site/
+python3 -m http.server --directory _site 8080
+```
+
+The exported runs are pinned with SHA-256 hashes in `configs/static-site.yaml`.
+
 ## Current status
 
 The repository currently contains two separate academic data verticals:
@@ -11,7 +34,7 @@ The repository currently contains two separate academic data verticals:
 | Vertical | Purpose | Current interface |
 | --- | --- | --- |
 | **Home Credit** | Model-development evidence: feature construction, trials, validation, policy analysis, and the cached MLP challenger | FastAPI + static Plotly frontend |
-| **UCI Default of Credit Card Clients** | Reproducible baseline with Logistic Regression and LightGBM, threshold analysis, and anonymized what-if cases | FastAPI + static Plotly frontend; Streamlit fallback |
+| **UCI Default of Credit Card Clients** | Reproducible baseline with Logistic Regression and LightGBM, threshold analysis, and review-capacity comparison | FastAPI + static Plotly frontend; Streamlit fallback |
 
 The frontend keeps both projects separate. It reads local cached artifacts and does not train models, tune parameters, or open the final test while the application is running. The Home Credit final test is consumed only by the explicit pre-registered one-shot command described below.
 
@@ -37,7 +60,7 @@ Not production-ready or approved by this repository:
 
 - no production champion, promotion, rollback, or lending authorization;
 - no live retraining from the browser;
-- no MLflow persistence, Prefect orchestration, Evidently monitoring, Grafana dashboard, or cloud deployment as an operational system;
+- no MLflow persistence, Prefect orchestration, Evidently monitoring, Grafana dashboard, or cloud deployment as an operational system (the optional GitHub Pages site is static presentation only);
 - no fairness or real-world performance claim.
 
 ## Quick start
@@ -101,9 +124,9 @@ rendering state from being mixed. None of these modules trains a model or
 fetches a CDN asset.
 
 The Home Credit panel presents the cached model-development evidence and its
-optional Data Audit / EDA tab. The UCI panel presents the compact baseline and
-what-if simulator. Both are read-only in the browser and use only materialized
-artifacts.
+optional Data Audit / EDA tab. The UCI panel presents the compact baseline,
+threshold lab and review-capacity comparison. Both are read-only in the browser
+and use only materialized artifacts.
 
 The optional Data Audit / EDA tab is also cache-backed. Materialize it before
 opening the tab:
@@ -121,7 +144,9 @@ causal analysis, or a live computation.
 
 This is the original academic baseline. It uses the 19 frozen UCI variables and compares Logistic Regression with LightGBM. The final test remains closed unless explicitly finalized through the documented CLI.
 
-The UCI simulator supports public anonymized validation cases using the convention `UCI-VAL-####`. A user can change one, several, or all variables without being forced to edit unrelated fields.
+The page no longer includes the what-if simulator. The local API still offers
+`/api/examples` and `/api/predict` for public anonymized validation cases
+(`UCI-VAL-####`), and the Streamlit fallback keeps its prediction form.
 
 ## Reproducible model development
 

@@ -1,6 +1,9 @@
 # ADR-0035: Static portfolio hosting on GitHub Pages
 
-- Status: Proposed
+- Status: Accepted
+- Accepted: 2026-12-21, by the project owner's instruction to implement and
+  push ExecPlan 0052. The publication preconditions below still gate the
+  first public deploy.
 - Date: 2026-12-21
 - Scope: public, read-only presentation of cached academic evidence
 - Supersedes: nothing. Narrows, for presentation only, the "cloud deployment

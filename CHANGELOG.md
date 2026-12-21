@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- Added a static portfolio build for GitHub Pages: aggregate-only evidence
+  exported to `static-evidence/` from runs pinned in
+  `configs/static-site.yaml`, a standard-library site builder, contract and
+  sub-path smoke tests, `make static-evidence` / `make site`, and a Pages
+  workflow (ADR-0035, ExecPlan 0052).
+- Added a recruiter-facing hero and an "improvement journey" chapter that read
+  their figures from cached Home Credit evidence.
+- Removed the UCI what-if predictor from the web page; `/api/predict` remains
+  available in the local API.
+- Fixed final-test status reporting: it now comes from claim files, so UCI and
+  Home Credit payloads report `consumed` after the one-shot evaluations.
+  `/health` returns the per-dataset state.
+- Fixed run selection that depended on sorting hash-named directories.
+- Fixed the API quick start: the `api` extra now installs Plotly, which the
+  API needs to serve its local chart bundle.
+
 - Añadido estudio académico reproducible con cross-validation, calibración,
   threshold sweep, predicciones OOF y dos notebooks narrativos con Plotly.
 - Añadida interfaz opcional Streamlit con resultados académicos, tablas,

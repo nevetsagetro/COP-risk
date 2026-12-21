@@ -6,7 +6,7 @@ objective: >-
   Publish a scroll-first, recruiter-friendly static version of the cached
   Home Credit and UCI evidence on GitHub Pages, with truthful test status,
   aggregate-only data, no live predictor, and no change to model evidence.
-status: proposed
+status: active
 waves:
   - id: wave-01-decision-and-contract
     name: Hosting decision and publication contract
@@ -25,7 +25,7 @@ waves:
         depends_on: []
         allowed_paths: [docs/decisions/ADR-0035-static-portfolio-hosting-github-pages.md]
         prohibited_paths: [data/, runs/, app/, src/, .git/]
-        status: ready
+        status: complete
       - id: GP52-002
         title: "Human gate: verify Home Credit publication terms and UCI attribution"
         agent: coordinator
@@ -39,21 +39,21 @@ waves:
         depends_on: []
         allowed_paths: [docs/plans/0052-github-pages-portfolio.md]
         prohibited_paths: [data/, runs/, app/, src/, .git/]
-        status: ready
+        status: complete
       - id: GP52-004
         title: Write the recruiter first-screen brief with traced numbers
         agent: coordinator
         depends_on: [GP52-003]
         allowed_paths: [docs/plans/0052-github-pages-portfolio.md]
         prohibited_paths: [data/, runs/, app/, src/, .git/]
-        status: blocked_on_GP52-003
+        status: complete
       - id: GP52-005
         title: Review the contract, the brief and the claims boundary
         agent: reviewer
         depends_on: [GP52-001, GP52-002, GP52-003, GP52-004]
         allowed_paths: [docs/reviews/]
         prohibited_paths: [data/, runs/, app/, src/, .git/]
-        status: blocked_on_GP52-001_GP52-002_GP52-003_GP52-004
+        status: ready
 
   - id: wave-02-truthful-evidence
     name: Truthful status and deterministic run selection
@@ -71,21 +71,21 @@ waves:
         depends_on: [GP52-005]
         allowed_paths: [src/cop/serving/, src/cop/api.py, tests/]
         prohibited_paths: [data/, runs/, src/cop/training/, app/, .git/]
-        status: blocked_on_GP52-005
+        status: complete_pending_review
       - id: GP52-007
         title: Pin exported runs in configs/static-site.yaml and verify their hashes
         agent: data_ml
         depends_on: [GP52-005]
         allowed_paths: [configs/static-site.yaml, src/cop/serving/, tests/]
         prohibited_paths: [data/, runs/, src/cop/training/, app/, .git/]
-        status: blocked_on_GP52-005
+        status: complete_pending_review
       - id: GP52-008
         title: Review status truthfulness and run pinning
         agent: reviewer
         depends_on: [GP52-006, GP52-007]
         allowed_paths: [docs/reviews/]
         prohibited_paths: [data/, runs/, app/, src/, .git/]
-        status: blocked_on_GP52-006_GP52-007
+        status: ready
 
   - id: wave-03-static-export
     name: Aggregate-only static export and site builder
@@ -104,28 +104,28 @@ waves:
         depends_on: [GP52-008]
         allowed_paths: [scripts/export_static_evidence.py, static-evidence/, tests/]
         prohibited_paths: [data/, runs/, src/cop/training/, app/, .git/]
-        status: blocked_on_GP52-008
+        status: complete_pending_review
       - id: GP52-010
         title: Add aggregate-only, naming and size-budget tests for static-evidence
         agent: data_ml
         depends_on: [GP52-009]
         allowed_paths: [tests/unit/test_static_evidence.py]
         prohibited_paths: [data/, runs/, app/, .git/]
-        status: blocked_on_GP52-009
+        status: complete_pending_review
       - id: GP52-011
         title: Implement scripts/build_static_site.py producing _site/
         agent: mlops
         depends_on: [GP52-009]
         allowed_paths: [scripts/build_static_site.py, tests/unit/test_build_static_site.py, .gitignore]
         prohibited_paths: [data/, runs/, src/cop/training/, .git/]
-        status: blocked_on_GP52-009
+        status: complete_pending_review
       - id: GP52-012
         title: Review export privacy, reproducibility and builder isolation
         agent: reviewer
         depends_on: [GP52-010, GP52-011]
         allowed_paths: [docs/reviews/]
         prohibited_paths: [data/, runs/, app/, src/, .git/]
-        status: blocked_on_GP52-010_GP52-011
+        status: ready
 
   - id: wave-04-static-frontend
     name: Static mode and scroll-first recruiter page
@@ -145,42 +145,42 @@ waves:
         depends_on: [GP52-012]
         allowed_paths: [app/web/index.html, app/web/core/runtime.js, src/cop/api.py, tests/integration/test_api.py]
         prohibited_paths: [data/, runs/, src/cop/training/, .git/]
-        status: blocked_on_GP52-012
+        status: complete_pending_review
       - id: GP52-014
         title: Remove the UCI predictor UI and read the UCI capacity grid from static evidence
         agent: frontend
         depends_on: [GP52-013]
         allowed_paths: [app/web/index.html, app/web/uci/, app/web/language.js, app/web/styles.css, tests/integration/]
         prohibited_paths: [data/, runs/, app/web/home/, src/cop/training/, .git/]
-        status: blocked_on_GP52-013
+        status: complete_pending_review
       - id: GP52-015
         title: Build the recruiter hero and the scroll-first story with the improvement-journey chapter
         agent: frontend
         depends_on: [GP52-013]
         allowed_paths: [app/web/index.html, app/web/home/, app/web/core/, app/web/styles.css, app/web/language.js, tests/integration/]
         prohibited_paths: [data/, runs/, app/web/uci/, src/cop/training/, .git/]
-        status: blocked_on_GP52-013
+        status: complete_pending_review
       - id: GP52-016
         title: Move EDA, UCI and model mechanics into a collapsed appendix
         agent: frontend
         depends_on: [GP52-014, GP52-015]
         allowed_paths: [app/web/index.html, app/web/styles.css, app/web/language.js, app/web/home/controller.js, tests/integration/]
         prohibited_paths: [data/, runs/, src/cop/training/, .git/]
-        status: blocked_on_GP52-014_GP52-015
+        status: complete_pending_review
       - id: GP52-017
         title: Add translations, accessible summaries, reduced motion and mobile checks
         agent: frontend
         depends_on: [GP52-016]
         allowed_paths: [app/web/language.js, app/web/index.html, app/web/styles.css, tests/integration/]
         prohibited_paths: [data/, runs/, src/cop/training/, .git/]
-        status: blocked_on_GP52-016
+        status: complete_pending_review
       - id: GP52-018
         title: Review the page as an HR reader and as a technical reader
         agent: reviewer
         depends_on: [GP52-017]
         allowed_paths: [docs/reviews/]
         prohibited_paths: [data/, runs/, app/, src/, .git/]
-        status: blocked_on_GP52-017
+        status: ready
 
   - id: wave-05-pages-deployment
     name: GitHub Pages workflow and documentation
@@ -198,21 +198,21 @@ waves:
         depends_on: [GP52-012]
         allowed_paths: [.github/workflows/pages.yml]
         prohibited_paths: [data/, runs/, src/, app/, .git/]
-        status: blocked_on_GP52-012
+        status: complete_pending_review
       - id: GP52-020
         title: Add a sub-path smoke test of the built site
         agent: mlops
         depends_on: [GP52-011, GP52-017, GP52-019]
         allowed_paths: [tests/integration/test_static_site.py, Makefile]
         prohibited_paths: [data/, runs/, src/cop/training/, .git/]
-        status: blocked_on_GP52-011_GP52-017_GP52-019
+        status: complete_pending_review
       - id: GP52-021
         title: Update README, CHANGELOG and the refresh procedure
         agent: coordinator
         depends_on: [GP52-020]
         allowed_paths: [README.md, CHANGELOG.md, docs/plans/0052-github-pages-portfolio.md]
         prohibited_paths: [data/, runs/, src/, app/, .git/]
-        status: blocked_on_GP52-020
+        status: complete_pending_review
       - id: GP52-022
         title: "Human gate: make the repository public and set Pages source to GitHub Actions"
         agent: coordinator

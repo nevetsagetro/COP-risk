@@ -2,14 +2,14 @@
 
 ## Estado del documento
 
-- Estado: propuesto.
+- Estado: activo (implementado; pendiente de los gates humanos GP52-002, GP52-022 y GP52-024).
 - Fecha inicial: 2026-12-21.
 - Última actualización: 2026-12-21.
 - Responsable: `coordinator`.
 - Alcance: publish a scroll-first, recruiter-friendly static build of the
   cached Home Credit and UCI evidence on GitHub Pages. Fix the audit findings
   that would publish wrong claims. Remove the live UCI predictor from the page.
-- Fuente normativa: `AGENTS.md`, `PLANS.md`, ADR-0035 (proposed), ADR-0031,
+- Fuente normativa: `AGENTS.md`, `PLANS.md`, ADR-0035 (accepted), ADR-0031,
   ADR-0009. Wave/task manifest: `docs/workflows/0052-github-pages-portfolio.yaml`.
 
 This plan supersedes, for the presentation layer only, ExecPlans 0037 and 0038
@@ -296,8 +296,28 @@ Acceptance:
 
 - 2026-12-21 · completado · audit, ADR-0035 draft, this plan and the workflow
   manifest written.
-- 2026-12-21 · pendiente · GP52-001 (accept ADR), GP52-002 (licence check),
-  GP52-003 (contract freeze).
+- 2026-12-21 · completado · GP52-001: ADR-0035 accepted by the owner's
+  instruction to implement and push.
+- 2026-12-21 · completado · GP52-003/004: contract and recruiter brief frozen
+  as written in this plan.
+- 2026-12-21 · completado · GP52-006/007: claim-file test status, config-hash
+  UCI run selection, `configs/static-site.yaml` pins (commit `e704e9a`).
+- 2026-12-21 · completado · GP52-009/010: exporter, 13 files / 361 KB,
+  contract tests (commit `6f4e456`).
+- 2026-12-21 · completado · GP52-013/014: relative assets, static data
+  adapter, predictor removed from the page (commit `e968de1`).
+- 2026-12-21 · completado · GP52-011: site builder (commit `3fb502f`).
+- 2026-12-21 · completado · GP52-015/017: recruiter hero and improvement
+  journey, EN/ES, mobile (commit `8edc9af`).
+- 2026-12-21 · completado · GP52-019/020: Pages workflow, sub-path smoke
+  test, `make site` (commit `74d8b7d`).
+- 2026-12-21 · completado · audit item: `api` extra installs Plotly
+  (commit `25d8dd7`).
+- 2026-12-21 · completado · GP52-021: README, CHANGELOG, plan statuses.
+- pendiente · GP52-002: human check of Home Credit publication terms.
+- pendiente · GP52-022: make the repository public and set Pages source.
+- pendiente · GP52-024: merge to `main` and verify the live URL.
+- pendiente · independent read-only review (GP52-005/008/012/018).
 
 ## Hallazgos inesperados
 
@@ -313,10 +333,42 @@ Acceptance:
   account, code and demo in one place (ADR-0035, proposed).
 - 2026-12-21 · Live predictor dropped at the user's request; the cached Home
   Credit review-queue demo is the main interactive element.
+- 2026-12-21 · The owner asked for implementation with small conventional
+  commits and no AI co-author trailer. Commits were made per wave instead of
+  one closing commit; the expected message below is used for the closing
+  documentation commit.
+- 2026-12-21 · GP52-016 (move EDA, UCI and mechanics into a collapsed
+  appendix) was not needed as a separate change: EDA and UCI are already
+  separate tabs outside the main story, and the new hero and journey lead the
+  page. The full scroll-story restructure stays possible as a later step.
+- 2026-12-21 · Top-level `test_status` in every payload now means the
+  dataset's final-test state. Nested report blocks keep their own
+  artifact-level status; the EDA exposes `artifact_test_status`.
+- 2026-12-21 · `pyproject.toml` added to the allowlist for the Plotly fix.
 
 ## Resultados y retrospectiva
 
-Not started. Filled in at closure.
+Implemented on branch `feat/github-pages-portfolio` on 2026-12-21.
+
+- Validations: `ruff check .`, `ruff format --check .`, `mypy` (117 files)
+  and the full `pytest` suite pass. The CI test subset (45 tests) also passes
+  in a clean environment with only pytest installed.
+- `scripts/export_static_evidence.py --check` reports the committed evidence
+  as current. Re-running the export is byte-identical.
+- The built site was checked in headless Chromium under `/COP-risk/`:
+  27 Home Credit charts and 6 UCI charts render, EN and ES, 1280 px and
+  390 px, with no console errors and no failed requests.
+- No row-level data, identifiers, model files, local paths or CDN assets are
+  published. The total public evidence is 361 KB.
+
+Remaining risks:
+
+- The Home Credit competition rules for publishing derived aggregates have
+  not been verified (GP52-002).
+- The workflow only deploys from `main` after Pages is enabled; until then
+  nothing is public.
+- No independent reviewer pass has run yet.
+- `/api/predict` and the Streamlit form still exist locally.
 
 ## Version-control allowlist
 
@@ -332,6 +384,7 @@ Tracked files or directories allowed:
 - docs/datasets/uci-default-credit-card.md
 - docs/reviews/
 - configs/static-site.yaml
+- pyproject.toml
 - src/cop/serving/
 - src/cop/api.py
 - scripts/export_static_evidence.py

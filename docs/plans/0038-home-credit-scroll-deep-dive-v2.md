@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-- Estado: activo.
+- Estado: supersedido por `docs/plans/0052-github-pages-portfolio.md` (capa de presentación).
 - Fecha inicial: 2026-10-25.
 - Última actualización: 2026-10-25.
 - Responsable: `coordinator`.
