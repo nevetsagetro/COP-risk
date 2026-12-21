@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-- Estado: activo (implementado; pendiente de los gates humanos GP52-002, GP52-022 y GP52-024).
+- Estado: activo (desplegado en https://nevetsagetro.github.io/COP-risk/; pendiente GP52-002 y la revisión independiente).
 - Fecha inicial: 2026-12-21.
 - Última actualización: 2026-12-21.
 - Responsable: `coordinator`.
@@ -315,8 +315,13 @@ Acceptance:
   (commit `fbd2119`).
 - 2026-12-21 · completado · GP52-021: README, CHANGELOG, plan statuses.
 - pendiente · GP52-002: human check of Home Credit publication terms.
-- pendiente · GP52-022: make the repository public and set Pages source.
-- pendiente · GP52-024: merge to `main` and verify the live URL.
+- 2026-12-21 · completado · GP52-022: repository public; Pages source set
+  to GitHub Actions by the owner.
+- 2026-12-21 · completado · GP52-024: `main` fast-forwarded to `2807dcb` with
+  the owner's approval. The first deploy was overwritten by the branch-based
+  Jekyll build until the source was switched. The manual workflow run then
+  deployed the site, checked live in headless Chromium: 27 Home Credit and
+  6 UCI charts, no errors, no failed requests.
 - pendiente · independent read-only review (GP52-005/008/012/018).
 
 ## Hallazgos inesperados
@@ -365,8 +370,8 @@ Remaining risks:
 
 - The Home Credit competition rules for publishing derived aggregates have
   not been verified (GP52-002).
-- The workflow only deploys from `main` after Pages is enabled; until then
-  nothing is public.
+- The site went public before GP52-002 (Home Credit terms) was verified. It
+  publishes aggregates only, but the check is still owed.
 - No independent reviewer pass has run yet.
 - `/api/predict` and the Streamlit form still exist locally.
 

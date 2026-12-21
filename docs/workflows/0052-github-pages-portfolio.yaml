@@ -219,7 +219,7 @@ waves:
         depends_on: [GP52-002]
         allowed_paths: [docs/plans/0052-github-pages-portfolio.md]
         prohibited_paths: [data/, runs/, src/, app/, .git/]
-        status: blocked_on_GP52-002
+        status: complete
 
   - id: wave-06-closure
     name: Validation, closure and first deploy
@@ -244,4 +244,4 @@ waves:
         depends_on: [GP52-023]
         allowed_paths: [docs/plans/0052-github-pages-portfolio.md, docs/reviews/]
         prohibited_paths: [data/, runs/, src/, app/]
-        status: blocked_on_GP52-023
+        status: complete
