@@ -1166,3 +1166,9 @@ main:focus { outline:none; }
 @media (prefers-reduced-motion: reduce) {
   .scenario-bar-fill { transition:none; }
 }
+
+/* ---- Footer data sources ---- */
+footer p { margin:0; max-width:none; }
+.footer-sources { margin-top:var(--space-2); font-size:var(--text-xs); }
+.footer-sources a { color:var(--color-text-secondary); text-decoration:underline; text-underline-offset:2px; }
+.footer-sources a:hover { color:var(--color-primary); }

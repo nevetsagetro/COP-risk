@@ -7,6 +7,16 @@ official archive is present locally under `data/raw/home-credit/` and passes
 the structural inventory, but the application tables do not expose an
 application timestamp. A temporal split is therefore out of scope.
 
+## Source and publication terms
+
+- Source: Home Credit Default Risk, Kaggle competition:
+  <https://www.kaggle.com/competitions/home-credit-default-risk> ([data](https://www.kaggle.com/competitions/home-credit-default-risk/data), [rules](https://www.kaggle.com/competitions/home-credit-default-risk/rules)).
+- Publication terms: on 2026-12-21 the project owner reviewed the
+  competition terms and confirmed that publishing derived aggregate evidence
+  is allowed (GP52-002). The static portfolio publishes aggregates only: no
+  row-level data, identifiers or raw files. The raw archive stays local under
+  `data/raw/home-credit/` and is never committed or redistributed.
+
 ## What is implemented
 
 Run the offline inspector with:
@@ -33,7 +43,8 @@ against the applicable source rules before acceptance.
 
 ## Pending evidence
 
-- provenance, version, hashes, license, and competition rules;
+- provenance, version and hashes (competition terms for aggregate
+  publication were confirmed by the owner, see above);
 - target and prediction horizon;
 - decision-time snapshot and feature availability windows;
 - entity joins and cardinality checks;

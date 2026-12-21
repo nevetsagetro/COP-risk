@@ -33,6 +33,7 @@
       siteNav: {overview: "Overview", performance: "Model performance", demo: "Interactive demo", methodology: "Methodology"},
       skipLink: "Skip to content",
       builtWith: "Built with",
+      dataSources: "Data sources",
       methods: "Methods",
       methodNames: ["Leakage-safe validation", "Calibration"],
       deepDiveTitle: "Technical deep dive",
@@ -78,6 +79,7 @@
       siteNav: {overview: "Resumen", performance: "Rendimiento del modelo", demo: "Demo interactiva", methodology: "Metodología"},
       skipLink: "Saltar al contenido",
       builtWith: "Hecho con",
+      dataSources: "Fuentes de datos",
       methods: "Métodos",
       methodNames: ["Validación sin fugas de datos", "Calibración"],
       deepDiveTitle: "Análisis técnico en profundidad",
@@ -172,6 +174,7 @@
     document.querySelectorAll("[data-site-nav]").forEach(link => { link.textContent = copy.siteNav[link.dataset.siteNav] || link.textContent; });
     text(".skip-link", copy.skipLink);
     text("[data-stack-label=\"tech\"]", copy.builtWith);
+    text("[data-footer-label]", copy.dataSources);
     text("[data-stack-label=\"methods\"]", copy.methods);
     document.querySelectorAll("[data-method-name]").forEach(element => { element.textContent = copy.methodNames[Number(element.dataset.methodName)] || element.textContent; });
     text("#home-deep-dive > summary .eyebrow", copy.deepDiveEyebrow);

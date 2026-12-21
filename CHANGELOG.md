@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Recorded the owner's confirmation (2026-12-21) that the Home Credit
+  competition terms allow publishing derived aggregates, closing GP52-002.
+  Linked the Kaggle source in the dataset doc and README. The site footer now
+  links both data sources (Home Credit on Kaggle, UCI under CC BY 4.0) in
+  English and Spanish.
+
 - Added a "Current scenario" panel beside the demo introduction (52/48 grid,
   40px gap; stacked above the process diagram under 900px). It shows the
   selected model and the number of applications for review, with a capacity

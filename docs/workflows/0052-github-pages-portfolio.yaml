@@ -32,7 +32,7 @@ waves:
         depends_on: []
         allowed_paths: [docs/datasets/home-credit-candidate.md, docs/datasets/uci-default-credit-card.md]
         prohibited_paths: [data/, runs/, app/, src/, .git/]
-        status: ready
+        status: complete
       - id: GP52-003
         title: Define the static evidence contract (payloads, field allowlist, size budget, file names)
         agent: coordinator

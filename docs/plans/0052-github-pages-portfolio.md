@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-- Estado: activo (desplegado en https://nevetsagetro.github.io/COP-risk/; pendiente GP52-002 y la revisión independiente).
+- Estado: activo (desplegado en https://nevetsagetro.github.io/COP-risk/; pendiente la revisión independiente).
 - Fecha inicial: 2026-12-21.
 - Última actualización: 2026-12-21.
 - Responsable: `coordinator`.
@@ -314,7 +314,9 @@ Acceptance:
 - 2026-12-21 · completado · audit item: `api` extra installs Plotly
   (commit `fbd2119`).
 - 2026-12-21 · completado · GP52-021: README, CHANGELOG, plan statuses.
-- pendiente · GP52-002: human check of Home Credit publication terms.
+- 2026-12-21 · completado · GP52-002: the owner confirmed that the Home
+  Credit competition terms allow publishing derived aggregates. Source link
+  (https://www.kaggle.com/competitions/home-credit-default-risk) added to the dataset doc, README and site footer.
 - 2026-12-21 · completado · GP52-022: repository public; Pages source set
   to GitHub Actions by the owner.
 - 2026-12-21 · completado · GP52-024: `main` fast-forwarded to `2807dcb` with
@@ -368,10 +370,8 @@ Implemented on branch `feat/github-pages-portfolio` on 2026-12-21.
 
 Remaining risks:
 
-- The Home Credit competition rules for publishing derived aggregates have
-  not been verified (GP52-002).
-- The site went public before GP52-002 (Home Credit terms) was verified. It
-  publishes aggregates only, but the check is still owed.
+- GP52-002 was closed by the owner's confirmation after the site went
+  public. The site publishes aggregates only.
 - No independent reviewer pass has run yet.
 - `/api/predict` and the Streamlit form still exist locally.
 

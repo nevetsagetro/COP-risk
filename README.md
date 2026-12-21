@@ -33,7 +33,7 @@ Built and tested end to end on public data, with leakage-safe validation and a s
 
 | | |
 | --- | --- |
-| **Problem** | Rank 307,511 public Home Credit applications by default risk (8.1% defaults) |
+| **Problem** | Rank 307,511 public [Home Credit](https://www.kaggle.com/competitions/home-credit-default-risk) applications by default risk (8.1% defaults) |
 | **Result** | Reviewing the top 10% of the queue finds **3.7× more defaults** than random picks (29.9% vs 8.1%, validation) |
 | **Final test** | LightGBM, evaluated **once** on a held-out set after every choice was frozen: **ROC-AUC 0.775**, Average Precision 26.8% |
 | **Delivery** | Static portfolio on GitHub Pages built from hash-pinned, aggregate-only evidence, plus a read-only FastAPI service for local use |
@@ -142,7 +142,7 @@ final test, see the **[reproducibility guide](docs/reproducibility.md)**.
 | --- | --- |
 | [Reproducibility guide](docs/reproducibility.md) | Commands, evidence chain, compute guard |
 | [Evaluation protocol](docs/evaluation-protocol.md) | Split and evaluation rules |
-| [Home Credit data contract](docs/datasets/home-credit-candidate.md) | Dataset provenance and boundaries |
+| [Home Credit data contract](docs/datasets/home-credit-candidate.md) | Dataset provenance and boundaries ([Kaggle source](https://www.kaggle.com/competitions/home-credit-default-risk)) |
 | [UCI model card](docs/model-card-uci-baseline.md) | Reference baseline model card |
 | [Architecture decisions](docs/decisions/) | Accepted ADRs |
 | [AGENTS.md](AGENTS.md) | Repository rules and accepted technical decisions |
