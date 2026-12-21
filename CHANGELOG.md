@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+- Refined the top-10% markers in the risk animation. Each selected dot is a
+  6-unit dot inside an 8.75-unit white-filled ring (1.5 stroke), with the ring
+  drawn beneath. Spacing is 26 × 26 units, so neighbouring rings keep a gap of
+  7 units: at least 5px at every layout from 1024px up, scaled down on phones.
+  Rings fade in over 300ms, the emphasis pulse is smaller, and the selection
+  region pads every ring by 8 units. The hero reserves the animation's height
+  before it mounts: no layout shift over a full cycle.
+- Step 04, "Inspect the evidence", is now permanently visible: three columns
+  (model selection, validation evidence, human responsibility) and a
+  limitations panel replace the six accordions. All previous content is kept.
+  The column links open the matching deep-dive chapter.
+- Added one local icon system (`shared/icons.js`): 18 Lucide interface icons
+  (ISC) and 7 Simple Icons brand logos (CC0), vendored as SVG paths with no
+  runtime requests. Decorative icons are `aria-hidden`.
+  - Applied to the hero CTAs (including a GitHub button with the Invertocat
+    logo), the disclaimer, the demo flow, the step titles and the animation
+    controls (36px).
+  - "Built with" shows brand logos where Simple Icons has one; LightGBM,
+    XGBoost, CatBoost and Optuna stay as text. The methods are on their own
+    row.
+- Updated the colour tokens: primary #2563EB, text #101828 / #475467 /
+  #667085. Charts and the favicon follow.
+
 - Added a favicon: an SVG mark of three slate bars and one blue top-risk bar,
   with a PNG touch icon. The page also gets a meta description and theme
   colour. The asset route and static builder now serve `.svg` and `.png`.

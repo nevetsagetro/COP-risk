@@ -141,17 +141,17 @@ def test_health_and_static_frontend() -> None:
     assert "assets/core/chart-lifecycle.js?v=core-5" in frontend.text
     assert "assets/home/chart-lifecycle.js?v=home-3" in frontend.text
     assert "assets/uci/chart-lifecycle.js?v=uci-3" in frontend.text
-    assert "assets/core/presentation.js?v=core-5" in frontend.text
+    assert "assets/core/presentation.js?v=core-6" in frontend.text
     assert "assets/core/runtime.js?v=core-3" in frontend.text
-    assert "assets/shared/model-lab.js?v=shared-4" in frontend.text
-    assert "assets/uci/controller.js?v=uci-4" in frontend.text
+    assert "assets/shared/model-lab.js?v=shared-5" in frontend.text
+    assert "assets/uci/controller.js?v=uci-5" in frontend.text
     assert "assets/home/overview.js?v=home-2" in frontend.text
-    assert "assets/home/eda.js?v=home-3" in frontend.text
-    assert "assets/home/academic.js?v=home-25" in frontend.text
+    assert "assets/home/eda.js?v=home-4" in frontend.text
+    assert "assets/home/academic.js?v=home-26" in frontend.text
     assert "How to read the trade-off" in frontend.text
     assert 'id="home-policy-feasibility"' in frontend.text
     assert "assets/home/controller.js?v=home-7" in frontend.text
-    assert 'href="assets/styles.css?v=design-system-2"' in frontend.text
+    assert 'href="assets/styles.css?v=design-system-3"' in frontend.text
     assert 'class="model-contract-flow"' in frontend.text
     assert "TARGET probability" in frontend.text
     assert 'id="roc-chart" class="chart uci-chart chart-wide"' in frontend.text
@@ -162,7 +162,7 @@ def test_health_and_static_frontend() -> None:
     assert 'id="tab-uci" class="dataset-tab-panel"' in frontend.text
     assert 'id="home-iteration-result"' in frontend.text
     assert 'class="lab-conclusion iteration-results"' in frontend.text
-    assert "assets/language.js?v=toggle-9" in frontend.text
+    assert "assets/language.js?v=toggle-10" in frontend.text
     app_script = request("GET", "/assets/app.js?v=model-lab-5")
     assert app_script.status_code == 200
     plotly_layout = request("GET", "/assets/core/plotly-layout.js?v=core-7")
@@ -189,7 +189,7 @@ def test_health_and_static_frontend() -> None:
     runtime = request("GET", "/assets/core/runtime.js?v=core-2")
     assert runtime.status_code == 200
     assert "CopRuntime" in runtime.text
-    model_lab = request("GET", "/assets/shared/model-lab.js?v=shared-4")
+    model_lab = request("GET", "/assets/shared/model-lab.js?v=shared-5")
     assert model_lab.status_code == 200
     assert "CopModelLab" in model_lab.text
     assert 'querySelector("#journey-decision")' not in model_lab.text
@@ -215,7 +215,7 @@ def test_health_and_static_frontend() -> None:
         in uci_controller.text
     )
     assert "const resizeUciCharts" in uci_controller.text
-    home_eda = request("GET", "/assets/home/eda.js?v=home-3")
+    home_eda = request("GET", "/assets/home/eda.js?v=home-4")
     assert "function loadHomeEda()" in home_eda.text
     assert (
         "status.textContent = `UCI evidence unavailable: ${error.message}`"
@@ -277,7 +277,7 @@ def test_health_and_static_frontend() -> None:
         in home_academic.text
     )
     assert "assets/app.js?v=frontend-modular-5" in frontend.text
-    assert 'href="assets/styles.css?v=design-system-2"' in frontend.text
+    assert 'href="assets/styles.css?v=design-system-3"' in frontend.text
     assert "data-home-view-jump" in home_eda.text
     assert "Seven questions, one visual journey" not in frontend.text
     language_script = request("GET", "/assets/language.js?v=toggle-3")
@@ -645,12 +645,12 @@ def test_recruiter_hero_and_improvement_journey_are_served() -> None:
     assert 'data-kpi="lift"' in frontend.text
     assert 'href="https://github.com/nevetsagetro/COP-risk"' in frontend.text
     assert 'id="home-journey"' in frontend.text
-    assert "assets/home/journey.js?v=home-2" in frontend.text
+    assert "assets/home/journey.js?v=home-3" in frontend.text
     assert frontend.text.index("assets/home/journey.js") < frontend.text.index(
         "assets/home/controller.js"
     )
 
-    journey = request("GET", "/assets/home/journey.js?v=home-2")
+    journey = request("GET", "/assets/home/journey.js?v=home-3")
     assert journey.status_code == 200
     assert "CopHomeJourney" in journey.text
     assert "fetch(" not in journey.text
@@ -683,9 +683,9 @@ def test_home_page_leads_with_journey_and_collapses_the_deep_dive() -> None:
     controller = request("GET", "/assets/home/controller.js?v=home-7").text
     assert "function setupDeepDive()" in controller
     assert "CopHomeDemo.useCurrentPolicy(academic)" in controller
-    demo_script = request("GET", "/assets/home/demo.js?v=home-1").text
+    demo_script = request("GET", "/assets/home/demo.js?v=home-2").text
     assert "v6_tuning_improvement?.decision_quality?.models" in demo_script
-    language = request("GET", "/assets/language.js?v=toggle-9").text
+    language = request("GET", "/assets/language.js?v=toggle-10").text
     assert "closed by default" not in language
 
 
@@ -703,12 +703,12 @@ def test_site_header_links_every_story_section() -> None:
     controller = request("GET", "/assets/home/controller.js?v=home-7").text
     assert "function revealTarget(target)" in controller
     assert "function setupSiteNav()" in controller
-    language = request("GET", "/assets/language.js?v=toggle-9").text
+    language = request("GET", "/assets/language.js?v=toggle-10").text
     assert '"Rendimiento del modelo"' in language
 
 
 def test_stylesheet_uses_design_tokens() -> None:
-    css = request("GET", "/assets/styles.css?v=design-system-2").text
+    css = request("GET", "/assets/styles.css?v=design-system-3").text
     root, rules = css.split("\n}\n", 1)
     for token in (
         "--color-primary:",
@@ -739,29 +739,30 @@ def test_hero_has_animation_kpis_and_dataset_aware_impact_panel() -> None:
     grid = hero[hero.index('class="hero-grid"') : hero.index('class="hero-kpis"')]
     assert 'class="hero-main"' in grid
     assert 'id="risk-distribution"' in grid
-    assert 'class="skill-chips"' in grid
+    assert 'class="stack"' in grid
     # KPIs and the 1,000-reviews panel span the full width below both columns.
     assert hero.index('class="hero-kpis"') < hero.index('id="impact-panel"')
     assert 'href="#home-demo"' in hero
 
     for asset in (
-        "shared/components.js?v=shared-1",
-        "shared/review-impact.js?v=shared-1",
-        "shared/risk-distribution.js?v=shared-1",
-        "home/demo.js?v=home-1",
+        "shared/icons.js?v=icons-1",
+        "shared/components.js?v=shared-2",
+        "shared/review-impact.js?v=shared-2",
+        "shared/risk-distribution.js?v=shared-2",
+        "home/demo.js?v=home-2",
     ):
         assert f"assets/{asset}" in page
         assert request("GET", f"/assets/{asset}").status_code == 200
 
-    impact = request("GET", "/assets/shared/review-impact.js?v=shared-1").text
+    impact = request("GET", "/assets/shared/review-impact.js?v=shared-2").text
     assert "cop-dataset-change" in impact
     assert "/api/policy-capacity?capacity=0.10" in impact
-    uci = request("GET", "/assets/uci/controller.js?v=uci-4").text
+    uci = request("GET", "/assets/uci/controller.js?v=uci-5").text
     assert 'new CustomEvent("cop-dataset-change"' in uci
 
 
 def test_risk_distribution_animation_is_illustrative_and_selects_ten() -> None:
-    script = request("GET", "/assets/shared/risk-distribution.js?v=shared-1").text
+    script = request("GET", "/assets/shared/risk-distribution.js?v=shared-2").text
     assert "class RiskDistributionAnimation" in script
     assert "const COUNT = 100;" in script
     assert "const SELECTED = 10;" in script
@@ -793,27 +794,71 @@ def test_guided_demo_has_four_steps_and_keeps_evidence_controls() -> None:
     controls = ("model", "capacity", "queue-cells", "impact")
     for control in (f"home-demo-{name}" for name in controls):
         assert f'id="{control}"' in demo
-    topics = ("final", "source", "validation", "tradeoff", "human", "limits")
-    for topic in (f"{name}Title" for name in topics):
-        assert f'data-demo-text="{topic}"' in demo
-    assert 'class="demo-limit"' in demo  # essential limitation stays visible
-    script = request("GET", "/assets/home/demo.js?v=home-1").text
+    # Step 04 evidence is permanently visible: three columns, no accordions.
+    assert "<details" not in demo
+    for column in ("model", "validation", "human"):
+        assert f'aria-labelledby="evidence-{column}-title"' in demo
+        assert f'data-demo-text="{column}Heading"' in demo
+    for value in ("final", "source", "tradeoff", "ev-model", "ev-method", "ev-human"):
+        assert f'id="home-demo-{value}"' in demo
+    assert 'class="evidence-limits"' in demo  # limitations stay visible
+    assert 'data-demo-text="limitsBody"' in demo
+    for target in ("models", "validation", "conclusion"):
+        assert f'href="#home-chapter-{target}"' in demo
+    script = request("GET", "/assets/home/demo.js?v=home-2").text
     assert "¿Dónde debería mirar primero un equipo de revisión?" in script
     assert "fetch(" not in script
 
 
 def test_favicon_and_touch_icon_are_served() -> None:
     page = request("GET", "/").text
-    assert 'rel="icon" href="assets/favicon.svg?v=brand-1" type="image/svg+xml"' in page
-    assert 'rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=brand-1"' in page
+    assert 'rel="icon" href="assets/favicon.svg?v=brand-2" type="image/svg+xml"' in page
+    assert 'rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=brand-2"' in page
     assert '<meta name="description"' in page
 
-    icon = request("GET", "/assets/favicon.svg?v=brand-1")
+    icon = request("GET", "/assets/favicon.svg?v=brand-2")
     assert icon.status_code == 200
     assert icon.headers["content-type"].startswith("image/svg+xml")
     assert icon.text.lstrip().startswith("<svg")
 
-    touch = request("GET", "/assets/apple-touch-icon.png?v=brand-1")
+    touch = request("GET", "/assets/apple-touch-icon.png?v=brand-2")
     assert touch.status_code == 200
     assert touch.headers["content-type"] == "image/png"
     assert touch.content.startswith(b"\x89PNG\r\n\x1a\n")
+
+
+def test_icon_system_is_local_and_complete() -> None:
+    """Icons are vendored SVG paths: no runtime fetches, every slot resolvable."""
+    script = request("GET", "/assets/shared/icons.js?v=icons-1").text
+    assert "lucide" in script.lower() and "Simple Icons" in script
+    code = script.split("*/", 1)[1].replace("http://www.w3.org/2000/svg", "")
+    assert "fetch(" not in code and "http" not in code  # no runtime requests
+    page = request("GET", "/").text
+    lucide = set(re.findall(r'data-icon="([a-z-]+)"', page))
+    brands = set(re.findall(r'data-brand="([a-z]+)"', page))
+    for name in lucide:
+        assert f'"{name}":' in script, name
+    for name in brands:
+        assert f'"{name}": {{title:' in script, name
+    assert {"github", "python", "pytorch", "fastapi", "plotly"} <= brands
+    hero = page[page.index('class="hero-actions"') : page.index('class="warning"')]
+    assert 'data-brand="github"' in hero and 'data-icon="external-link"' in hero
+    assert 'data-icon="play"' in hero and 'data-icon="arrow-right"' in hero
+
+
+def test_selected_ring_geometry_keeps_rings_apart() -> None:
+    script = request("GET", "/assets/shared/risk-distribution.js?v=shared-2").text
+
+    def constant(name: str) -> float:
+        match = re.search(rf"const {name} = ([0-9.]+);", script)
+        assert match, name
+        return float(match.group(1))
+
+    outer = constant("RING_RADIUS") + constant("RING_STROKE") / 2
+    assert constant("RING_RADIUS") == 8.75 and constant("DOT_RADIUS") == 6
+    assert constant("PITCH_X") == 26 and constant("PITCH_Y") >= 24
+    # 7 units keeps a visible gap of at least 5px down to a 0.75x render scale.
+    assert constant("PITCH_Y") - 2 * outer >= 7
+    assert constant("PITCH_X") - 2 * outer >= 7
+    # Rings are drawn beneath the dots so each dot sits inside its ring.
+    assert script.index('class="rda-rings"') < script.index('class="rda-dots"')

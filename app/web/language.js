@@ -33,6 +33,8 @@
       siteNav: {overview: "Overview", performance: "Model performance", demo: "Interactive demo", methodology: "Methodology"},
       skipLink: "Skip to content",
       builtWith: "Built with",
+      methods: "Methods",
+      methodNames: ["Leakage-safe validation", "Calibration"],
       deepDiveTitle: "Technical deep dive",
       deepDiveLead: "Data contract, splits, feature construction, tuning, neural challenger, validation, calibration, review policy and model mechanics",
       thresholdTitle: "What did the reference threshold trade off?",
@@ -76,6 +78,8 @@
       siteNav: {overview: "Resumen", performance: "Rendimiento del modelo", demo: "Demo interactiva", methodology: "Metodología"},
       skipLink: "Saltar al contenido",
       builtWith: "Hecho con",
+      methods: "Métodos",
+      methodNames: ["Validación sin fugas de datos", "Calibración"],
       deepDiveTitle: "Análisis técnico en profundidad",
       deepDiveLead: "Contrato de datos, splits, construcción de features, tuning, challenger neuronal, validación, calibración, política de revisión y mecánica de los modelos",
       thresholdTitle: "¿Qué intercambiaba el threshold de referencia?",
@@ -118,7 +122,7 @@
       toggle.setAttribute("aria-label", copy.toggleLabel);
     }
     text(".hero-copy", copy.heroCopy);
-    text(".warning", copy.warning);
+    text(".warning-text", copy.warning);
     document.querySelectorAll(".story-card").forEach((card, index) => {
       const title = card.querySelector("h2");
       if (title) title.textContent = copy.stories[index][0];
@@ -167,9 +171,11 @@
     text("#threshold-panel h2", copy.thresholdTitle);
     document.querySelectorAll("[data-site-nav]").forEach(link => { link.textContent = copy.siteNav[link.dataset.siteNav] || link.textContent; });
     text(".skip-link", copy.skipLink);
-    document.querySelector(".skill-chips")?.setAttribute("data-label", copy.builtWith);
+    text("[data-stack-label=\"tech\"]", copy.builtWith);
+    text("[data-stack-label=\"methods\"]", copy.methods);
+    document.querySelectorAll("[data-method-name]").forEach(element => { element.textContent = copy.methodNames[Number(element.dataset.methodName)] || element.textContent; });
     text("#home-deep-dive > summary .eyebrow", copy.deepDiveEyebrow);
-    text("#home-deep-dive > summary b", copy.deepDiveTitle);
+    text("#home-deep-dive .deep-dive-title", copy.deepDiveTitle);
     text("#home-deep-dive > summary small", copy.deepDiveLead);
     text("#journey-panel .eyebrow", copy.journeyEyebrow);
     text("#journey-panel h2", copy.journeyTitle);

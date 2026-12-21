@@ -21,7 +21,7 @@
       heroTitle: "Credit-risk scoring, built and tested end to end",
       ctaStory: "See how the model improved",
       ctaDemo: "Try the interactive demo",
-      ctaCode: "View the code on GitHub",
+      ctaCode: "View on GitHub",
       journeyEyebrow: "THE IMPROVEMENT JOURNEY",
       journeyTitle: "How much did each round of work improve the model?"
     },
@@ -43,7 +43,7 @@
       heroTitle: "Scoring de riesgo de crédito, construido y evaluado de principio a fin",
       ctaStory: "Ver cómo mejoró el modelo",
       ctaDemo: "Probar la demo interactiva",
-      ctaCode: "Ver el código en GitHub",
+      ctaCode: "Ver en GitHub",
       journeyEyebrow: "EL RECORRIDO DE MEJORA",
       journeyTitle: "¿Cuánto mejoró el modelo cada ronda de trabajo?"
     }
@@ -88,9 +88,10 @@
     const setText = (selector, value) => { const element = document.querySelector(selector); if (element) element.textContent = value; };
     setText(".hero > .eyebrow", text.heroEyebrow);
     setText(".hero h1", text.heroTitle);
-    setText('.hero-actions a[href="#home-journey"]', text.ctaStory);
-    setText('.hero-actions a[data-hero-cta="demo"]', text.ctaDemo);
-    setText('.hero-actions a[href^="https://github.com/"]', text.ctaCode);
+    // Only the text spans change, so the CTA icons stay in place.
+    setText('.hero-actions [data-cta-text="story"]', text.ctaStory);
+    setText('.hero-actions [data-cta-text="demo"]', text.ctaDemo);
+    setText('.hero-actions [data-cta-text="code"]', text.ctaCode);
     setText("#home-journey > .eyebrow", text.journeyEyebrow);
     setText("#home-journey-title", text.journeyTitle);
     set("lift", `${number(summary.lift, 1)}×`, text.lift);
@@ -123,7 +124,7 @@
       ? text.verdict(gains, summary.conclusive, number(finalTest.roc_auc, 3), number(finalTest.average_precision, 3))
       : "";
     if (!window.Plotly) return;
-    const colors = ["#94a3b8", "#93c5fd", "#60a5fa", "#155eef"];
+    const colors = ["#94a3b8", "#93c5fd", "#60a5fa", "#2563eb"];
     Plotly.react(chart, [
       {type: "bar", x: text.stepLabels, y: values, marker: {color: colors}, text: values.map((value, index) => index ? `${value}<br><span style="font-size:12px">+${gains[index - 1]}</span>` : `${value}`), textposition: "outside", cliponaxis: false, hovertemplate: `%{y} ${text.perThousand}<extra></extra>`, name: ""},
     ], {

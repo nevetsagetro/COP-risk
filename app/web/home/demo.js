@@ -43,23 +43,43 @@
       splitNote: "Validation results. The final test is reported separately in step 04.",
       unavailable: "No cached result exists for this model and capacity.",
       step4Title: "Inspect the evidence",
-      step4Lead: "Supporting details, with links to the full methodology.",
-      limit: "Static academic benchmark on public data. It does not approve or reject credit, and these results are not a forecast or a claim of financial savings.",
-      finalTitle: "Final model candidate",
-      finalBody: (model, ap, auc) => `${model} was selected on train cross-validation and validation, then scored once on the untouched final test: Average Precision ${ap}, ROC-AUC ${auc}. This one-shot test is separate from the validation results above.`,
+      step4Lead: "Understand how these results were obtained and what they mean.",
+      modelHeading: "Model selection",
+      validationHeading: "Validation evidence",
+      humanHeading: "Human responsibility",
+      selectedModelLabel: "Selected model",
+      familyLabel: "Model family",
+      generationLabel: "Model generation",
+      performanceLabel: "Performance in this scenario",
+      modelLink: "Model methodology",
+      datasetLabel: "Dataset",
+      splitLabel: "Validation vs final test",
+      capacityEvidenceLabel: "Review capacity",
+      validationLink: "Validation methodology",
+      purposeLabel: "Purpose of the ranking",
+      modelLimitsLabel: "Model limitations",
+      restrictionsLabel: "Research restrictions",
+      limitsLink: "Detailed limitations",
+      families: {lightgbm: "Gradient-boosted decision trees", xgboost: "Gradient-boosted decision trees", catboost: "Gradient-boosted decision trees", logistic_regression: "Linear model (logistic regression)", mlp: "Neural network (MLP)"},
+      finalShort: (model, ap, auc) => `${model}, scored once on the untouched final test: Average Precision ${ap}, ROC-AUC ${auc}.`,
+      performanceValue: (capacity, precision, recall) => `At ${capacity}% capacity: precision ${precision}, recall ${recall} (validation).`,
+      datasetValue: "Home Credit validation applications (public, anonymized). The final test is not used to choose the queue.",
+      methodValue: "Selected by train cross-validation Average Precision, then checked on a separate validation set.",
+      splitValue: "Steps 02 and 03 show validation results. The final test was opened once, after every choice was frozen, by a pre-registered command.",
+      capacityValue: (capacity, count) => `${capacity}% of the ranked queue: ${count} applications.`,
+      purposeValue: "Orders applications so reviewers look at the highest estimated risk first.",
+      modelLimitsValue: "Estimates association with the observed target. It is not certain about any person’s future, and there is no evidence of temporal stability.",
+      restrictionsValue: "Academic benchmark on public data. Not approved for real credit decisions.",
+      finalTitle: "Final candidate",
       finalPending: "Academic validation only. No final-test result is shown because none was recorded.",
-      sourceTitle: "Evidence used",
-      sourceBody: source => `${source}. Validation applications only; the final test is not used to choose the queue.`,
       sources: {final: "Final model generation (v6 features)", baseline: "Baseline model (v0 features)"},
-      validationTitle: "Model validation",
-      validationBody: "Candidates are selected by train cross-validation Average Precision and checked on a separate validation set. The final test is opened once, after every choice is frozen, by a pre-registered command.",
-      tradeoffTitle: "Review trade-offs",
+      validationTitle: "Evaluation method",
+      tradeoffTitle: "Review trade-off",
       tradeoffBody: (reviews, lift, capacity) => `In this scenario the team reviews ${reviews} applications per default found, and the shortlist is ${lift}× richer in defaults than random selection. A larger capacity finds more defaults but lowers precision; ${capacity}% is a declared budget, not an optimized threshold.`,
-      humanTitle: "Human responsibility",
+      humanTitle: "Who decides",
       humanBody: "The model prioritizes attention; it does not approve or reject credit. People review the shortlisted cases and make the decision.",
-      limitsTitle: "Limitations and disclaimers",
+      limitsTitle: "Important limitations",
       limitsBody: "This is a static academic benchmark. It does not approve or reject credit, prove performance for rejected applicants, establish future stability, or replace policy and human review. Ranking more defaults into the review queue is review focus, not a claim of financial savings.",
-      linksTitle: "Technical methodology",
       links: ["Explore technical evidence", "See the review trade-off", "Open the full methodology"],
     },
     es: {
@@ -99,23 +119,43 @@
       splitNote: "Resultados de validación. El test final se informa por separado en el paso 04.",
       unavailable: "No existe un resultado cacheado para este modelo y capacidad.",
       step4Title: "Inspecciona la evidencia",
-      step4Lead: "Detalles de apoyo, con enlaces a la metodología completa.",
-      limit: "Benchmark académico estático con datos públicos. No aprueba ni rechaza crédito, y estos resultados no son una previsión ni una afirmación de ahorro económico.",
-      finalTitle: "Candidato final del modelo",
-      finalBody: (model, ap, auc) => `${model} se seleccionó con validación cruzada en train y validación, y luego se evaluó una sola vez en el test final intacto: Average Precision ${ap}, ROC-AUC ${auc}. Este test único es independiente de los resultados de validación anteriores.`,
+      step4Lead: "Entiende cómo se obtuvieron estos resultados y qué significan.",
+      modelHeading: "Selección del modelo",
+      validationHeading: "Evidencia de validación",
+      humanHeading: "Responsabilidad humana",
+      selectedModelLabel: "Modelo seleccionado",
+      familyLabel: "Familia de modelo",
+      generationLabel: "Generación del modelo",
+      performanceLabel: "Rendimiento en este escenario",
+      modelLink: "Metodología del modelo",
+      datasetLabel: "Dataset",
+      splitLabel: "Validación frente a test final",
+      capacityEvidenceLabel: "Capacidad de revisión",
+      validationLink: "Metodología de validación",
+      purposeLabel: "Propósito del ranking",
+      modelLimitsLabel: "Limitaciones del modelo",
+      restrictionsLabel: "Restricciones de investigación",
+      limitsLink: "Limitaciones detalladas",
+      families: {lightgbm: "Árboles de decisión con gradient boosting", xgboost: "Árboles de decisión con gradient boosting", catboost: "Árboles de decisión con gradient boosting", logistic_regression: "Modelo lineal (regresión logística)", mlp: "Red neuronal (MLP)"},
+      finalShort: (model, ap, auc) => `${model}, evaluado una sola vez en el test final intacto: Average Precision ${ap}, ROC-AUC ${auc}.`,
+      performanceValue: (capacity, precision, recall) => `Con capacidad del ${capacity}%: precisión ${precision}, recall ${recall} (validación).`,
+      datasetValue: "Solicitudes de validación de Home Credit (públicas, anonimizadas). El test final no se usa para elegir la cola.",
+      methodValue: "Seleccionado por Average Precision en validación cruzada de train y comprobado en un conjunto de validación separado.",
+      splitValue: "Los pasos 02 y 03 muestran resultados de validación. El test final se abrió una vez, con todas las decisiones congeladas, mediante un comando preregistrado.",
+      capacityValue: (capacity, count) => `${capacity}% de la cola ordenada: ${count} solicitudes.`,
+      purposeValue: "Ordena las solicitudes para que los revisores vean primero el mayor riesgo estimado.",
+      modelLimitsValue: "Estima asociación con el target observado. No tiene certeza sobre el futuro de ninguna persona y no hay evidencia de estabilidad temporal.",
+      restrictionsValue: "Benchmark académico con datos públicos. No autorizado para decisiones crediticias reales.",
+      finalTitle: "Candidato final",
       finalPending: "Solo validación académica. No se muestra resultado de test final porque no se registró ninguno.",
-      sourceTitle: "Evidencia usada",
-      sourceBody: source => `${source}. Solo solicitudes de validación; el test final no se usa para elegir la cola.`,
       sources: {final: "Generación final del modelo (features v6)", baseline: "Modelo base (features v0)"},
-      validationTitle: "Validación del modelo",
-      validationBody: "Los candidatos se seleccionan por Average Precision en validación cruzada de train y se comprueban en un conjunto de validación separado. El test final se abre una vez, con todas las decisiones congeladas, mediante un comando preregistrado.",
-      tradeoffTitle: "Compromisos de revisión",
+      validationTitle: "Método de evaluación",
+      tradeoffTitle: "Compromiso de revisión",
       tradeoffBody: (reviews, lift, capacity) => `En este escenario el equipo revisa ${reviews} solicitudes por cada impago encontrado, y la lista corta tiene ${lift}× más impagos que la selección aleatoria. Una capacidad mayor encuentra más impagos pero reduce la precisión; el ${capacity}% es un presupuesto declarado, no un umbral optimizado.`,
-      humanTitle: "Responsabilidad humana",
+      humanTitle: "Quién decide",
       humanBody: "El modelo prioriza la atención; no aprueba ni rechaza crédito. Las personas revisan los casos de la lista corta y toman la decisión.",
-      limitsTitle: "Limitaciones y avisos",
+      limitsTitle: "Limitaciones importantes",
       limitsBody: "Es un benchmark académico estático. No aprueba ni rechaza crédito, no demuestra rendimiento en solicitantes rechazados, no establece estabilidad futura ni sustituye la política y la revisión humana. Llevar más impagos a la cola de revisión es foco de revisión, no una afirmación de ahorro económico.",
-      linksTitle: "Metodología técnica",
       links: ["Explorar la evidencia técnica", "Ver el compromiso de revisión", "Abrir la metodología completa"],
     },
   };
@@ -170,18 +210,31 @@
     setText("#home-demo-queue-label", text().queueLabel(selected));
   }
 
+  /* Step 04: permanently visible evidence, three columns. Values come from
+     the selected capacity row and the recorded final test only. */
   function renderEvidence(row, model, capacityPercent) {
     const current = text();
     const final = state.finalTest || {};
     const metrics = final.metrics || {};
     const finalAvailable = final.status === "available" && final.test_status === "consumed";
+    setText("#home-demo-ev-model", modelLabel(model));
+    setText("#home-demo-ev-family", current.families[model] || modelLabel(model));
     setText("#home-demo-final", finalAvailable
-      ? current.finalBody(modelLabel(final.candidate_model || "lightgbm"), percent(metrics.average_precision), number(metrics.roc_auc, 3))
+      ? current.finalShort(modelLabel(final.candidate_model || "lightgbm"), percent(metrics.average_precision), number(metrics.roc_auc, 3))
       : current.finalPending);
-    setText("#home-demo-source", current.sourceBody(current.sources[state.source] || ""));
+    setText("#home-demo-source", current.sources[state.source] || "");
+    setText("#home-demo-ev-performance", row ? current.performanceValue(number(capacityPercent), percent(row.precision_at_capacity), percent(row.recall_at_capacity)) : current.unavailable);
+    setText("#home-demo-ev-dataset", current.datasetValue);
+    setText("#home-demo-ev-method", current.methodValue);
+    setText("#home-demo-ev-split", current.splitValue);
+    setText("#home-demo-ev-capacity", row ? current.capacityValue(number(capacityPercent), number(row.reviewed_rows)) : current.unavailable);
     setText("#home-demo-tradeoff", row
       ? current.tradeoffBody(number(row.reviews_per_positive || 1 / Number(row.precision_at_capacity), 1), number(row.lift, 1), number(capacityPercent))
       : current.unavailable);
+    setText("#home-demo-ev-purpose", current.purposeValue);
+    setText("#home-demo-ev-human", current.humanBody);
+    setText("#home-demo-ev-limits", current.modelLimitsValue);
+    setText("#home-demo-ev-restrictions", current.restrictionsValue);
   }
 
   function renderScenario() {

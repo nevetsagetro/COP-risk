@@ -6,27 +6,28 @@
     <title>COP · Credit Risk Model Labs</title>
     <meta name="description" content="Credit-risk scoring portfolio: leakage-safe validation, LightGBM, XGBoost, CatBoost and PyTorch, a pre-registered final test, and an interactive review-capacity demo. Academic project on public data." />
     <meta name="theme-color" content="#0f172a" />
-    <link rel="icon" href="assets/favicon.svg?v=brand-1" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=brand-1" />
-    <link rel="stylesheet" href="assets/styles.css?v=design-system-2" />
+    <link rel="icon" href="assets/favicon.svg?v=brand-2" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=brand-2" />
+    <link rel="stylesheet" href="assets/styles.css?v=design-system-3" />
     <script src="assets/plotly.min.js?v=english-1"></script>
     <script src="assets/core/runtime.js?v=core-3"></script>
-    <script src="assets/core/presentation.js?v=core-5"></script>
+    <script src="assets/core/presentation.js?v=core-6"></script>
     <script src="assets/core/plotly-layout.js?v=core-7"></script>
     <script src="assets/core/chart-lifecycle.js?v=core-5"></script>
     <script src="assets/home/chart-lifecycle.js?v=home-3"></script>
     <script src="assets/uci/chart-lifecycle.js?v=uci-3"></script>
-    <script src="assets/shared/model-lab.js?v=shared-4"></script>
-    <script src="assets/uci/controller.js?v=uci-4"></script>
-    <script src="assets/shared/components.js?v=shared-1"></script>
-    <script src="assets/shared/review-impact.js?v=shared-1"></script>
-    <script src="assets/shared/risk-distribution.js?v=shared-1"></script>
-    <script src="assets/home/demo.js?v=home-1"></script>
+    <script src="assets/shared/model-lab.js?v=shared-5"></script>
+    <script src="assets/uci/controller.js?v=uci-5"></script>
+    <script src="assets/shared/icons.js?v=icons-1"></script>
+    <script src="assets/shared/components.js?v=shared-2"></script>
+    <script src="assets/shared/review-impact.js?v=shared-2"></script>
+    <script src="assets/shared/risk-distribution.js?v=shared-2"></script>
+    <script src="assets/home/demo.js?v=home-2"></script>
     <script src="assets/home/overview.js?v=home-26"></script>
-    <script src="assets/home/eda.js?v=home-3"></script>
-    <script src="assets/home/mechanics.js?v=home-15"></script>
-    <script src="assets/home/academic.js?v=home-25"></script>
-    <script src="assets/home/journey.js?v=home-2"></script>
+    <script src="assets/home/eda.js?v=home-4"></script>
+    <script src="assets/home/mechanics.js?v=home-16"></script>
+    <script src="assets/home/academic.js?v=home-26"></script>
+    <script src="assets/home/journey.js?v=home-3"></script>
     <script src="assets/home/controller.js?v=home-7"></script>
   </head>
   <body>
@@ -41,7 +42,7 @@
           <a href="#home-deep-dive" data-site-nav="methodology">Methodology</a>
         </nav>
         <div class="site-header-actions">
-          <a class="site-github" href="https://github.com/nevetsagetro/COP-risk" rel="noopener">GitHub</a>
+          <a class="site-github" href="https://github.com/nevetsagetro/COP-risk" rel="noopener"><span class="icon-slot" data-brand="github" data-icon-size="18"></span><span>GitHub</span></a>
           <button id="language-toggle" class="language-toggle" type="button" aria-label="Switch to Spanish">ES</button>
         </div>
       </div>
@@ -58,14 +59,15 @@
             families, leakage-safe validation, and one untouched final test.
           </p>
           <div class="hero-actions">
-            <a class="button button-primary" href="#home-demo" data-hero-cta="demo">Try the interactive demo</a>
-            <a class="button" href="https://github.com/nevetsagetro/COP-risk" rel="noopener">View the code on GitHub</a>
-            <a class="text-link" href="#home-journey">See how the model improved</a>
+            <a class="button button-primary" href="#home-demo" data-hero-cta="demo"><span class="icon-slot" data-icon="play" data-icon-size="18"></span><span data-cta-text="demo">Try the interactive demo</span></a>
+            <a class="button button-github" href="https://github.com/nevetsagetro/COP-risk" rel="noopener"><span class="icon-slot" data-brand="github" data-icon-size="20"></span><span data-cta-text="code">View on GitHub</span><span class="icon-slot" data-icon="external-link" data-icon-size="14"></span></a>
+            <a class="text-link" href="#home-journey"><span data-cta-text="story">See how the model improved</span><span class="icon-slot" data-icon="arrow-right" data-icon-size="16"></span></a>
           </div>
-          <div class="warning">Not approved for real credit decisions.</div>
-          <ul class="skill-chips" aria-label="Skills shown in this project" data-label="Built with">
-            <li>Python</li><li>pandas</li><li>scikit-learn</li><li>LightGBM</li><li>XGBoost</li><li>CatBoost</li><li>Optuna</li><li>PyTorch</li><li>Leakage-safe validation</li><li>Calibration</li><li>FastAPI</li><li>Plotly</li>
-          </ul>
+          <div class="warning"><span class="icon-slot" data-icon="shield-alert" data-icon-size="16"></span><span class="warning-text">Not approved for real credit decisions.</span></div>
+          <div class="stack" aria-label="Skills shown in this project">
+            <div class="stack-row"><span class="stack-label" data-stack-label="tech">Built with</span><ul class="stack-list" aria-label="Technologies"><li><span class="icon-slot" data-brand="python" data-icon-size="16"></span><span>Python</span></li><li><span class="icon-slot" data-brand="pandas" data-icon-size="16"></span><span>pandas</span></li><li><span class="icon-slot" data-brand="scikitlearn" data-icon-size="16"></span><span>scikit-learn</span></li><li><span>LightGBM</span></li><li><span>XGBoost</span></li><li><span>CatBoost</span></li><li><span>Optuna</span></li><li><span class="icon-slot" data-brand="pytorch" data-icon-size="16"></span><span>PyTorch</span></li><li><span class="icon-slot" data-brand="fastapi" data-icon-size="16"></span><span>FastAPI</span></li><li><span class="icon-slot" data-brand="plotly" data-icon-size="16"></span><span>Plotly</span></li></ul></div>
+            <div class="stack-row"><span class="stack-label" data-stack-label="methods">Methods</span><ul class="stack-list stack-methods" aria-label="Methods"><li><span class="icon-slot" data-icon="shield-check" data-icon-size="16"></span><span data-method-name="0">Leakage-safe validation</span></li><li><span class="icon-slot" data-icon="sliders-horizontal" data-icon-size="16"></span><span data-method-name="1">Calibration</span></li></ul></div>
+          </div>
         </div>
         <figure class="risk-distribution" id="risk-distribution" aria-label="Illustrative risk distribution animation"></figure>
       </div>
@@ -88,7 +90,7 @@
       </nav>
 
       <div id="tab-home" class="dataset-tab-panel" role="tabpanel" aria-labelledby="tab-home-button">
-      <nav class="home-view-tabs" aria-label="Home Credit views" role="tablist"><button class="home-view-tab is-active" id="home-story-button" type="button" role="tab" aria-selected="true" aria-controls="home-story-view">Decision story</button><button class="home-view-tab" id="home-eda-button" type="button" role="tab" aria-selected="false" aria-controls="home-eda-view">Data audit / EDA</button></nav>
+      <nav class="home-view-tabs" aria-label="Home Credit views" role="tablist"><button class="home-view-tab is-active" id="home-story-button" type="button" role="tab" aria-selected="true" aria-controls="home-story-view">Decision story</button><button class="home-view-tab" id="home-eda-button" type="button" role="tab" aria-selected="false" aria-controls="home-eda-view"><span class="icon-slot" data-icon="database" data-icon-size="16"></span><span>Data audit / EDA</span></button></nav>
       <div id="home-story-view" role="tabpanel" aria-labelledby="home-story-button">
       <section class="panel home-journey" id="home-journey" aria-labelledby="home-journey-title" hidden>
         <div class="eyebrow">THE IMPROVEMENT JOURNEY</div>
@@ -106,17 +108,17 @@
           <p class="demo-cached" data-demo-text="cached">Cached evidence: every number below was computed earlier on validation applications and saved. Changing the controls looks up those saved results; nothing is trained or scored in your browser.</p>
         </header>
         <ul class="demo-process" aria-label="How the signal becomes a review queue">
-          <li data-demo-process="0"><span class="demo-process-icon"><svg class="ui-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h5M10 16h5"/></svg></span><b>Application</b><small>Observed inputs and public history</small></li>
-          <li class="demo-process-arrow" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></li>
-          <li data-demo-process="1"><span class="demo-process-icon"><svg class="ui-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16"/><path d="M7 16v-4M12 16V8M17 16v-7"/></svg></span><b>Risk score</b><small>A ranking, not a certainty</small></li>
-          <li class="demo-process-arrow" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></li>
-          <li data-demo-process="2"><span class="demo-process-icon"><svg class="ui-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg></span><b>Ranked queue</b><small>Highest scores first, up to the capacity</small></li>
-          <li class="demo-process-arrow" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></li>
-          <li data-demo-process="3"><span class="demo-process-icon"><svg class="ui-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.6 3.8-5.5 7-5.5s5.8 1.9 7 5.5"/></svg></span><b>Human review</b><small>People make the final decision</small></li>
+          <li data-demo-process="0"><span class="demo-process-icon"><span class="icon-slot" data-icon="file-text" data-icon-size="22"></span></span><b>Application</b><small>Observed inputs and public history</small></li>
+          <li class="demo-process-arrow" aria-hidden="true"><span class="icon-slot" data-icon="arrow-right" data-icon-size="18"></span></li>
+          <li data-demo-process="1"><span class="demo-process-icon"><span class="icon-slot" data-icon="brain-circuit" data-icon-size="22"></span></span><b>Risk score</b><small>A ranking, not a certainty</small></li>
+          <li class="demo-process-arrow" aria-hidden="true"><span class="icon-slot" data-icon="arrow-right" data-icon-size="18"></span></li>
+          <li data-demo-process="2"><span class="demo-process-icon"><span class="icon-slot" data-icon="list-ordered" data-icon-size="22"></span></span><b>Ranked queue</b><small>Highest scores first, up to the capacity</small></li>
+          <li class="demo-process-arrow" aria-hidden="true"><span class="icon-slot" data-icon="arrow-right" data-icon-size="18"></span></li>
+          <li data-demo-process="3"><span class="demo-process-icon"><span class="icon-slot" data-icon="user-round-check" data-icon-size="22"></span></span><b>Human review</b><small>People make the final decision</small></li>
         </ul>
 
         <section class="demo-step" aria-labelledby="demo-step-1-title">
-          <header class="demo-step-head"><span class="demo-step-number" aria-hidden="true">01</span><div><h3 id="demo-step-1-title" data-demo-text="step1Title">Choose a scenario</h3><p data-demo-text="step1Lead">Pick a model and how many applications the team can review.</p></div></header>
+          <header class="demo-step-head"><span class="demo-step-number" aria-hidden="true">01</span><div><h3 id="demo-step-1-title" class="with-icon"><span class="icon-slot" data-icon="sliders-horizontal" data-icon-size="22"></span><span data-demo-text="step1Title">Choose a scenario</span></h3><p data-demo-text="step1Lead">Pick a model and how many applications the team can review.</p></div></header>
           <div class="demo-controls" aria-label="Cached review scenario controls">
             <label class="demo-control"><span class="demo-control-label" data-demo-text="modelLabel">Which model ranks the queue?</span><select id="home-demo-model"></select><small data-demo-text="modelHelp">Technical name: model family. Each option is a model that was trained and saved earlier.</small></label>
             <label class="demo-control"><span class="demo-control-label" data-demo-text="capacityLabel">How many applications can the team review?</span><select id="home-demo-capacity"></select><small data-demo-text="capacityHelp">Technical name: review capacity. The share of the ranked queue that gets a human review.</small></label>
@@ -124,7 +126,7 @@
         </section>
 
         <section class="demo-step" aria-labelledby="demo-step-2-title">
-          <header class="demo-step-head"><span class="demo-step-number" aria-hidden="true">02</span><div><h3 id="demo-step-2-title" data-demo-text="step2Title">See the shortlist</h3><p data-demo-text="step2Lead">The highest-ranked applications, up to the review capacity, form the shortlist.</p></div></header>
+          <header class="demo-step-head"><span class="demo-step-number" aria-hidden="true">02</span><div><h3 id="demo-step-2-title" class="with-icon"><span class="icon-slot" data-icon="list-checks" data-icon-size="22"></span><span data-demo-text="step2Title">See the shortlist</span></h3><p data-demo-text="step2Lead">The highest-ranked applications, up to the review capacity, form the shortlist.</p></div></header>
           <p class="demo-shortlist" aria-live="polite"><b id="home-demo-shortlist-count">—</b><span id="home-demo-shortlist-detail">Loading cached evidence…</span></p>
           <div class="demo-queue">
             <div class="demo-queue-axis"><span data-demo-text="higherRisk">Higher estimated risk</span><span data-demo-text="lowerRisk">Lower estimated risk</span></div>
@@ -135,29 +137,41 @@
         </section>
 
         <section class="demo-step" aria-labelledby="demo-step-3-title">
-          <header class="demo-step-head"><span class="demo-step-number" aria-hidden="true">03</span><div><h3 id="demo-step-3-title" data-demo-text="step3Title">Understand the impact</h3><p data-demo-text="step3Lead">The same review budget, ordered by the model or at random.</p></div></header>
+          <header class="demo-step-head"><span class="demo-step-number" aria-hidden="true">03</span><div><h3 id="demo-step-3-title" class="with-icon"><span class="icon-slot" data-icon="chart-no-axes-combined" data-icon-size="22"></span><span data-demo-text="step3Title">Understand the impact</span></h3><p data-demo-text="step3Lead">The same review budget, ordered by the model or at random.</p></div></header>
           <div id="home-demo-impact" class="demo-impact" aria-live="polite"></div>
           <p id="home-demo-insight" class="demo-insight" aria-live="polite"></p>
           <p class="demo-footnote" data-demo-text="splitNote">Validation results. The final test is reported separately in step 04.</p>
         </section>
 
         <section class="demo-step" aria-labelledby="demo-step-4-title">
-          <header class="demo-step-head"><span class="demo-step-number" aria-hidden="true">04</span><div><h3 id="demo-step-4-title" data-demo-text="step4Title">Inspect the evidence</h3><p data-demo-text="step4Lead">Supporting details, with links to the full methodology.</p></div></header>
-          <p class="demo-limit" data-demo-text="limit">Static academic benchmark on public data. It does not approve or reject credit, and these results are not a forecast or a claim of financial savings.</p>
-          <div class="demo-evidence">
-            <details class="disclosure"><summary data-demo-text="finalTitle">Final model candidate</summary><p id="home-demo-final"></p></details>
-            <details class="disclosure"><summary data-demo-text="sourceTitle">Evidence used</summary><p id="home-demo-source"></p></details>
-            <details class="disclosure"><summary data-demo-text="validationTitle">Model validation</summary><p data-demo-text="validationBody">Candidates are selected by train cross-validation Average Precision and checked on a separate validation set. The final test is opened once, after every choice is frozen, by a pre-registered command.</p></details>
-            <details class="disclosure"><summary data-demo-text="tradeoffTitle">Review trade-offs</summary><p id="home-demo-tradeoff"></p></details>
-            <details class="disclosure"><summary data-demo-text="humanTitle">Human responsibility</summary><p data-demo-text="humanBody">The model prioritizes attention; it does not approve or reject credit. People review the shortlisted cases and make the decision.</p></details>
-            <details class="disclosure home-demo-boundary"><summary data-demo-text="limitsTitle">Limitations and disclaimers</summary><p data-demo-text="limitsBody">This is a static academic benchmark. It does not approve or reject credit, prove performance for rejected applicants, establish future stability, or replace policy and human review. Ranking more defaults into the review queue is review focus, not a claim of financial savings.</p></details>
+          <header class="demo-step-head"><span class="demo-step-number" aria-hidden="true">04</span><div><h3 id="demo-step-4-title" class="with-icon"><span class="icon-slot" data-icon="scan-search" data-icon-size="22"></span><span data-demo-text="step4Title">Inspect the evidence</span></h3><p data-demo-text="step4Lead">Supporting details, with links to the full methodology.</p></div></header>
+          <div class="evidence-columns">
+            <section class="evidence-column" aria-labelledby="evidence-model-title">
+              <h4 id="evidence-model-title" class="with-icon"><span class="icon-slot" data-icon="brain-circuit" data-icon-size="22"></span><span data-demo-text="modelHeading"></span></h4>
+              <dl class="evidence-list"><div class="evidence-item"><dt data-demo-text="selectedModelLabel"></dt><dd id="home-demo-ev-model"></dd></div><div class="evidence-item"><dt data-demo-text="familyLabel"></dt><dd id="home-demo-ev-family"></dd></div><div class="evidence-item"><dt data-demo-text="finalTitle"></dt><dd id="home-demo-final"></dd></div><div class="evidence-item"><dt data-demo-text="generationLabel"></dt><dd id="home-demo-source"></dd></div><div class="evidence-item"><dt data-demo-text="performanceLabel"></dt><dd id="home-demo-ev-performance"></dd></div></dl>
+              <a class="text-link evidence-link" href="#home-chapter-models"><span class="icon-slot" data-icon="book-open" data-icon-size="16"></span><span data-demo-text="modelLink"></span><span class="icon-slot" data-icon="arrow-right" data-icon-size="16"></span></a>
+            </section>
+            <section class="evidence-column" aria-labelledby="evidence-validation-title">
+              <h4 id="evidence-validation-title" class="with-icon"><span class="icon-slot" data-icon="shield-check" data-icon-size="22"></span><span data-demo-text="validationHeading"></span></h4>
+              <dl class="evidence-list"><div class="evidence-item"><dt data-demo-text="datasetLabel"></dt><dd id="home-demo-ev-dataset"></dd></div><div class="evidence-item"><dt data-demo-text="validationTitle"></dt><dd id="home-demo-ev-method"></dd></div><div class="evidence-item"><dt data-demo-text="splitLabel"></dt><dd id="home-demo-ev-split"></dd></div><div class="evidence-item"><dt data-demo-text="capacityEvidenceLabel"></dt><dd id="home-demo-ev-capacity"></dd></div><div class="evidence-item"><dt data-demo-text="tradeoffTitle"></dt><dd id="home-demo-tradeoff"></dd></div></dl>
+              <a class="text-link evidence-link" href="#home-chapter-validation"><span class="icon-slot" data-icon="book-open" data-icon-size="16"></span><span data-demo-text="validationLink"></span><span class="icon-slot" data-icon="arrow-right" data-icon-size="16"></span></a>
+            </section>
+            <section class="evidence-column" aria-labelledby="evidence-human-title">
+              <h4 id="evidence-human-title" class="with-icon"><span class="icon-slot" data-icon="user-round-check" data-icon-size="22"></span><span data-demo-text="humanHeading"></span></h4>
+              <dl class="evidence-list"><div class="evidence-item"><dt data-demo-text="purposeLabel"></dt><dd id="home-demo-ev-purpose"></dd></div><div class="evidence-item"><dt data-demo-text="humanTitle"></dt><dd id="home-demo-ev-human"></dd></div><div class="evidence-item"><dt data-demo-text="modelLimitsLabel"></dt><dd id="home-demo-ev-limits"></dd></div><div class="evidence-item"><dt data-demo-text="restrictionsLabel"></dt><dd id="home-demo-ev-restrictions"></dd></div></dl>
+              <a class="text-link evidence-link" href="#home-chapter-conclusion"><span class="icon-slot" data-icon="book-open" data-icon-size="16"></span><span data-demo-text="limitsLink"></span><span class="icon-slot" data-icon="arrow-right" data-icon-size="16"></span></a>
+            </section>
           </div>
-          <nav class="demo-links" aria-label="Technical methodology"><a class="button button-primary" href="#home-chapter-v3" data-demo-link="0">Explore technical evidence</a><a class="button button-secondary" href="#home-chapter-policy" data-demo-link="1">See the review trade-off</a><a class="text-link" href="#home-deep-dive" data-demo-link="2">Open the full methodology</a></nav>
+          <aside class="evidence-limits" aria-labelledby="evidence-limits-title">
+            <span class="evidence-limits-icon"><span class="icon-slot" data-icon="shield-alert" data-icon-size="22"></span></span>
+            <div><h4 id="evidence-limits-title" data-demo-text="limitsTitle">Limitations and disclaimers</h4><p data-demo-text="limitsBody"></p></div>
+          </aside>
+          <nav class="demo-links" aria-label="Technical methodology"><a class="button button-primary" href="#home-chapter-v3" data-demo-link="0">Explore technical evidence</a><a class="button button-secondary" href="#home-chapter-policy" data-demo-link="1">See the review trade-off</a><a class="text-link" href="#home-deep-dive"><span class="icon-slot" data-icon="book-open" data-icon-size="16"></span><span data-demo-link="2">Open the full methodology</span></a></nav>
         </section>
       </section>
 
       <details class="home-deep-dive" id="home-deep-dive">
-        <summary><span class="eyebrow">FOR ML REVIEWERS</span><b>Technical deep dive</b><small>Data contract, splits, feature construction, tuning, neural challenger, validation, calibration, review policy and model mechanics</small></summary>
+        <summary><span class="eyebrow">FOR ML REVIEWERS</span><b class="with-icon"><span class="icon-slot" data-icon="code-xml" data-icon-size="22"></span><span class="deep-dive-title">Technical deep dive</span></b><small>Data contract, splits, feature construction, tuning, neural challenger, validation, calibration, review policy and model mechanics</small></summary>
         <div class="home-deep-dive-content">
           <section class="target-card panel">
             <div class="eyebrow">WHAT THE HOME CREDIT MODEL PREDICTS</div>
@@ -378,6 +392,6 @@
     </main>
     <footer>COP · two independent public academic benchmarks · final tests used once, after selection</footer>
     <script src="assets/app.js?v=frontend-modular-5"></script>
-    <script src="assets/language.js?v=toggle-9"></script>
+    <script src="assets/language.js?v=toggle-10"></script>
   </body>
 </html>

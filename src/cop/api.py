@@ -356,6 +356,10 @@ async def asset(asset_name: str) -> Response:
             "application/javascript; charset=utf-8",
             WEB_DIRECTORY / "shared" / "risk-distribution.js",
         ),
+        "shared/icons.js": (
+            "application/javascript; charset=utf-8",
+            WEB_DIRECTORY / "shared" / "icons.js",
+        ),
         "home/controller.js": (
             "application/javascript; charset=utf-8",
             WEB_DIRECTORY / "home" / "controller.js",

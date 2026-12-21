@@ -14,9 +14,19 @@
   const SVG_NS = "http://www.w3.org/2000/svg";
   const COUNT = 100;
   const SELECTED = 10; // 10% review capacity
-  const VIEW = {width: 500, height: 248};
+  const VIEW = {width: 500, height: 306};
   const DOT_RADIUS = 6;
-  const BASELINE = 236; // y of the distribution floor
+  const BASELINE = 290; // y of the distribution floor
+  /* Selected-dot geometry: a 6px dot inside a 8.75px ring (1.5px stroke) with
+     a white gap. Full ring diameter = 2 × (8.75 + 0.75) = 19, so 26 × 26
+     spacing leaves 7 units between neighbouring rings: at least 5px wherever
+     the plot renders at 0.75× or more (every layout from 1024px up). */
+  const RING_RADIUS = 8.75;
+  const RING_STROKE = 1.5;
+  const RING_OUTER = RING_RADIUS + RING_STROKE / 2;
+  const PITCH_X = 26;
+  const PITCH_Y = 26;
+  const FLOOR = BASELINE - RING_OUTER - 0.5; // lowest dot centre: rings clear the baseline
   const CYCLE = 12.6; // seconds: five phases plus a soft return
   const EASE = cubicBezier(0.22, 1, 0.36, 1);
   const EASE_IN_OUT = cubicBezier(0.65, 0, 0.35, 1);
@@ -25,7 +35,7 @@
     entering: [203, 213, 225], // #cbd5e1
     lowRisk: [174, 198, 232], // #aec6e8
     highRisk: [96, 140, 222], // soft blue for the riskier inactive dots
-    selected: [21, 94, 239], // #155eef
+    selected: [37, 99, 235], // #2563eb
     muted: [203, 213, 225], // #cbd5e1
   };
 
@@ -106,7 +116,7 @@
   // ---------- Layouts ----------
   /* Phase 1: an even 10 × 10 grid in arrival order. */
   function gridLayout(applications) {
-    const pitch = 19;
+    const pitch = 22;
     const columns = 10;
     const left = VIEW.width / 2 - (pitch * (columns - 1)) / 2;
     const top = BASELINE - pitch * 9 - 8;
@@ -123,15 +133,15 @@
   const TAIL_COLUMNS = 6;
 
   function distributionLayout(applications) {
-    const pitchX = 26;
-    const pitchY = 15;
-    const tailGap = 16; // extra room so the threshold sits clear of every dot
+    const pitchX = PITCH_X;
+    const pitchY = PITCH_Y;
+    const tailGap = 24; // extra room so the threshold sits clear of every ring
     const firstTail = COLUMN_COUNTS.length - TAIL_COLUMNS;
     const left = VIEW.width / 2 - (pitchX * (COLUMN_COUNTS.length - 1) + tailGap) / 2;
     const slots = [];
     COLUMN_COUNTS.forEach((count, column) => {
       const x = left + column * pitchX + (column >= firstTail ? tailGap : 0);
-      for (let level = 0; level < count; level += 1) slots.push({x, y: BASELINE - DOT_RADIUS - level * pitchY, column});
+      for (let level = 0; level < count; level += 1) slots.push({x, y: FLOOR - level * pitchY, column});
     });
     // Fill slots in rank order: lowest risk at the left, highest at the right.
     return applications.map(application => slots[application.rank]);
@@ -143,7 +153,8 @@
     const otherX = applications.filter(item => !item.selected).map(item => layout[item.id].x);
     const lastOther = Math.max(...otherX);
     const firstSelected = Math.min(...selectedX);
-    return {x: (lastOther + firstSelected) / 2, from: firstSelected - DOT_RADIUS - 6, to: Math.max(...selectedX) + DOT_RADIUS + 8};
+    // The selection region pads every ring by 8 units on each side.
+    return {x: (lastOther + firstSelected) / 2, from: firstSelected - RING_OUTER - 8, to: Math.max(...selectedX) + RING_OUTER + 8};
   }
 
   // ---------- Easing and colour helpers ----------
@@ -210,8 +221,8 @@
             <g class="rda-grid" aria-hidden="true"></g>
             <rect class="rda-highlight" aria-hidden="true"></rect>
             <line class="rda-scan" aria-hidden="true"></line>
-            <g class="rda-dots" aria-hidden="true"></g>
             <g class="rda-rings" aria-hidden="true"></g>
+            <g class="rda-dots" aria-hidden="true"></g>
             <line class="rda-threshold" aria-hidden="true"></line>
           </svg>
           <span class="rda-annotation" aria-hidden="true"><span class="rda-annotation-text"></span><svg class="rda-check" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -223,8 +234,8 @@
         </div>`;
       this.svg = this.root.querySelector(".rda-svg");
       const gridGroup = this.root.querySelector(".rda-grid");
-      for (let i = 1; i <= 4; i += 1) {
-        const y = BASELINE - i * 45;
+      for (let i = 1; i <= 5; i += 1) {
+        const y = BASELINE - i * 52;
         gridGroup.insertAdjacentHTML("beforeend", `<line x1="8" x2="${VIEW.width - 8}" y1="${y}" y2="${y}"/>`);
       }
       gridGroup.insertAdjacentHTML("beforeend", `<line class="rda-baseline" x1="8" x2="${VIEW.width - 8}" y1="${BASELINE}" y2="${BASELINE}"/>`);
@@ -239,22 +250,23 @@
       // Selected dots also get an outline ring, so selection is not shown by colour alone.
       this.rings = new Map(this.applications.filter(item => item.selected).map(item => {
         const ring = document.createElementNS(SVG_NS, "circle");
-        ring.setAttribute("r", DOT_RADIUS + 3);
+        ring.setAttribute("r", RING_RADIUS);
+        ring.setAttribute("stroke-width", RING_STROKE);
         ring.setAttribute("cx", this.distribution[item.id].x);
         ring.setAttribute("cy", this.distribution[item.id].y);
         rings.appendChild(ring);
         return [item.id, ring];
       }));
       const {x, from, to} = this.threshold;
-      const top = BASELINE - 11 * 15 - 12;
+      const top = FLOOR - (Math.max(...COLUMN_COUNTS) - 1) * PITCH_Y - RING_OUTER - 4;
       this.thresholdLine = this.root.querySelector(".rda-threshold");
       Object.entries({x1: x, x2: x, y1: BASELINE + 4, y2: top}).forEach(([key, value]) => this.thresholdLine.setAttribute(key, value));
       this.thresholdLength = BASELINE + 4 - top;
       this.thresholdLine.style.strokeDasharray = "4 4";
       this.highlight = this.root.querySelector(".rda-highlight");
       // The highlight hugs the selected tail; the annotation sits just above it.
-      const tailTop = Math.min(...this.applications.filter(item => item.selected).map(item => this.distribution[item.id].y)) - DOT_RADIUS - 14;
-      Object.entries({x: from, y: tailTop, width: to - from, height: BASELINE + 4 - tailTop, rx: 8}).forEach(([key, value]) => this.highlight.setAttribute(key, value));
+      const tailTop = Math.min(...this.applications.filter(item => item.selected).map(item => this.distribution[item.id].y)) - RING_OUTER - 8;
+      Object.entries({x: from, y: tailTop, width: to - from, height: FLOOR + RING_OUTER + 8 - tailTop, rx: 8}).forEach(([key, value]) => this.highlight.setAttribute(key, value));
       this.scan = this.root.querySelector(".rda-scan");
       const gridTop = this.grid[0].y - 14;
       this.scan.setAttribute("y1", gridTop);
@@ -283,7 +295,7 @@
       this.root.querySelector("#rda-svg-desc").textContent = text.svgDesc;
       this.replayButton.setAttribute("aria-label", text.replay);
       this.replayButton.title = text.replay;
-      this.replayButton.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.5v2.5h2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      this.replayButton.innerHTML = CopIcons.icon("rotate-ccw", {size: 16});
       this.updateToggle();
       if (this.phase >= 0) this.caption.textContent = text.captions[this.phase];
     }
@@ -294,9 +306,7 @@
       this.toggleButton.setAttribute("aria-label", paused ? text.play : text.pause);
       this.toggleButton.title = paused ? text.play : text.pause;
       this.toggleButton.setAttribute("aria-pressed", String(!paused));
-      this.toggleButton.innerHTML = paused
-        ? '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M5 3.5v9l7-4.5z" fill="currentColor"/></svg>'
-        : '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M5 3.5v9M11 3.5v9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+      this.toggleButton.innerHTML = CopIcons.icon(paused ? "play" : "pause", {size: 16});
     }
 
     // ---------- Caption management ----------
@@ -348,11 +358,14 @@
         dot.setAttribute("cy", y.toFixed(2));
         dot.setAttribute("fill", rgb(color));
         // Phase 5: one gentle emphasis of the selected dots.
-        const scale = item.selected ? 1 + Math.sin(Math.PI * emphasis) * 0.22 : 1;
+        // Kept small so the dot never reaches its ring's white gap.
+        const scale = item.selected ? 1 + Math.sin(Math.PI * emphasis) * 0.1 : 1;
         dot.setAttribute("r", (DOT_RADIUS * scale).toFixed(2));
         dot.style.opacity = (opacity * fadeOut).toFixed(3);
       });
-      this.rings.forEach(ring => { ring.style.opacity = (thresholdIn * fadeOut).toFixed(3); });
+      // Rings fade in over 300ms once the dots have settled.
+      const ringIn = EASE_IN_OUT(progress(t, 7.35, 0.3));
+      this.rings.forEach(ring => { ring.style.opacity = (ringIn * fadeOut).toFixed(3); });
       this.thresholdLine.style.opacity = String(fadeOut * (thresholdIn > 0 ? 1 : 0));
       this.thresholdLine.style.strokeDashoffset = "0";
       this.thresholdLine.setAttribute("y2", mix(BASELINE + 4, BASELINE + 4 - this.thresholdLength, thresholdIn).toFixed(2));
@@ -446,6 +459,7 @@
   RiskDistributionAnimation.thresholdBetween = thresholdBetween;
   RiskDistributionAnimation.COLUMN_COUNTS = COLUMN_COUNTS;
   RiskDistributionAnimation.TAIL_COLUMNS = TAIL_COLUMNS;
+  RiskDistributionAnimation.GEOMETRY = Object.freeze({DOT_RADIUS, RING_RADIUS, RING_STROKE, RING_OUTER, PITCH_X, PITCH_Y});
   window.RiskDistributionAnimation = RiskDistributionAnimation;
 
   function mount() {
