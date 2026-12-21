@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Replaced the demo's two dropdowns with button groups (native radios styled
+  as pills): every model and capacity is visible and one click changes the
+  scenario. Added an "All saved combinations" grid of defaults found for every
+  cached model × capacity. A dot marks the best model at each capacity
+  (XGBoost at 5%, LightGBM at 10–30%), and clicking a cell loads that
+  scenario. Keyboard, EN/ES and mobile (from 360px without scrolling) are
+  supported.
+
 - Fixed the demo's model selector feeling inert. The application count
   depends only on capacity, and the three finalists differ by about one
   point. The scenario panel now shows the saved defaults found by the selected

@@ -8,7 +8,7 @@
     <meta name="theme-color" content="#0f172a" />
     <link rel="icon" href="assets/favicon.svg?v=brand-2" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=brand-2" />
-    <link rel="stylesheet" href="assets/styles.css?v=design-system-6" />
+    <link rel="stylesheet" href="assets/styles.css?v=design-system-7" />
     <script src="assets/plotly.min.js?v=english-1"></script>
     <script src="assets/core/runtime.js?v=core-3"></script>
     <script src="assets/core/presentation.js?v=core-6"></script>
@@ -22,7 +22,7 @@
     <script src="assets/shared/components.js?v=shared-2"></script>
     <script src="assets/shared/review-impact.js?v=shared-2"></script>
     <script src="assets/shared/risk-distribution.js?v=shared-2"></script>
-    <script src="assets/home/demo.js?v=home-4"></script>
+    <script src="assets/home/demo.js?v=home-5"></script>
     <script src="assets/home/overview.js?v=home-26"></script>
     <script src="assets/home/eda.js?v=home-4"></script>
     <script src="assets/home/mechanics.js?v=home-16"></script>
@@ -141,9 +141,13 @@
         <section class="demo-step" aria-labelledby="demo-step-1-title">
           <header class="demo-step-head"><span class="demo-step-number" aria-hidden="true">01</span><div><h3 id="demo-step-1-title" class="with-icon"><span class="icon-slot" data-icon="sliders-horizontal" data-icon-size="22"></span><span data-demo-text="step1Title">Choose a scenario</span></h3><p data-demo-text="step1Lead">Pick a model and how many applications the team can review.</p></div></header>
           <div class="demo-controls" aria-label="Cached review scenario controls">
-            <label class="demo-control"><span class="demo-control-label" data-demo-text="modelLabel">Which model ranks the queue?</span><select id="home-demo-model"></select><small data-demo-text="modelHelp">Technical name: model family. Each option is a model that was trained and saved earlier.</small><small class="demo-model-spread" id="home-demo-model-spread" aria-live="polite"></small></label>
-            <label class="demo-control"><span class="demo-control-label" data-demo-text="capacityLabel">How many applications can the team review?</span><select id="home-demo-capacity"></select><small data-demo-text="capacityHelp">Technical name: review capacity. The share of the ranked queue that gets a human review.</small></label>
+            <fieldset class="demo-control"><legend class="demo-control-label" data-demo-text="modelLabel">Which model ranks the queue?</legend><div class="choice-group" id="home-demo-model"></div><small data-demo-text="modelHelp">Technical name: model family. Each option is a model that was trained and saved earlier.</small><small class="demo-model-spread" id="home-demo-model-spread" aria-live="polite"></small></fieldset>
+            <fieldset class="demo-control"><legend class="demo-control-label" data-demo-text="capacityLabel">How many applications can the team review?</legend><div class="choice-group" id="home-demo-capacity"></div><small data-demo-text="capacityHelp">Technical name: review capacity. The share of the ranked queue that gets a human review.</small></fieldset>
           </div>
+          <figure class="demo-grid">
+            <figcaption><b data-demo-text="gridTitle">All saved combinations</b><span data-demo-text="gridCaption">Defaults found in the shortlist (validation). Select a cell to load that scenario; the dot marks the most defaults found at each capacity.</span></figcaption>
+            <div class="demo-grid-scroll" id="home-demo-grid"></div>
+          </figure>
         </section>
 
         <section class="demo-step" aria-labelledby="demo-step-2-title">

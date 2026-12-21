@@ -20,6 +20,11 @@
       capacityLabel: "How many applications can the team review?",
       capacityHelp: "Technical name: review capacity. The share of the ranked queue that gets a human review.",
       capacityOption: value => `${value}% of applications`,
+      capacityChip: value => `${value}%`,
+      gridTitle: "All saved combinations",
+      gridCaption: "Defaults found in the shortlist (validation). Select a cell to load that scenario; the dot marks the most defaults found at each capacity.",
+      gridModel: "Model",
+      gridCell: (model, capacity, found, best) => `${model}, ${capacity}% capacity: ${found} defaults found${best ? ", most at this capacity" : ""}`,
       step2Title: "See the shortlist",
       step2Lead: "The highest-ranked applications, up to the review capacity, form the shortlist.",
       shortlistCount: value => `${value} applications`,
@@ -108,6 +113,11 @@
       capacityLabel: "¿Cuántas solicitudes puede revisar el equipo?",
       capacityHelp: "Nombre técnico: capacidad de revisión. La parte de la cola ordenada que recibe revisión humana.",
       capacityOption: value => `${value}% de las solicitudes`,
+      capacityChip: value => `${value}%`,
+      gridTitle: "Todas las combinaciones guardadas",
+      gridCaption: "Impagos encontrados en la lista corta (validación). Selecciona una celda para cargar ese escenario; el punto marca el máximo de impagos con cada capacidad.",
+      gridModel: "Modelo",
+      gridCell: (model, capacity, found, best) => `${model}, capacidad del ${capacity}%: ${found} impagos encontrados${best ? ", el máximo con esta capacidad" : ""}`,
       step2Title: "Mira la lista corta",
       step2Lead: "Las solicitudes mejor clasificadas, hasta la capacidad de revisión, forman la lista corta.",
       shortlistCount: value => `${value} solicitudes`,
@@ -184,7 +194,7 @@
     },
   };
 
-  const state = {finalTest: null, models: {}, source: "baseline"};
+  const state = {finalTest: null, models: {}, source: "baseline", model: "", capacity: NaN};
   const language = () => document.documentElement.lang === "es" ? "es" : "en";
   const text = () => copy[language()];
   const locale = () => language() === "es" ? "es-ES" : "en-US";
@@ -208,21 +218,79 @@
     document.querySelectorAll("[data-demo-link]").forEach(link => { link.textContent = current.links[Number(link.dataset.demoLink)]; });
   }
 
-  function fillControls() {
-    const modelSelect = document.querySelector("#home-demo-model");
-    const capacitySelect = document.querySelector("#home-demo-capacity");
-    if (!modelSelect || !capacitySelect) return null;
-    const previousModel = modelSelect.value;
-    const previousCapacity = capacitySelect.value;
-    const names = Object.keys(state.models);
-    const capacities = [...new Set(Object.values(state.models).flat().map(row => Number(row.capacity)))].sort((a, b) => a - b);
-    modelSelect.innerHTML = names.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(modelLabel(name))}</option>`).join("");
-    capacitySelect.innerHTML = capacities.map(value => `<option value="${value}">${escapeHtml(text().capacityOption(number(value * 100)))}</option>`).join("");
+  /* Controls: two radio groups styled as buttons (every option visible, one
+     click, native arrow-key navigation) plus a grid of every saved
+     combination. All options come from the cached rows. */
+  const modelNames = () => Object.keys(state.models);
+  const capacityValues = () => [...new Set(Object.values(state.models).flat().map(row => Number(row.capacity)))].sort((a, b) => a - b);
+  const rowFor = (model, capacity) => (state.models[model] || []).find(item => Number(item.capacity) === capacity);
+
+  function chooseDefaults() {
+    const names = modelNames();
+    const capacities = capacityValues();
     // Keep the reader's choice when newer evidence or another language arrives.
     const candidate = state.finalTest?.candidate_model;
-    modelSelect.value = names.includes(previousModel) ? previousModel : names.includes(candidate) ? candidate : names[0] || "";
-    capacitySelect.value = capacities.map(String).includes(previousCapacity) ? previousCapacity : capacities.includes(.1) ? "0.1" : String(capacities[0] ?? "");
-    return {modelSelect, capacitySelect};
+    if (!names.includes(state.model)) state.model = names.includes(candidate) ? candidate : names[0] || "";
+    if (!capacities.includes(state.capacity)) state.capacity = capacities.includes(.1) ? .1 : capacities[0] ?? NaN;
+  }
+
+  function radioGroup(container, name, options) {
+    container.innerHTML = options.map(option => `<label class="choice-chip"><input type="radio" name="${name}" value="${escapeHtml(option.value)}"${option.checked ? " checked" : ""}><span>${escapeHtml(option.label)}</span></label>`).join("");
+  }
+
+  function renderControls() {
+    const modelGroup = document.querySelector("#home-demo-model");
+    const capacityGroup = document.querySelector("#home-demo-capacity");
+    if (!modelGroup || !capacityGroup) return false;
+    chooseDefaults();
+    radioGroup(modelGroup, "home-demo-model", modelNames().map(name => ({value: name, label: modelLabel(name), checked: name === state.model})));
+    radioGroup(capacityGroup, "home-demo-capacity", capacityValues().map(value => ({value: String(value), label: text().capacityChip(number(value * 100)), checked: value === state.capacity})));
+    renderGrid();
+    return true;
+  }
+
+  function renderGrid() {
+    const grid = document.querySelector("#home-demo-grid");
+    if (!grid) return;
+    const current = text();
+    const names = modelNames();
+    const capacities = capacityValues();
+    const best = Object.fromEntries(capacities.map(capacity => [capacity, Math.max(...names.map(name => Number(rowFor(name, capacity)?.defaults_found)).filter(Number.isFinite))]));
+    const head = `<tr><th scope="col">${escapeHtml(current.gridModel)}</th>${capacities.map(capacity => `<th scope="col">${escapeHtml(current.capacityChip(number(capacity * 100)))}</th>`).join("")}</tr>`;
+    const body = names.map(name => `<tr><th scope="row">${escapeHtml(modelLabel(name))}</th>${capacities.map(capacity => {
+      const found = Number(rowFor(name, capacity)?.defaults_found);
+      if (!Number.isFinite(found)) return "<td>—</td>";
+      const isBest = found === best[capacity];
+      const selected = name === state.model && capacity === state.capacity;
+      return `<td><button type="button" class="grid-cell${isBest ? " is-best" : ""}${selected ? " is-selected" : ""}" data-model="${escapeHtml(name)}" data-capacity="${capacity}" aria-pressed="${selected}" aria-label="${escapeHtml(current.gridCell(modelLabel(name), number(capacity * 100), number(found), isBest))}">${escapeHtml(number(found))}</button></td>`;
+    }).join("")}</tr>`).join("");
+    grid.innerHTML = `<table class="scenario-grid"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+  }
+
+  function select(model, capacity) {
+    if (model !== undefined) state.model = model;
+    if (capacity !== undefined) state.capacity = capacity;
+    document.querySelectorAll('input[name="home-demo-model"]').forEach(input => { input.checked = input.value === state.model; });
+    document.querySelectorAll('input[name="home-demo-capacity"]').forEach(input => { input.checked = Number(input.value) === state.capacity; });
+    document.querySelectorAll("#home-demo-grid .grid-cell").forEach(cell => {
+      const selected = cell.dataset.model === state.model && Number(cell.dataset.capacity) === state.capacity;
+      cell.classList.toggle("is-selected", selected);
+      cell.setAttribute("aria-pressed", String(selected));
+    });
+    renderScenario();
+    flashUpdated();
+  }
+
+  let controlsBound = false;
+  function bindControls() {
+    if (controlsBound) return;
+    controlsBound = true;
+    document.querySelector("#home-demo-model")?.addEventListener("change", event => { if (event.target.name === "home-demo-model") select(event.target.value); });
+    document.querySelector("#home-demo-capacity")?.addEventListener("change", event => { if (event.target.name === "home-demo-capacity") select(undefined, Number(event.target.value)); });
+    document.querySelector("#home-demo-grid")?.addEventListener("click", event => {
+      const cell = event.target.closest(".grid-cell");
+      if (cell) select(cell.dataset.model, Number(cell.dataset.capacity));
+    });
   }
 
   function renderQueue(capacityPercent) {
@@ -345,7 +413,7 @@
   /* A brief highlight shows which values a control change updated. */
   function flashUpdated() {
     if (reducedMotion()) return;
-    document.querySelectorAll(".scenario-model, #home-demo-scenario-defaults, #home-demo-impact, #home-demo-insight").forEach(element => {
+    document.querySelectorAll(".scenario-model, #home-demo-scenario-defaults, #home-demo-impact, #home-demo-insight, #home-demo-grid .grid-cell.is-selected").forEach(element => {
       element.classList.remove("is-updated");
       void element.offsetWidth; // restart the animation
       element.classList.add("is-updated");
@@ -354,14 +422,12 @@
 
   function renderScenario() {
     const current = text();
-    const modelSelect = document.querySelector("#home-demo-model");
-    const capacitySelect = document.querySelector("#home-demo-capacity");
-    if (!modelSelect || !capacitySelect) return;
-    const model = modelSelect.value;
-    const capacity = Number(capacitySelect.value);
+    const model = state.model;
+    const capacity = state.capacity;
+    if (!model || !Number.isFinite(capacity)) return;
     const capacityPercent = capacity * 100;
     const label = modelLabel(model);
-    const row = (state.models[model] || []).find(item => Number(item.capacity) === capacity);
+    const row = rowFor(model, capacity);
     const count = document.querySelector("#home-demo-shortlist-count");
     const detail = document.querySelector("#home-demo-shortlist-detail");
     const impact = document.querySelector("#home-demo-impact");
@@ -410,10 +476,8 @@
 
   function render() {
     applyStaticCopy();
-    const controls = fillControls();
-    if (!controls) return;
-    controls.modelSelect.onchange = () => { renderScenario(); flashUpdated(); };
-    controls.capacitySelect.onchange = () => { renderScenario(); flashUpdated(); };
+    if (!renderControls()) return;
+    bindControls();
     renderScenario();
   }
 
