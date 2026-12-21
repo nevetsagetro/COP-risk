@@ -35,7 +35,7 @@ function renderTrialComparisonChart(models) {
   const bestAp = Math.max(...apValues);
   const minimumAp = Math.min(...apValues);
   const spread = Math.max(bestAp - minimumAp, 0.01);
-  const modelColors = {logistic_regression: "#2563eb", lightgbm: "#0f766e", knn: "#94a3b8"};
+  const modelColors = {logistic_regression: "#155eef", lightgbm: "#0f766e", knn: "#94a3b8"};
   const labels = chartRows.map(({name, candidate}) => trialLabel(name, candidate));
   const annotations = chartRows.map(({name, candidate}, index) => ({
     x: candidate.cross_validation.average_precision,
@@ -56,7 +56,7 @@ function renderTrialComparisonChart(models) {
     y: labels,
     x: apValues,
     error_x: {type: "data", array: chartRows.map(({candidate}) => candidate.cross_validation_std.average_precision), visible: true, color: "#94a3b8", thickness: 1, width: 4},
-    marker: {size: chartRows.map(({candidate}) => candidate.selected ? 13 : 9), color: chartRows.map(({name, candidate}) => candidate.selected ? "#2563eb" : modelColors[name]), line: {width: 1, color: "#ffffff"}},
+    marker: {size: chartRows.map(({candidate}) => candidate.selected ? 13 : 9), color: chartRows.map(({name, candidate}) => candidate.selected ? "#155eef" : modelColors[name]), line: {width: 1, color: "#ffffff"}},
     customdata: chartRows.map(({name, candidate}) => [modelLabel(name), parameterText(candidate.parameters), candidate.cross_validation_std.average_precision, candidate.rank]),
     hovertemplate: "%{customdata[0]} · %{y}<br>CV AP: %{x:.2%} ± %{customdata[2]:.2%}<br>Rank: %{customdata[3]}<br>%{customdata[1]}<extra></extra>"
   }], {height: Math.max(520, chartRows.length * 38 + 100), margin:{l:205,r:150,t:24,b:66}, xaxis:{title:"Average Precision · train CV",tickformat:".1%",range:[Math.max(0, minimumAp - spread * 0.35), Math.min(1, bestAp + spread * 0.55)]}, yaxis:{autorange:"reversed",automargin:false}, annotations, showlegend:false}, plotConfig);

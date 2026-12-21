@@ -20,6 +20,7 @@
       heroEyebrow: "MACHINE LEARNING PORTFOLIO · CREDIT RISK",
       heroTitle: "Credit-risk scoring, built and tested end to end",
       ctaStory: "See how the model improved",
+      ctaDemo: "Try the interactive demo",
       ctaCode: "View the code on GitHub",
       journeyEyebrow: "THE IMPROVEMENT JOURNEY",
       journeyTitle: "How much did each round of work improve the model?"
@@ -41,6 +42,7 @@
       heroEyebrow: "PORTFOLIO DE MACHINE LEARNING · RIESGO DE CRÉDITO",
       heroTitle: "Scoring de riesgo de crédito, construido y evaluado de principio a fin",
       ctaStory: "Ver cómo mejoró el modelo",
+      ctaDemo: "Probar la demo interactiva",
       ctaCode: "Ver el código en GitHub",
       journeyEyebrow: "EL RECORRIDO DE MEJORA",
       journeyTitle: "¿Cuánto mejoró el modelo cada ronda de trabajo?"
@@ -87,6 +89,7 @@
     setText(".hero > .eyebrow", text.heroEyebrow);
     setText(".hero h1", text.heroTitle);
     setText('.hero-actions a[href="#home-journey"]', text.ctaStory);
+    setText('.hero-actions a[data-hero-cta="demo"]', text.ctaDemo);
     setText('.hero-actions a[href^="https://github.com/"]', text.ctaCode);
     setText("#home-journey > .eyebrow", text.journeyEyebrow);
     setText("#home-journey-title", text.journeyTitle);
@@ -120,17 +123,16 @@
       ? text.verdict(gains, summary.conclusive, number(finalTest.roc_auc, 3), number(finalTest.average_precision, 3))
       : "";
     if (!window.Plotly) return;
-    const colors = ["#94a3b8", "#93c5fd", "#60a5fa", "#2563eb"];
+    const colors = ["#94a3b8", "#93c5fd", "#60a5fa", "#155eef"];
     Plotly.react(chart, [
-      {type: "bar", x: text.stepLabels, y: values, marker: {color: colors}, text: values.map((value, index) => index ? `${value}<br><span style="font-size:11px">+${gains[index - 1]}</span>` : `${value}`), textposition: "outside", cliponaxis: false, hovertemplate: `%{y} ${text.perThousand}<extra></extra>`, name: ""},
+      {type: "bar", x: text.stepLabels, y: values, marker: {color: colors}, text: values.map((value, index) => index ? `${value}<br><span style="font-size:12px">+${gains[index - 1]}</span>` : `${value}`), textposition: "outside", cliponaxis: false, hovertemplate: `%{y} ${text.perThousand}<extra></extra>`, name: ""},
     ], {
-      height: 360, margin: {l: 64, r: 16, t: 28, b: 86}, showlegend: false,
+      height: 380, margin: {l: 64, r: 24, t: 28, b: 86}, showlegend: false,
       shapes: [{type: "line", xref: "paper", x0: 0, x1: 1, y0: random, y1: random, line: {color: "#f59e0b", dash: "dot", width: 2}}],
-      annotations: [{xref: "paper", x: 0.01, y: random, yanchor: "bottom", xanchor: "left", showarrow: false, text: `${text.random}: ${random}`, font: {color: "#92400e", size: 11}, bgcolor: "rgba(255,255,255,.9)", borderpad: 2}],
+      annotations: [{xref: "paper", x: 0.01, y: random, yanchor: "bottom", xanchor: "left", showarrow: false, text: `${text.random}: ${random}`, font: {color: "#92400e", size: 12}, bgcolor: "rgba(255,255,255,.9)", borderpad: 2}],
       yaxis: {title: {text: text.yTitle}, range: [0, Math.max(...values) * 1.22], rangemode: "tozero", gridcolor: "#e2e8f0"},
-      xaxis: {tickfont: {size: 11}},
-      paper_bgcolor: "transparent", plot_bgcolor: "transparent",
-      font: {family: "Inter, ui-sans-serif, system-ui, sans-serif", color: "#172033", size: 12}
+      xaxis: {tickfont: {size: 12}, automargin: true},
+      paper_bgcolor: "transparent", plot_bgcolor: "transparent"
     }, {displayModeBar: false, scrollZoom: false, responsive: true, staticPlot: window.matchMedia?.("(pointer: coarse)")?.matches || false});
     section.hidden = false;
   }

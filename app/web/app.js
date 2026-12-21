@@ -11,5 +11,5 @@ CopChartLifecycle.configurePlotly(chartTheme, plotConfig);
 const {setupDatasetTabs} = CopUci;
 
 const {setupHomeViewTabs, setupHomeStoryMotion, setupDeepDive, loadHomeCredit, handleLanguageChange} = CopHomeController;
-function init() { document.addEventListener("cop-language-change",handleLanguageChange); setupDatasetTabs(); setupHomeViewTabs(); setupHomeStoryMotion(); setupDeepDive(); loadHomeCredit(); window.addEventListener("load",()=>{CopUciCharts.resize(); CopHomeCharts.observe();}); }
+function init() { document.addEventListener("cop-language-change",handleLanguageChange); CopReviewImpact.setup(); setupDatasetTabs(); setupHomeViewTabs(); setupHomeStoryMotion(); setupDeepDive(); loadHomeCredit(); window.addEventListener("load",()=>{CopUciCharts.resize(); CopHomeCharts.observe();}); }
 init();

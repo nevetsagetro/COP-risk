@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+- Rebuilt the hero as two columns:
+  - left: title, description, CTAs, disclaimer and stack;
+  - right: `RiskDistributionAnimation`, an illustrative SVG animation of 100
+    deterministic synthetic dots. It shows arrival, scoring, the ranked
+    distribution, a threshold that selects exactly 10, and human review. It
+    pauses offscreen or in a hidden tab, has pause and replay controls, and
+    shows a static final state for reduced motion.
+  The KPIs and a new "What changes in 1,000 reviews?" panel sit full width
+  below. The panel is computed from cached validation rows and follows the
+  active dataset (Home Credit or UCI).
+- Rebuilt the Home Credit demo as four guided steps: scenario, shortlist,
+  impact and evidence. It adds a line-icon process diagram, 48px controls, a
+  100-position queue, separate precision and recall comparisons with an
+  automatic insight sentence, and expandable evidence with the limitation
+  always visible. The demo is now translated into Spanish. Shared components
+  live in `shared/components.js`.
+- Updated tokens: primary #155EEF, 12px radius, at least 14px for supporting
+  text, 150–250ms transitions, 1280px container. Charts use the new blue and
+  13px text.
 - Added a frontend design system. A single set of tokens in `styles.css`
   covers colours, typography, spacing, radii, shadow and container width.
   Every hardcoded colour and radius now points to a token, font weights are

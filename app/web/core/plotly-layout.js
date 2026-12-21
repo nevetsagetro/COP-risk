@@ -29,7 +29,7 @@
     const base = layout && typeof layout === "object" ? layout : {};
     return {
       ...base,
-      font: {family: FONT, color: "#475569", size: 12, ...(base.font || {})},
+      font: {family: FONT, color: "#475569", size: 13, ...(base.font || {})},
       hoverlabel: {...(base.hoverlabel || {}), font: {family: FONT, ...(base.hoverlabel?.font || {})}},
     };
   }

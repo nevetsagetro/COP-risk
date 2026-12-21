@@ -136,22 +136,22 @@ def test_health_and_static_frontend() -> None:
     assert "Which trial performed best?" in frontend.text
     assert 'id="journey-panel"' in frontend.text
     assert "From dataset to final model decision" in frontend.text
-    assert "assets/app.js?v=frontend-modular-4" in frontend.text
-    assert "assets/core/plotly-layout.js?v=core-6" in frontend.text
+    assert "assets/app.js?v=frontend-modular-5" in frontend.text
+    assert "assets/core/plotly-layout.js?v=core-7" in frontend.text
     assert "assets/core/chart-lifecycle.js?v=core-5" in frontend.text
     assert "assets/home/chart-lifecycle.js?v=home-3" in frontend.text
     assert "assets/uci/chart-lifecycle.js?v=uci-3" in frontend.text
-    assert "assets/core/presentation.js?v=core-4" in frontend.text
+    assert "assets/core/presentation.js?v=core-5" in frontend.text
     assert "assets/core/runtime.js?v=core-3" in frontend.text
-    assert "assets/shared/model-lab.js?v=shared-3" in frontend.text
-    assert "assets/uci/controller.js?v=uci-3" in frontend.text
+    assert "assets/shared/model-lab.js?v=shared-4" in frontend.text
+    assert "assets/uci/controller.js?v=uci-4" in frontend.text
     assert "assets/home/overview.js?v=home-2" in frontend.text
-    assert "assets/home/eda.js?v=home-2" in frontend.text
-    assert "assets/home/academic.js?v=home-24" in frontend.text
+    assert "assets/home/eda.js?v=home-3" in frontend.text
+    assert "assets/home/academic.js?v=home-25" in frontend.text
     assert "How to read the trade-off" in frontend.text
     assert 'id="home-policy-feasibility"' in frontend.text
-    assert "assets/home/controller.js?v=home-6" in frontend.text
-    assert 'href="assets/styles.css?v=design-system-1"' in frontend.text
+    assert "assets/home/controller.js?v=home-7" in frontend.text
+    assert 'href="assets/styles.css?v=design-system-2"' in frontend.text
     assert 'class="model-contract-flow"' in frontend.text
     assert "TARGET probability" in frontend.text
     assert 'id="roc-chart" class="chart uci-chart chart-wide"' in frontend.text
@@ -165,7 +165,7 @@ def test_health_and_static_frontend() -> None:
     assert "assets/language.js?v=toggle-9" in frontend.text
     app_script = request("GET", "/assets/app.js?v=model-lab-5")
     assert app_script.status_code == 200
-    plotly_layout = request("GET", "/assets/core/plotly-layout.js?v=core-6")
+    plotly_layout = request("GET", "/assets/core/plotly-layout.js?v=core-7")
     assert plotly_layout.status_code == 200
     assert "CopPlotlyLayout" in plotly_layout.text
     assert "js-plotly-plot" in plotly_layout.text
@@ -189,7 +189,7 @@ def test_health_and_static_frontend() -> None:
     runtime = request("GET", "/assets/core/runtime.js?v=core-2")
     assert runtime.status_code == 200
     assert "CopRuntime" in runtime.text
-    model_lab = request("GET", "/assets/shared/model-lab.js?v=shared-3")
+    model_lab = request("GET", "/assets/shared/model-lab.js?v=shared-4")
     assert model_lab.status_code == 200
     assert "CopModelLab" in model_lab.text
     assert 'querySelector("#journey-decision")' not in model_lab.text
@@ -215,7 +215,7 @@ def test_health_and_static_frontend() -> None:
         in uci_controller.text
     )
     assert "const resizeUciCharts" in uci_controller.text
-    home_eda = request("GET", "/assets/home/eda.js?v=home-2")
+    home_eda = request("GET", "/assets/home/eda.js?v=home-3")
     assert "function loadHomeEda()" in home_eda.text
     assert (
         "status.textContent = `UCI evidence unavailable: ${error.message}`"
@@ -276,8 +276,8 @@ def test_health_and_static_frontend() -> None:
         "Stability check · whiskers show variation across experiment seeds"
         in home_academic.text
     )
-    assert "assets/app.js?v=frontend-modular-4" in frontend.text
-    assert 'href="assets/styles.css?v=design-system-1"' in frontend.text
+    assert "assets/app.js?v=frontend-modular-5" in frontend.text
+    assert 'href="assets/styles.css?v=design-system-2"' in frontend.text
     assert "data-home-view-jump" in home_eda.text
     assert "Seven questions, one visual journey" not in frontend.text
     language_script = request("GET", "/assets/language.js?v=toggle-3")
@@ -645,17 +645,17 @@ def test_recruiter_hero_and_improvement_journey_are_served() -> None:
     assert 'data-kpi="lift"' in frontend.text
     assert 'href="https://github.com/nevetsagetro/COP-risk"' in frontend.text
     assert 'id="home-journey"' in frontend.text
-    assert "assets/home/journey.js?v=home-1" in frontend.text
+    assert "assets/home/journey.js?v=home-2" in frontend.text
     assert frontend.text.index("assets/home/journey.js") < frontend.text.index(
         "assets/home/controller.js"
     )
 
-    journey = request("GET", "/assets/home/journey.js?v=home-1")
+    journey = request("GET", "/assets/home/journey.js?v=home-2")
     assert journey.status_code == 200
     assert "CopHomeJourney" in journey.text
     assert "fetch(" not in journey.text
 
-    controller = request("GET", "/assets/home/controller.js?v=home-6")
+    controller = request("GET", "/assets/home/controller.js?v=home-7")
     assert "CopHomeJourney.render(academic)" in controller.text
 
 
@@ -680,11 +680,11 @@ def test_home_page_leads_with_journey_and_collapses_the_deep_dive() -> None:
     assert 'class="quick-start' not in page
     assert 'class="story-grid"' not in page
 
-    controller = request("GET", "/assets/home/controller.js?v=home-6").text
+    controller = request("GET", "/assets/home/controller.js?v=home-7").text
     assert "function setupDeepDive()" in controller
-    assert "CopHomeOverview.useCurrentPolicy(academic)" in controller
-    overview = request("GET", "/assets/home/overview.js?v=home-25").text
-    assert "v6_tuning_improvement?.decision_quality?.models" in overview
+    assert "CopHomeDemo.useCurrentPolicy(academic)" in controller
+    demo_script = request("GET", "/assets/home/demo.js?v=home-1").text
+    assert "v6_tuning_improvement?.decision_quality?.models" in demo_script
     language = request("GET", "/assets/language.js?v=toggle-9").text
     assert "closed by default" not in language
 
@@ -700,7 +700,7 @@ def test_site_header_links_every_story_section() -> None:
     assert page.index('class="skip-link"') < page.index('<header class="site-header">')
     assert '<main id="main-content"' in page
 
-    controller = request("GET", "/assets/home/controller.js?v=home-6").text
+    controller = request("GET", "/assets/home/controller.js?v=home-7").text
     assert "function revealTarget(target)" in controller
     assert "function setupSiteNav()" in controller
     language = request("GET", "/assets/language.js?v=toggle-9").text
@@ -708,7 +708,7 @@ def test_site_header_links_every_story_section() -> None:
 
 
 def test_stylesheet_uses_design_tokens() -> None:
-    css = request("GET", "/assets/styles.css?v=design-system-1").text
+    css = request("GET", "/assets/styles.css?v=design-system-2").text
     root, rules = css.split("\n}\n", 1)
     for token in (
         "--color-primary:",
@@ -730,3 +730,73 @@ def test_stylesheet_uses_design_tokens() -> None:
     rem_sizes = re.findall(r"font-size:\s*([0-9]*\.[0-9]+)rem", rules)
     sizes = [float(value) for value in rem_sizes]
     assert min(sizes) >= 0.75
+
+
+def test_hero_has_animation_kpis_and_dataset_aware_impact_panel() -> None:
+    page = request("GET", "/").text
+    start = page.index('<section class="hero" id="overview"')
+    hero = page[start : page.index("</section>", start)]
+    grid = hero[hero.index('class="hero-grid"') : hero.index('class="hero-kpis"')]
+    assert 'class="hero-main"' in grid
+    assert 'id="risk-distribution"' in grid
+    assert 'class="skill-chips"' in grid
+    # KPIs and the 1,000-reviews panel span the full width below both columns.
+    assert hero.index('class="hero-kpis"') < hero.index('id="impact-panel"')
+    assert 'href="#home-demo"' in hero
+
+    for asset in (
+        "shared/components.js?v=shared-1",
+        "shared/review-impact.js?v=shared-1",
+        "shared/risk-distribution.js?v=shared-1",
+        "home/demo.js?v=home-1",
+    ):
+        assert f"assets/{asset}" in page
+        assert request("GET", f"/assets/{asset}").status_code == 200
+
+    impact = request("GET", "/assets/shared/review-impact.js?v=shared-1").text
+    assert "cop-dataset-change" in impact
+    assert "/api/policy-capacity?capacity=0.10" in impact
+    uci = request("GET", "/assets/uci/controller.js?v=uci-4").text
+    assert 'new CustomEvent("cop-dataset-change"' in uci
+
+
+def test_risk_distribution_animation_is_illustrative_and_selects_ten() -> None:
+    script = request("GET", "/assets/shared/risk-distribution.js?v=shared-1").text
+    assert "class RiskDistributionAnimation" in script
+    assert "const COUNT = 100;" in script
+    assert "const SELECTED = 10;" in script
+    counts_text = re.search(r"const COLUMN_COUNTS = \[([0-9, ]+)\];", script)
+    tail_text = re.search(r"const TAIL_COLUMNS = (\d+);", script)
+    assert counts_text and tail_text
+    counts = [int(value) for value in counts_text.group(1).split(",")]
+    tail = int(tail_text.group(1))
+    # Every dot has a slot, and the tail columns hold exactly the 10 selected.
+    assert sum(counts) == 100
+    assert sum(counts[-tail:]) == 10
+    # Illustrative, deterministic, accessible, and motion-aware.
+    assert "mulberry32" in script
+    assert "Math.random" not in script
+    assert "prefers-reduced-motion" in script
+    assert "visibilitychange" in script
+    assert "IntersectionObserver" in script
+    assert "Illustrative simulation" in script
+    assert "Simulación ilustrativa" in script
+    assert "fetch(" not in script
+
+
+def test_guided_demo_has_four_steps_and_keeps_evidence_controls() -> None:
+    page = request("GET", "/").text
+    end = page.index('<details class="home-deep-dive"')
+    demo = page[page.index('id="home-demo"') : end]
+    for step in range(1, 5):
+        assert f'id="demo-step-{step}-title"' in demo
+    controls = ("model", "capacity", "queue-cells", "impact")
+    for control in (f"home-demo-{name}" for name in controls):
+        assert f'id="{control}"' in demo
+    topics = ("final", "source", "validation", "tradeoff", "human", "limits")
+    for topic in (f"{name}Title" for name in topics):
+        assert f'data-demo-text="{topic}"' in demo
+    assert 'class="demo-limit"' in demo  # essential limitation stays visible
+    script = request("GET", "/assets/home/demo.js?v=home-1").text
+    assert "¿Dónde debería mirar primero un equipo de revisión?" in script
+    assert "fetch(" not in script

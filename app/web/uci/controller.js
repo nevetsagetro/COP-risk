@@ -12,7 +12,7 @@
   function renderRoc(data) {
   const traces = data.curves.map(curve => ({x:curve.points.map(p=>p.fpr), y:curve.points.map(p=>p.tpr), customdata:curve.points.map(p=>p.threshold), mode:"lines+markers", marker:{size:4}, name:curve.model==="lightgbm"?"LightGBM":"Logistic Regression", hovertemplate:"Threshold: %{customdata:.2f}<br>False alarms: %{x:.1%}<br>Cases found: %{y:.1%}<extra></extra>"}));
   const annotations = [{x:.78,y:.76,text:"Random: 50/50",showarrow:false,font:{color:"#64748b"}}];
-  data.curves.forEach((curve,index) => annotations.push({x:curve.knee.fpr,y:curve.knee.tpr,text:index===0?"A":"B",showarrow:true,arrowhead:2,ax:index===0?55:-55,ay:index===0?-70:70,bgcolor:"#ffffff",bordercolor:"#2563eb",borderwidth:1,font:{color:"#2563eb",size:14}}));
+  data.curves.forEach((curve,index) => annotations.push({x:curve.knee.fpr,y:curve.knee.tpr,text:index===0?"A":"B",showarrow:true,arrowhead:2,ax:index===0?55:-55,ay:index===0?-70:70,bgcolor:"#ffffff",bordercolor:"#155eef",borderwidth:1,font:{color:"#155eef",size:14}}));
   Plotly.newPlot("roc-chart", traces, {height:390,margin:{l:70,r:25,t:18,b:96},hovermode:"closest",legend:{orientation:"h",x:.5,y:-.24,xanchor:"center",yanchor:"top"},xaxis:{title:"Allowed false alarms",range:[0,1],tickformat:".0%"},yaxis:{title:"Risk cases found",range:[0,1],tickformat:".0%"},shapes:[{type:"line",x0:0,y0:0,x1:1,y1:1,line:{color:"#94a3b8",dash:"dot"}}],annotations}, plotConfig);
   document.querySelector("#roc-annotations").innerHTML=data.curves.map((curve,index)=>`<article><b>${index===0?"A":"B"} · ${curve.model==="lightgbm"?"LightGBM":"Logistic Regression"}</b><span>Approximate knee: beyond this point, each extra default found costs more false alarms. Threshold ${curve.knee.threshold?.toFixed(2) ?? "—"}.</span></article>`).join("");
 }
@@ -77,6 +77,7 @@ async function loadUciReference() {
     tabs.forEach(item => { const active = item === button; item.classList.toggle("is-active", active); item.setAttribute("aria-selected", String(active)); });
     document.querySelectorAll(".dataset-tab-panel").forEach(panel => { panel.hidden = panel.id !== target; });
     if (persist) persistDataset(target);
+    document.dispatchEvent(new CustomEvent("cop-dataset-change", {detail: target}));
     if (target === "tab-uci") { loadUciReference(); resizeUciCharts(); }
     if (target === "tab-home") { CopHomeCharts.observe(); CopHomeCharts.resize(); }
   }

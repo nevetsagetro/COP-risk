@@ -338,6 +338,22 @@ async def asset(asset_name: str) -> PlainTextResponse:
             "application/javascript; charset=utf-8",
             WEB_DIRECTORY / "home" / "journey.js",
         ),
+        "home/demo.js": (
+            "application/javascript; charset=utf-8",
+            WEB_DIRECTORY / "home" / "demo.js",
+        ),
+        "shared/components.js": (
+            "application/javascript; charset=utf-8",
+            WEB_DIRECTORY / "shared" / "components.js",
+        ),
+        "shared/review-impact.js": (
+            "application/javascript; charset=utf-8",
+            WEB_DIRECTORY / "shared" / "review-impact.js",
+        ),
+        "shared/risk-distribution.js": (
+            "application/javascript; charset=utf-8",
+            WEB_DIRECTORY / "shared" / "risk-distribution.js",
+        ),
         "home/controller.js": (
             "application/javascript; charset=utf-8",
             WEB_DIRECTORY / "home" / "controller.js",
