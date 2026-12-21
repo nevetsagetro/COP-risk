@@ -1,4 +1,4 @@
-.PHONY: all reproduce reproduce-home-credit resampling-report materialize-home-credit-v5 materialize-home-credit-v6 breadth breadth-report
+.PHONY: all reproduce reproduce-home-credit resampling-report materialize-home-credit-v5 materialize-home-credit-v6 breadth breadth-report static-evidence site
 
 TRIALS ?= 50
 # Match the bounded budget used by the published evidence so the one-command
@@ -36,3 +36,15 @@ breadth: materialize-home-credit-v5
 
 breadth-report: breadth
 	.venv/bin/python scripts/compare_home_credit_breadth.py --baseline-run $(BREADTH_BASELINE_RUN) --breadth-run $(BREADTH_RUN) --baseline-manifest $(BREADTH_BASELINE_MANIFEST) --breadth-manifest $(BREADTH_SNAPSHOT)/manifest.json --output $(BREADTH_RUN)/breadth-comparison-v3-v5.json
+
+# Public static site (ExecPlan 0052). `static-evidence` refreshes the committed
+# aggregate JSON from the pinned local runs; review the diff before committing.
+# `site` checks that the committed evidence is current, runs the contract and
+# sub-path smoke tests, and builds _site/ exactly as the Pages workflow does.
+static-evidence:
+	.venv/bin/python scripts/export_static_evidence.py
+
+site:
+	.venv/bin/python scripts/export_static_evidence.py --check
+	.venv/bin/python -m pytest -q -p no:cacheprovider tests/unit/test_static_evidence.py tests/unit/test_build_static_site.py tests/integration/test_static_site.py
+	.venv/bin/python scripts/build_static_site.py --out _site
