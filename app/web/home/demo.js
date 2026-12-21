@@ -44,10 +44,15 @@
       higherRisk: "Higher estimated risk",
       lowerRisk: "Lower estimated risk",
       selected: "Selected for review",
-      notSelected: "Not selected",
       queueLabel: capacity => `${capacity} of 100 positions selected`,
-      queueAria: capacity => `Schematic queue of 100 positions; the first ${capacity} are selected for review.`,
-      schematic: "The squares are schematic: each one is 1% of the queue, not an individual applicant. The measured results are in step 03.",
+      queueAria: capacity => `Schematic queue of 100 positions; the first ${capacity} are selected for review. Darker squares hold a larger share of applications with payment difficulties.`,
+      targetTitle: "What the model looks for",
+      targetBody: "Applications that later had payment difficulties. In the source data, TARGET = 1 means the client paid more than X days late on at least one of the first Y instalments; Home Credit does not publish X and Y. This page calls these cases “defaults”.",
+      targetShare: (count, total, share) => `In the validation set, ${count} of ${total} applications (${share}) have TARGET = 1. The model gives each application a score, and the queue is sorted by it.`,
+      densityLow: "Fewer payment difficulties",
+      densityHigh: "More",
+      schematic: "Each square is 1% of the ranked queue, not an individual applicant. Its shade is the measured share with payment difficulties in that part of the queue (validation), from the saved capacity results.",
+      queueFinding: (capacity, share, inside, outside) => `The shortlist (top ${capacity}%) holds ${share} of all applications with payment difficulties. Inside it, ${inside} have TARGET = 1; in the rest of the queue, ${outside}.`,
       step3Title: "Understand the impact",
       step3Lead: "The same review budget, ordered by the model or at random.",
       precisionTitle: "Of the reviewed applications, how many defaulted?",
@@ -137,10 +142,15 @@
       higherRisk: "Mayor riesgo estimado",
       lowerRisk: "Menor riesgo estimado",
       selected: "Seleccionada para revisión",
-      notSelected: "No seleccionada",
       queueLabel: capacity => `${capacity} de 100 posiciones seleccionadas`,
-      queueAria: capacity => `Cola esquemática de 100 posiciones; las primeras ${capacity} se seleccionan para revisión.`,
-      schematic: "Los cuadrados son esquemáticos: cada uno es el 1% de la cola, no un solicitante individual. Los resultados medidos están en el paso 03.",
+      queueAria: capacity => `Cola esquemática de 100 posiciones; las primeras ${capacity} se seleccionan para revisión. Los cuadros más oscuros contienen una mayor proporción de solicitudes con dificultades de pago.`,
+      targetTitle: "Qué busca el modelo",
+      targetBody: "Solicitudes que después tuvieron dificultades de pago. En los datos de origen, TARGET = 1 significa que el cliente pagó con más de X días de retraso al menos una de las primeras Y cuotas; Home Credit no publica X ni Y. Esta página llama «impagos» a estos casos.",
+      targetShare: (count, total, share) => `En el conjunto de validación, ${count} de ${total} solicitudes (${share}) tienen TARGET = 1. El modelo da una puntuación a cada solicitud y la cola se ordena por ella.`,
+      densityLow: "Menos dificultades de pago",
+      densityHigh: "Más",
+      schematic: "Cada cuadro es el 1% de la cola ordenada, no un solicitante individual. Su tono es la proporción medida con dificultades de pago en esa parte de la cola (validación), a partir de los resultados de capacidad guardados.",
+      queueFinding: (capacity, share, inside, outside) => `La lista corta (el ${capacity}% superior) reúne el ${share} de todas las solicitudes con dificultades de pago. Dentro de ella, el ${inside} tiene TARGET = 1; en el resto de la cola, el ${outside}.`,
       step3Title: "Entiende el impacto",
       step3Lead: "El mismo presupuesto de revisión, ordenado por el modelo o al azar.",
       precisionTitle: "De las solicitudes revisadas, ¿cuántas impagaron?",
@@ -293,13 +303,52 @@
     });
   }
 
-  function renderQueue(capacityPercent) {
+  /* Default concentration along the ranked queue, from the saved cumulative
+     capacity rows: band k holds (found_k - found_k-1) / (rows_k - rows_k-1).
+     The last band runs to the full validation set. Returns null when the rows
+     lack the counts, and the queue falls back to selection only. */
+  function concentration(model) {
+    const rows = [...(state.models[model] || [])].sort((a, b) => Number(a.capacity) - Number(b.capacity));
+    const last = rows[rows.length - 1];
+    const total = Number(last?.total_defaults);
+    const population = Number(last?.reviewed_rows) / Number(last?.review_rate);
+    if (!rows.length || !Number.isFinite(total) || !Number.isFinite(population) || rows.some(row => !Number.isFinite(Number(row.defaults_found)))) return null;
+    const bands = [];
+    let previous = {capacity: 0, found: 0, rows: 0};
+    [...rows.map(row => ({capacity: Number(row.capacity), found: Number(row.defaults_found), rows: Number(row.reviewed_rows)})), {capacity: 1, found: total, rows: population}]
+      .forEach(point => {
+        const rate = point.rows > previous.rows ? (point.found - previous.found) / (point.rows - previous.rows) : 0;
+        bands.push({from: previous.capacity, to: point.capacity, rate});
+        previous = point;
+      });
+    return {bands, total, population, max: Math.max(...bands.map(band => band.rate))};
+  }
+
+  function renderQueue(capacityPercent, model, row) {
     const cells = document.querySelector("#home-demo-queue-cells");
     if (!cells) return;
     const selected = Math.max(0, Math.min(100, Math.round(capacityPercent)));
-    cells.innerHTML = Array.from({length: 100}, (_, index) => `<span class="home-demo-queue-cell${index < selected ? " is-selected" : ""}"></span>`).join("");
+    const density = concentration(model);
+    cells.innerHTML = Array.from({length: 100}, (_, index) => {
+      const middle = (index + 0.5) / 100;
+      const band = density?.bands.find(item => middle >= item.from && middle < item.to);
+      const shade = band && density.max > 0 ? (band.rate / density.max).toFixed(3) : "";
+      return `<span class="home-demo-queue-cell${index < selected ? " is-selected" : ""}${shade ? " has-density" : ""}"${shade ? ` style="--density:${shade}"` : ""}></span>`;
+    }).join("");
     cells.setAttribute("aria-label", text().queueAria(selected));
     setText("#home-demo-queue-label", text().queueLabel(selected));
+    const finding = document.querySelector("#home-demo-queue-finding");
+    const targetShare = document.querySelector("#home-demo-target-share");
+    if (!density || !row) {
+      if (finding) finding.textContent = "";
+      if (targetShare) targetShare.textContent = "";
+      return;
+    }
+    const found = Number(row.defaults_found);
+    const reviewed = Number(row.reviewed_rows);
+    const outside = (density.total - found) / (density.population - reviewed);
+    if (finding) finding.textContent = text().queueFinding(number(capacityPercent), percent(found / density.total), percent(found / reviewed), percent(outside));
+    if (targetShare) targetShare.textContent = text().targetShare(number(density.total), number(Math.round(density.population)), percent(density.total / density.population));
   }
 
   /* Step 04: permanently visible evidence, three columns. Values come from
@@ -432,7 +481,7 @@
     const detail = document.querySelector("#home-demo-shortlist-detail");
     const impact = document.querySelector("#home-demo-impact");
     const insight = document.querySelector("#home-demo-insight");
-    renderQueue(capacityPercent);
+    renderQueue(capacityPercent, model, row);
     renderEvidence(row, model, capacityPercent);
     renderScenarioPanel(row, model, capacityPercent);
     if (!row) {

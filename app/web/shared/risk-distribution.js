@@ -27,7 +27,7 @@
   const PITCH_X = 26;
   const PITCH_Y = 26;
   const FLOOR = BASELINE - RING_OUTER - 0.5; // lowest dot centre: rings clear the baseline
-  const CYCLE = 12.6; // seconds: five phases plus a soft return
+  const CYCLE = 14.6; // seconds: six phases plus a soft return
   const EASE = cubicBezier(0.22, 1, 0.36, 1);
   const EASE_IN_OUT = cubicBezier(0.65, 0, 0.35, 1);
 
@@ -37,6 +37,7 @@
     highRisk: [96, 140, 222], // soft blue for the riskier inactive dots
     selected: [37, 99, 235], // #2563eb
     muted: [203, 213, 225], // #cbd5e1
+    outcome: [180, 35, 24], // #b42318: later had payment difficulties (TARGET = 1)
   };
 
   const copy = {
@@ -53,6 +54,8 @@
         "The highest-risk 10% are prioritized.",
         "10 applications prioritized for human review.",
       ],
+      outcome: (found, random) => `${found} of the 10 reviewed later had payment difficulties; a random 10 would hold about ${random}.`,
+      outcomeDesc: "In the last step, red dots mark applications that later had payment difficulties (the observed target). Their counts are scaled to 100 dots from the active dataset's validation results.",
       pause: "Pause animation",
       play: "Play animation",
       replay: "Replay animation",
@@ -73,6 +76,8 @@
         "Se prioriza el 10% de mayor riesgo.",
         "10 solicitudes priorizadas para revisión humana.",
       ],
+      outcome: (found, random) => `${found} de las 10 revisadas tuvieron después dificultades de pago; 10 al azar tendrían alrededor de ${random}.`,
+      outcomeDesc: "En el último paso, los puntos rojos marcan solicitudes que después tuvieron dificultades de pago (el target observado). Sus cantidades se escalan a 100 puntos a partir de los resultados de validación del dataset activo.",
       pause: "Pausar animación",
       play: "Reproducir animación",
       replay: "Repetir animación",
@@ -83,7 +88,9 @@
   };
 
   /* Phase boundaries in seconds. */
-  const PHASES = [0, 2, 4, 7, 9, 12];
+  const OUTCOME_SEED = 20261222;
+  const PHASES = [0, 2, 4, 7, 9, 11, 14];
+  const OUTCOME_START = PHASES[5];
 
   // ---------- Illustrative data ----------
   function mulberry32(seed) {
@@ -198,6 +205,7 @@
       this.phase = -1;
       this.reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
       this.cleanups = [];
+      this.outcomes = null;
       this.build();
       this.applyCopy();
       this.observe();
@@ -230,7 +238,7 @@
         <div class="rda-axis" aria-hidden="true"><span class="rda-lower"></span><span class="rda-higher"></span></div>
         <div class="rda-footer">
           <p class="rda-caption" aria-live="off"></p>
-          <ol class="rda-progress" aria-hidden="true">${PHASES.slice(0, 5).map(() => "<li></li>").join("")}</ol>
+          <ol class="rda-progress" aria-hidden="true">${PHASES.slice(0, 6).map(() => "<li></li>").join("")}</ol>
         </div>`;
       this.svg = this.root.querySelector(".rda-svg");
       const gridGroup = this.root.querySelector(".rda-grid");
@@ -292,12 +300,48 @@
       this.root.querySelector(".rda-higher").textContent = text.higher;
       this.root.querySelector(".rda-annotation-text").textContent = text.top;
       this.root.querySelector("#rda-svg-title").textContent = text.svgTitle;
-      this.root.querySelector("#rda-svg-desc").textContent = text.svgDesc;
+      this.root.querySelector("#rda-svg-desc").textContent = `${text.svgDesc} ${text.outcomeDesc}`;
       this.replayButton.setAttribute("aria-label", text.replay);
       this.replayButton.title = text.replay;
       this.replayButton.innerHTML = CopIcons.icon("rotate-ccw", {size: 16});
       this.updateToggle();
-      if (this.phase >= 0) this.caption.textContent = text.captions[this.phase];
+      if (this.phase >= 0) this.renderCaption(this.phase);
+    }
+
+    // ---------- Outcomes ----------
+    /* Scales one cached validation row to the 100 illustrative dots: the
+       reviewed 10 get round(precision × 10) outcomes and the whole 100 get
+       round(prevalence × 100). Which dots carry them is a fixed, seeded
+       choice weighted by the illustrative score. */
+    setOutcomes({precision, prevalence} = {}) {
+      if (!Number.isFinite(Number(precision)) || !(Number(prevalence) > 0)) return;
+      const found = Math.max(0, Math.min(SELECTED, Math.round(Number(precision) * SELECTED)));
+      const total = Math.round(Number(prevalence) * COUNT);
+      const others = Math.max(0, Math.min(COUNT - SELECTED, total - found));
+      const random = Math.round(Number(prevalence) * SELECTED);
+      const random01 = mulberry32(OUTCOME_SEED);
+      const pick = (pool, count) => pool
+        .map(item => ({item, key: Math.pow(random01(), 1 / (0.05 + item.score))}))
+        .sort((left, right) => right.key - left.key)
+        .slice(0, count)
+        .map(entry => entry.item.id);
+      this.outcomes = {found, random, ids: new Set([
+        ...pick(this.applications.filter(item => item.selected), found),
+        ...pick(this.applications.filter(item => !item.selected), others),
+      ])};
+      if (this.phase === 5) this.renderCaption(5);
+      this.update();
+    }
+
+    captionFor(phase) {
+      const text = copy[this.language()];
+      if (phase === 5) return this.outcomes ? text.outcome(this.outcomes.found, this.outcomes.random) : text.captions[4];
+      return text.captions[phase];
+    }
+
+    renderCaption(phase) {
+      this.caption.textContent = this.captionFor(phase);
+      this.caption.classList.toggle("has-outcome", phase === 5 && Boolean(this.outcomes));
     }
 
     updateToggle() {
@@ -313,12 +357,11 @@
     setPhase(phase) {
       if (phase === this.phase) return;
       this.phase = phase;
-      const text = copy[this.language()].captions[phase];
       this.progressItems.forEach((item, index) => item.classList.toggle("is-active", index <= phase));
       this.caption.classList.add("is-changing");
       clearTimeout(this.captionTimer);
       this.captionTimer = setTimeout(() => {
-        this.caption.textContent = text;
+        this.renderCaption(this.phase);
         this.caption.classList.remove("is-changing");
       }, 180);
     }
@@ -326,9 +369,11 @@
     // ---------- Timeline ----------
     frame(time) {
       const t = time;
-      const phase = t < PHASES[1] ? 0 : t < PHASES[2] ? 1 : t < PHASES[3] ? 2 : t < PHASES[4] ? 3 : 4;
+      const phase = t < PHASES[1] ? 0 : t < PHASES[2] ? 1 : t < PHASES[3] ? 2 : t < PHASES[4] ? 3 : t < OUTCOME_START ? 4 : 5;
       this.setPhase(phase);
-      const fadeOut = 1 - EASE_IN_OUT(progress(t, 11.8, 0.8)); // soft return to the start
+      const fadeOut = 1 - EASE_IN_OUT(progress(t, 13.8, 0.8)); // soft return to the start
+      // Phase 6: the observed outcome is revealed on the dots that carry it.
+      const reveal = this.outcomes ? EASE_IN_OUT(progress(t, OUTCOME_START + 0.2, 0.5)) : 0;
       const scanProgress = progress(t, 2, 1.7);
       const scanX = mix(this.gridSpan.left, this.gridSpan.right, EASE_IN_OUT(scanProgress));
       this.scan.setAttribute("x1", scanX);
@@ -354,6 +399,10 @@
         // Phase 4: selected dots turn vivid; the rest soften.
         if (item.selected) color = mixColor(color, COLORS.selected, thresholdIn);
         else { color = mixColor(color, COLORS.muted, thresholdIn * 0.6); opacity *= 1 - thresholdIn * 0.25; }
+        if (reveal > 0 && this.outcomes.ids.has(item.id)) {
+          color = mixColor(color, COLORS.outcome, reveal);
+          opacity = mix(opacity, arrive, reveal);
+        }
         dot.setAttribute("cx", x.toFixed(2));
         dot.setAttribute("cy", y.toFixed(2));
         dot.setAttribute("fill", rgb(color));
@@ -417,10 +466,10 @@
     }
     showStatic() {
       this.root.classList.add("is-static");
-      this.time = 10.5; // final distribution, threshold and selection
+      this.time = 12.5; // final distribution, selection and observed outcomes
       this.phase = -1;
       this.frame(this.time);
-      this.caption.textContent = copy[this.language()].captions[4];
+      this.renderCaption(5);
       this.caption.classList.remove("is-changing");
       clearTimeout(this.captionTimer);
     }
@@ -429,7 +478,7 @@
     observe() {
       const listen = (target, event, handler) => { target.addEventListener(event, handler); this.cleanups.push(() => target.removeEventListener(event, handler)); };
       listen(document, "visibilitychange", () => { this.pageVisible = !document.hidden; this.sync(); });
-      listen(document, "cop-language-change", () => { this.applyCopy(); if (this.root.classList.contains("is-static")) this.caption.textContent = copy[this.language()].captions[4]; });
+      listen(document, "cop-language-change", () => { this.applyCopy(); if (this.root.classList.contains("is-static")) this.renderCaption(5); });
       if (this.reducedMotion?.addEventListener) {
         const onMotion = event => { if (event.matches) { this.sync(); this.showStatic(); } else { this.root.classList.remove("is-static"); this.sync(); } this.updateToggle(); };
         const query = this.reducedMotion;
@@ -467,6 +516,8 @@
     if (root && !root.dataset.mounted) {
       root.dataset.mounted = "true";
       window.copRiskDistribution = new RiskDistributionAnimation(root);
+      // Outcomes published before the animation mounted.
+      if (window.copRiskOutcomes) window.copRiskDistribution.setOutcomes(window.copRiskOutcomes);
     }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, {once: true});

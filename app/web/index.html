@@ -8,7 +8,7 @@
     <meta name="theme-color" content="#0f172a" />
     <link rel="icon" href="assets/favicon.svg?v=brand-2" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=brand-2" />
-    <link rel="stylesheet" href="assets/styles.css?v=design-system-7" />
+    <link rel="stylesheet" href="assets/styles.css?v=design-system-8" />
     <script src="assets/plotly.min.js?v=english-1"></script>
     <script src="assets/core/runtime.js?v=core-3"></script>
     <script src="assets/core/presentation.js?v=core-6"></script>
@@ -18,11 +18,11 @@
     <script src="assets/uci/chart-lifecycle.js?v=uci-3"></script>
     <script src="assets/shared/model-lab.js?v=shared-5"></script>
     <script src="assets/uci/controller.js?v=uci-5"></script>
-    <script src="assets/shared/icons.js?v=icons-2"></script>
+    <script src="assets/shared/icons.js?v=icons-3"></script>
     <script src="assets/shared/components.js?v=shared-2"></script>
-    <script src="assets/shared/review-impact.js?v=shared-2"></script>
-    <script src="assets/shared/risk-distribution.js?v=shared-2"></script>
-    <script src="assets/home/demo.js?v=home-5"></script>
+    <script src="assets/shared/review-impact.js?v=shared-3"></script>
+    <script src="assets/shared/risk-distribution.js?v=shared-3"></script>
+    <script src="assets/home/demo.js?v=home-6"></script>
     <script src="assets/home/overview.js?v=home-26"></script>
     <script src="assets/home/eda.js?v=home-4"></script>
     <script src="assets/home/mechanics.js?v=home-16"></script>
@@ -152,13 +152,18 @@
 
         <section class="demo-step" aria-labelledby="demo-step-2-title">
           <header class="demo-step-head"><span class="demo-step-number" aria-hidden="true">02</span><div><h3 id="demo-step-2-title" class="with-icon"><span class="icon-slot" data-icon="list-checks" data-icon-size="22"></span><span data-demo-text="step2Title">See the shortlist</span></h3><p data-demo-text="step2Lead">The highest-ranked applications, up to the review capacity, form the shortlist.</p></div></header>
+          <aside class="demo-target" aria-labelledby="demo-target-title">
+            <span class="icon-slot" data-icon="target" data-icon-size="20"></span>
+            <div><h4 id="demo-target-title" data-demo-text="targetTitle">What the model looks for</h4><p data-demo-text="targetBody">Applications that later had payment difficulties. In the source data, TARGET = 1 means the client paid more than X days late on at least one of the first Y instalments; Home Credit does not publish X and Y. This page calls these cases “defaults”.</p><p class="demo-target-share" id="home-demo-target-share"></p></div>
+          </aside>
           <p class="demo-shortlist" aria-live="polite"><b id="home-demo-shortlist-count">—</b><span id="home-demo-shortlist-detail">Loading cached evidence…</span></p>
           <div class="demo-queue">
             <div class="demo-queue-axis"><span data-demo-text="higherRisk">Higher estimated risk</span><span data-demo-text="lowerRisk">Lower estimated risk</span></div>
             <div id="home-demo-queue-cells" class="home-demo-queue-cells" role="img" aria-label="Schematic review queue"></div>
-            <div class="demo-queue-legend"><span class="legend-selected" data-demo-text="selected">Selected for review</span><span class="legend-unselected" data-demo-text="notSelected">Not selected</span><b id="home-demo-queue-label"></b></div>
+            <div class="demo-queue-legend"><span class="legend-selected" data-demo-text="selected">Selected for review</span><span class="legend-density"><span data-demo-text="densityLow">Fewer payment difficulties</span><i aria-hidden="true"></i><span data-demo-text="densityHigh">More</span></span><b id="home-demo-queue-label"></b></div>
+            <p class="demo-queue-finding" id="home-demo-queue-finding" aria-live="polite"></p>
           </div>
-          <p class="demo-footnote" data-demo-text="schematic">The squares are schematic: each one is 1% of the queue, not an individual applicant. The measured results are in step 03.</p>
+          <p class="demo-footnote" data-demo-text="schematic">Each square is 1% of the ranked queue, not an individual applicant. Its shade is the measured share with payment difficulties in that part of the queue (validation), from the saved capacity results.</p>
         </section>
 
         <section class="demo-step" aria-labelledby="demo-step-3-title">

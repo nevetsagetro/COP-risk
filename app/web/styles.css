@@ -1028,8 +1028,8 @@ main:focus { outline:none; }
 .risk-distribution { position:relative; display:grid; gap:var(--space-3); margin:0; padding:var(--space-6); border:1px solid var(--color-border); border-radius:var(--radius-md); background:linear-gradient(180deg,var(--color-panel-tint) 0%,var(--color-surface) 70%); min-width:0; }
 /* Reserve the mounted height before the script runs (plot = 61.2% of the
    width, plus header, axis and caption), so the hero does not shift. */
-.risk-distribution:empty::before { content:""; display:block; padding-top:calc(61.2% + 165px); }
-@media (max-width: 480px) { .risk-distribution:empty::before { padding-top:calc(61.2% + 185px); } }
+.risk-distribution:empty::before { content:""; display:block; padding-top:calc(61.2% + 187px); }
+@media (max-width: 480px) { .risk-distribution:empty::before { padding-top:calc(61.2% + 207px); } }
 .rda-head { display:flex; align-items:flex-start; justify-content:space-between; gap:var(--space-4); }
 .rda-title { margin:0; font-size:1.25rem; font-weight:600; letter-spacing:-.01em; line-height:1.3; }
 .rda-subtitle { margin:2px 0 0; color:var(--color-text-secondary); font-size:var(--text-secondary); }
@@ -1054,7 +1054,7 @@ main:focus { outline:none; }
 .rda-axis .rda-lower::before { content:"← "; }
 .rda-axis .rda-higher::after { content:" →"; }
 .rda-footer { display:flex; align-items:center; justify-content:space-between; gap:var(--space-4); min-height:48px; padding-top:var(--space-3); border-top:1px solid var(--color-border); }
-.rda-caption { margin:0; color:var(--color-text-primary); font-size:.9375rem; line-height:1.45; min-height:2.9em; transition:opacity var(--transition); }
+.rda-caption { margin:0; color:var(--color-text-primary); font-size:.9375rem; line-height:1.45; min-height:4.35em; transition:opacity var(--transition); }
 .rda-caption.is-changing { opacity:0; }
 .rda-progress { display:flex; gap:4px; flex:none; margin:0; padding:0; list-style:none; }
 .rda-progress li { width:14px; height:3px; border-radius:var(--radius-xs); background:var(--color-border); transition:background-color var(--transition); }
@@ -1214,3 +1214,21 @@ footer p { margin:0; max-width:none; }
   .grid-cell.is-best::after { top:4px; right:4px; width:5px; height:5px; }
 }
 @media (prefers-reduced-motion: reduce) { .choice-chip span, .grid-cell { transition:none; } }
+
+/* Hero outcome phase: a red swatch keys the caption to the revealed dots. */
+.rda-caption.has-outcome::before { content:""; display:inline-block; width:10px; height:10px; margin-right:var(--space-2); border-radius:var(--radius-pill); background:var(--color-danger); vertical-align:baseline; }
+
+/* ---- Step 02: what the model looks for, and where it concentrates ---- */
+.demo-target { display:flex; gap:var(--space-3); padding:var(--space-4) var(--space-5); border:1px solid var(--color-panel-border); border-radius:var(--radius-md); background:var(--color-panel-tint); }
+.demo-target > .icon-slot { color:var(--color-danger); margin-top:2px; }
+.demo-target h4 { margin:0 0 var(--space-1); font-size:var(--text-card); font-weight:600; }
+.demo-target p { margin:0; max-width:none; color:var(--color-text-primary); line-height:1.6; }
+.demo-target p + p { margin-top:var(--space-2); color:var(--color-text-secondary); font-size:var(--text-secondary); }
+.demo-target p:empty { display:none; }
+.home-demo-queue-cell.has-density { border-color:var(--color-border); background:color-mix(in srgb, var(--color-danger) calc(var(--density) * 85%), var(--color-surface)); }
+.home-demo-queue-cell.has-density.is-selected { border:2px solid var(--color-primary); background:color-mix(in srgb, var(--color-danger) calc(var(--density) * 85%), var(--color-surface)); }
+.demo-queue-legend .legend-selected::before { border:2px solid var(--color-primary); background:var(--color-surface); }
+.demo-queue-legend .legend-density::before, .demo-queue-legend .legend-density span::before { content:none; }
+.demo-queue-legend .legend-density i { display:inline-block; width:72px; height:12px; border:1px solid var(--color-border); border-radius:var(--radius-xs); background:linear-gradient(90deg, var(--color-surface), color-mix(in srgb, var(--color-danger) 85%, var(--color-surface))); }
+.demo-queue-finding { margin:var(--space-2) 0 0; max-width:none; color:var(--color-text-primary); font-weight:500; line-height:1.6; }
+.demo-queue-finding:empty { display:none; }

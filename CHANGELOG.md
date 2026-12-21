@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- Made the target explicit. Step 02 explains what the model looks for:
+  Home Credit `TARGET = 1`, a payment more than X days late on one of the
+  first Y instalments (X and Y unpublished), called "defaults" on the page.
+  The validation counts are computed from the saved rows.
+- The step 02 queue is now shaded by the measured share with payment
+  difficulties in each band of the ranking. Band rates are derived from the
+  saved cumulative capacity rows. A finding updates with the model and
+  capacity, for example "the top 10% holds 36.8% … 29.9% inside vs 5.7%
+  outside".
+- The hero animation gains a sixth phase that reveals outcomes: red dots mark
+  applications that later had payment difficulties. Counts are scaled from the
+  active dataset's validation row: 3 of the 10 reviewed and 5 of the other 90
+  for Home Credit; 7 and 15 for UCI. The caption compares with a random 10.
+  Reduced motion shows this final frame. Three caption lines are reserved: no
+  layout shift during the cycle.
+
 - Replaced the demo's two dropdowns with button groups (native radios styled
   as pills): every model and capacity is visible and one click changes the
   scenario. Added an "All saved combinations" grid of defaults found for every

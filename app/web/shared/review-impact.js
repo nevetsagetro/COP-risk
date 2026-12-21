@@ -82,6 +82,9 @@
       return;
     }
     const {row, model, source} = current;
+    // The hero animation scales the same row to its 100 illustrative dots.
+    window.copRiskOutcomes = {precision: Number(row.precision_at_capacity), prevalence: Number(row.prevalence)};
+    window.copRiskDistribution?.setOutcomes(window.copRiskOutcomes);
     const label = CopPresentation.modelLabel(model);
     const capacity = Math.round(Number(row.capacity) * 100);
     const found = Math.round(Number(row.precision_at_capacity) * 1000);
