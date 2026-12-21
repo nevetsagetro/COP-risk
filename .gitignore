@@ -70,3 +70,6 @@ mlflow.db
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Static site build output (ExecPlan 0052)
+_site/
