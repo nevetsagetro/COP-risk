@@ -800,3 +800,20 @@ def test_guided_demo_has_four_steps_and_keeps_evidence_controls() -> None:
     script = request("GET", "/assets/home/demo.js?v=home-1").text
     assert "¿Dónde debería mirar primero un equipo de revisión?" in script
     assert "fetch(" not in script
+
+
+def test_favicon_and_touch_icon_are_served() -> None:
+    page = request("GET", "/").text
+    assert 'rel="icon" href="assets/favicon.svg?v=brand-1" type="image/svg+xml"' in page
+    assert 'rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=brand-1"' in page
+    assert '<meta name="description"' in page
+
+    icon = request("GET", "/assets/favicon.svg?v=brand-1")
+    assert icon.status_code == 200
+    assert icon.headers["content-type"].startswith("image/svg+xml")
+    assert icon.text.lstrip().startswith("<svg")
+
+    touch = request("GET", "/assets/apple-touch-icon.png?v=brand-1")
+    assert touch.status_code == 200
+    assert touch.headers["content-type"] == "image/png"
+    assert touch.content.startswith(b"\x89PNG\r\n\x1a\n")

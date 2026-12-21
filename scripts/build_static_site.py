@@ -23,7 +23,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 MARKER = ".cop-static-site"
 HTML_OPEN = '<html lang="en">'
 HTML_STATIC = '<html lang="en" data-mode="static">'
-ASSET_SUFFIXES = {".js", ".css"}
+ASSET_SUFFIXES = {".js", ".css", ".svg", ".png"}
 FORBIDDEN_SOURCES = ("data", "runs", "models")
 
 NOT_FOUND_PAGE = """<!doctype html>

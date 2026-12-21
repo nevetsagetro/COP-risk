@@ -50,6 +50,13 @@ def _get(url: str) -> tuple[int, str]:
         return response.status, response.read().decode("utf-8")
 
 
+def _status(url: str) -> int:
+    """Status only: assets include binary files such as the PNG touch icon."""
+    with urllib.request.urlopen(url, timeout=5) as response:  # noqa: S310
+        response.read()
+        return int(response.status)
+
+
 def test_site_serves_every_asset_and_data_file_under_sub_path(
     served_site: str,
 ) -> None:
@@ -61,7 +68,7 @@ def test_site_serves_every_asset_and_data_file_under_sub_path(
     assets = re.findall(r'(?:src|href)="(assets/[^"]+)"', index)
     assert assets
     for asset in assets:
-        assert _get(served_site + asset)[0] == 200, asset
+        assert _status(served_site + asset) == 200, asset
 
     runtime = _get(served_site + "assets/core/runtime.js")[1]
     data_files = set(re.findall(r'"([a-z_-]+\.json)"', runtime)) | {

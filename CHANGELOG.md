@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Added a favicon: an SVG mark of three slate bars and one blue top-risk bar,
+  with a PNG touch icon. The page also gets a meta description and theme
+  colour. The asset route and static builder now serve `.svg` and `.png`.
+- Restyled the README with a centred logo header, status badges, technology
+  badges grouped by role, a Mermaid pipeline diagram, and a tech-stack table.
+  Every badge matches a declared dependency or the CI workflow.
 - Rebuilt the hero as two columns:
   - left: title, description, CTAs, disclaimer and stack;
   - right: `RiskDistributionAnimation`, an illustrative SVG animation of 100

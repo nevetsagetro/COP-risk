@@ -10,7 +10,7 @@ from typing import Any
 
 import plotly  # type: ignore[import-untyped]
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import HTMLResponse, PlainTextResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 from pydantic import BaseModel, Field
 
 from cop.serving.academic import AcademicService
@@ -277,7 +277,7 @@ async def predict(request: PredictionRequest) -> dict[str, Any]:
 
 
 @app.get("/assets/{asset_name:path}", include_in_schema=False)
-async def asset(asset_name: str) -> PlainTextResponse:
+async def asset(asset_name: str) -> Response:
     assets = {
         "app.js": ("application/javascript; charset=utf-8", WEB_DIRECTORY / "app.js"),
         "language.js": (
@@ -285,6 +285,8 @@ async def asset(asset_name: str) -> PlainTextResponse:
             WEB_DIRECTORY / "language.js",
         ),
         "styles.css": ("text/css; charset=utf-8", WEB_DIRECTORY / "styles.css"),
+        "favicon.svg": ("image/svg+xml", WEB_DIRECTORY / "favicon.svg"),
+        "apple-touch-icon.png": ("image/png", WEB_DIRECTORY / "apple-touch-icon.png"),
         "plotly.min.js": ("application/javascript; charset=utf-8", PLOTLY_ASSET),
         "core/chart-lifecycle.js": (
             "application/javascript; charset=utf-8",
@@ -362,10 +364,13 @@ async def asset(asset_name: str) -> PlainTextResponse:
     content_type, path = assets.get(asset_name, ("", Path("")))
     if not content_type or not path.is_file():
         raise HTTPException(status_code=404, detail="Asset not found")
+    headers = {"Cache-Control": "no-cache, must-revalidate"}
+    if content_type == "image/png":
+        return Response(path.read_bytes(), media_type=content_type, headers=headers)
     return PlainTextResponse(
         path.read_text(encoding="utf-8"),
         media_type=content_type,
-        headers={"Cache-Control": "no-cache, must-revalidate"},
+        headers=headers,
     )
 
 
