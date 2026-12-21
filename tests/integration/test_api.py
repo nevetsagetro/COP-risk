@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 from typing import Any
 
 import httpx
@@ -136,7 +137,7 @@ def test_health_and_static_frontend() -> None:
     assert 'id="journey-panel"' in frontend.text
     assert "From dataset to final model decision" in frontend.text
     assert "assets/app.js?v=frontend-modular-4" in frontend.text
-    assert "assets/core/plotly-layout.js?v=core-5" in frontend.text
+    assert "assets/core/plotly-layout.js?v=core-6" in frontend.text
     assert "assets/core/chart-lifecycle.js?v=core-5" in frontend.text
     assert "assets/home/chart-lifecycle.js?v=home-3" in frontend.text
     assert "assets/uci/chart-lifecycle.js?v=uci-3" in frontend.text
@@ -149,8 +150,8 @@ def test_health_and_static_frontend() -> None:
     assert "assets/home/academic.js?v=home-24" in frontend.text
     assert "How to read the trade-off" in frontend.text
     assert 'id="home-policy-feasibility"' in frontend.text
-    assert "assets/home/controller.js?v=home-5" in frontend.text
-    assert 'href="assets/styles.css?v=home-layout-101"' in frontend.text
+    assert "assets/home/controller.js?v=home-6" in frontend.text
+    assert 'href="assets/styles.css?v=design-system-1"' in frontend.text
     assert 'class="model-contract-flow"' in frontend.text
     assert "TARGET probability" in frontend.text
     assert 'id="roc-chart" class="chart uci-chart chart-wide"' in frontend.text
@@ -161,10 +162,10 @@ def test_health_and_static_frontend() -> None:
     assert 'id="tab-uci" class="dataset-tab-panel"' in frontend.text
     assert 'id="home-iteration-result"' in frontend.text
     assert 'class="lab-conclusion iteration-results"' in frontend.text
-    assert "assets/language.js?v=toggle-8" in frontend.text
+    assert "assets/language.js?v=toggle-9" in frontend.text
     app_script = request("GET", "/assets/app.js?v=model-lab-5")
     assert app_script.status_code == 200
-    plotly_layout = request("GET", "/assets/core/plotly-layout.js?v=core-5")
+    plotly_layout = request("GET", "/assets/core/plotly-layout.js?v=core-6")
     assert plotly_layout.status_code == 200
     assert "CopPlotlyLayout" in plotly_layout.text
     assert "js-plotly-plot" in plotly_layout.text
@@ -276,7 +277,7 @@ def test_health_and_static_frontend() -> None:
         in home_academic.text
     )
     assert "assets/app.js?v=frontend-modular-4" in frontend.text
-    assert 'href="assets/styles.css?v=home-layout-101"' in frontend.text
+    assert 'href="assets/styles.css?v=design-system-1"' in frontend.text
     assert "data-home-view-jump" in home_eda.text
     assert "Seven questions, one visual journey" not in frontend.text
     language_script = request("GET", "/assets/language.js?v=toggle-3")
@@ -654,7 +655,7 @@ def test_recruiter_hero_and_improvement_journey_are_served() -> None:
     assert "CopHomeJourney" in journey.text
     assert "fetch(" not in journey.text
 
-    controller = request("GET", "/assets/home/controller.js?v=home-5")
+    controller = request("GET", "/assets/home/controller.js?v=home-6")
     assert "CopHomeJourney.render(academic)" in controller.text
 
 
@@ -679,10 +680,53 @@ def test_home_page_leads_with_journey_and_collapses_the_deep_dive() -> None:
     assert 'class="quick-start' not in page
     assert 'class="story-grid"' not in page
 
-    controller = request("GET", "/assets/home/controller.js?v=home-5").text
+    controller = request("GET", "/assets/home/controller.js?v=home-6").text
     assert "function setupDeepDive()" in controller
     assert "CopHomeOverview.useCurrentPolicy(academic)" in controller
     overview = request("GET", "/assets/home/overview.js?v=home-25").text
     assert "v6_tuning_improvement?.decision_quality?.models" in overview
-    language = request("GET", "/assets/language.js?v=toggle-8").text
+    language = request("GET", "/assets/language.js?v=toggle-9").text
     assert "closed by default" not in language
+
+
+def test_site_header_links_every_story_section() -> None:
+    page = request("GET", "/").text
+    header = page[page.index('<header class="site-header">') : page.index("</header>")]
+    for anchor in ("#overview", "#home-journey", "#home-demo", "#home-deep-dive"):
+        assert f'href="{anchor}"' in header
+        assert f'id="{anchor[1:]}"' in page
+    assert 'href="https://github.com/nevetsagetro/COP-risk"' in header
+    assert 'id="language-toggle"' in header
+    assert page.index('class="skip-link"') < page.index('<header class="site-header">')
+    assert '<main id="main-content"' in page
+
+    controller = request("GET", "/assets/home/controller.js?v=home-6").text
+    assert "function revealTarget(target)" in controller
+    assert "function setupSiteNav()" in controller
+    language = request("GET", "/assets/language.js?v=toggle-9").text
+    assert '"Rendimiento del modelo"' in language
+
+
+def test_stylesheet_uses_design_tokens() -> None:
+    css = request("GET", "/assets/styles.css?v=design-system-1").text
+    root, rules = css.split("\n}\n", 1)
+    for token in (
+        "--color-primary:",
+        "--color-text-primary:",
+        "--radius-md:",
+        "--space-4:",
+        "--container-max-width:",
+        "--shadow-card:",
+        "--font-sans:",
+    ):
+        assert token in root
+    # Colours, radii and weights are defined once, as tokens.
+    assert re.findall(r"#[0-9a-fA-F]{3,8}\b", rules) == []
+    assert re.findall(r"border-radius:\s*\d+px", rules) == []
+    weights = set(re.findall(r"font-weight:\s*(\d+)", rules))
+    assert weights <= {"400", "500", "600", "700"}
+    assert "backdrop-filter" not in rules
+    # No text smaller than the 12px label size.
+    rem_sizes = re.findall(r"font-size:\s*([0-9]*\.[0-9]+)rem", rules)
+    sizes = [float(value) for value in rem_sizes]
+    assert min(sizes) >= 0.75

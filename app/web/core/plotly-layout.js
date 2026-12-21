@@ -21,5 +21,26 @@
     svg.style.marginInline = "auto";
   }
 
+  /* One chart typography for every view: fill in the page font and text
+     colours unless a chart sets its own. Only presentation defaults change;
+     traces and values pass through untouched. */
+  const FONT = '"Inter", "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+  function withDefaults(layout) {
+    const base = layout && typeof layout === "object" ? layout : {};
+    return {
+      ...base,
+      font: {family: FONT, color: "#475569", size: 12, ...(base.font || {})},
+      hoverlabel: {...(base.hoverlabel || {}), font: {family: FONT, ...(base.hoverlabel?.font || {})}},
+    };
+  }
+  if (window.Plotly && !window.Plotly.__copDefaults) {
+    ["newPlot", "react"].forEach(name => {
+      const original = window.Plotly[name].bind(window.Plotly);
+      window.Plotly[name] = (target, data, layout, config) =>
+        Array.isArray(data) ? original(target, data, withDefaults(layout), config) : original(target, data, layout, config);
+    });
+    window.Plotly.__copDefaults = true;
+  }
+
   window.CopPlotlyLayout = Object.freeze({sync});
 })();

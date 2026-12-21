@@ -4,11 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>COP · Credit Risk Model Labs</title>
-    <link rel="stylesheet" href="assets/styles.css?v=home-layout-101" />
+    <link rel="stylesheet" href="assets/styles.css?v=design-system-1" />
     <script src="assets/plotly.min.js?v=english-1"></script>
     <script src="assets/core/runtime.js?v=core-3"></script>
     <script src="assets/core/presentation.js?v=core-4"></script>
-    <script src="assets/core/plotly-layout.js?v=core-5"></script>
+    <script src="assets/core/plotly-layout.js?v=core-6"></script>
     <script src="assets/core/chart-lifecycle.js?v=core-5"></script>
     <script src="assets/home/chart-lifecycle.js?v=home-3"></script>
     <script src="assets/uci/chart-lifecycle.js?v=uci-3"></script>
@@ -19,13 +19,29 @@
     <script src="assets/home/mechanics.js?v=home-14"></script>
     <script src="assets/home/academic.js?v=home-24"></script>
     <script src="assets/home/journey.js?v=home-1"></script>
-    <script src="assets/home/controller.js?v=home-5"></script>
+    <script src="assets/home/controller.js?v=home-6"></script>
   </head>
   <body>
-    <header class="hero">
-      <button id="language-toggle" class="language-toggle" type="button" aria-label="Switch to Spanish">ES</button>
-      <div class="eyebrow">MACHINE LEARNING PORTFOLIO · CREDIT RISK</div>
-      <h1>Credit-risk scoring, built and tested end to end</h1>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a class="wordmark" href="#overview" aria-label="COP credit risk, back to overview"><span class="wordmark-mark" aria-hidden="true">COP</span><span>Credit Risk</span></a>
+        <nav class="site-nav" aria-label="Page sections">
+          <a href="#overview" data-site-nav="overview">Overview</a>
+          <a href="#home-journey" data-site-nav="performance">Model performance</a>
+          <a href="#home-demo" data-site-nav="demo">Interactive demo</a>
+          <a href="#home-deep-dive" data-site-nav="methodology">Methodology</a>
+        </nav>
+        <div class="site-header-actions">
+          <a class="site-github" href="https://github.com/nevetsagetro/COP-risk" rel="noopener">GitHub</a>
+          <button id="language-toggle" class="language-toggle" type="button" aria-label="Switch to Spanish">ES</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero" id="overview" aria-labelledby="overview-title">
+      <div class="eyebrow">Machine learning portfolio · Credit risk</div>
+      <h1 id="overview-title">Credit-risk scoring, built and tested end to end</h1>
       <p class="hero-copy">
         A Python project that ranks loan applications by default risk so a review
         team knows where to look first. Features from seven public tables, four model
@@ -36,7 +52,7 @@
         <div><b data-kpi="auc">0.775</b><span data-kpi-label="auc">ROC AUC on the one-shot, pre-registered final test</span></div>
         <div><b data-kpi="rows">307,511</b><span data-kpi-label="rows">real anonymized loan applications (public Home Credit data)</span></div>
       </div>
-      <ul class="skill-chips" aria-label="Skills shown in this project">
+      <ul class="skill-chips" aria-label="Skills shown in this project" data-label="Built with">
         <li>Python</li><li>pandas</li><li>scikit-learn</li><li>LightGBM</li><li>XGBoost</li><li>CatBoost</li><li>Optuna</li><li>PyTorch</li><li>Leakage-safe validation</li><li>Calibration</li><li>FastAPI</li><li>Plotly</li>
       </ul>
       <div class="hero-actions">
@@ -44,9 +60,9 @@
         <a class="button" href="https://github.com/nevetsagetro/COP-risk" rel="noopener">View the code on GitHub</a>
       </div>
       <div class="warning">Not approved for real credit decisions.</div>
-    </header>
+    </section>
 
-    <main>
+    <main id="main-content" tabindex="-1">
       <nav class="dataset-tabs" aria-label="Dataset views" role="tablist">
         <button class="dataset-tab is-active" id="tab-home-button" type="button" role="tab" aria-selected="true" aria-controls="tab-home">Home Credit Decision Lab</button>
         <button class="dataset-tab" id="tab-uci-button" type="button" role="tab" aria-selected="false" aria-controls="tab-uci">UCI Reference Baseline</button>
@@ -311,6 +327,6 @@
     </main>
     <footer>COP · two independent public academic benchmarks · final tests used once, after selection</footer>
     <script src="assets/app.js?v=frontend-modular-4"></script>
-    <script src="assets/language.js?v=toggle-8"></script>
+    <script src="assets/language.js?v=toggle-9"></script>
   </body>
 </html>

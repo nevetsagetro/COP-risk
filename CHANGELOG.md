@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Added a frontend design system. A single set of tokens in `styles.css`
+  covers colours, typography, spacing, radii, shadow and container width.
+  Every hardcoded colour and radius now points to a token, font weights are
+  limited to 400–700, text is at least 12px, numbers use tabular figures, and
+  the frosted-glass blur is gone. Charts use the page font through the shared
+  Plotly layout defaults. Nested panels inside the deep dive are flattened.
+- Added a compact sticky site header: wordmark; Overview, Model performance,
+  Interactive demo and Methodology links; GitHub; and the language toggle. The
+  section links switch back to the Home Credit view and open the deep dive
+  when needed, and the current section is highlighted. Also added a skip link
+  and EN/ES copy for the new labels. No data, metrics or model logic changed.
 - Shortened the README into a recruiter and technical summary (447 → 106
   lines); the full command reference moved to `docs/reproducibility.md`.
 - The Home page now leads with the improvement journey and the interactive

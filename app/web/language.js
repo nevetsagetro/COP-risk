@@ -30,6 +30,9 @@
       chart2Lead: "Each bar groups cases with a similar estimated probability. The tallest bar only shows where there are more cases.",
       thresholdEyebrow: "UCI REFERENCE · INTERACTIVE LAB",
       deepDiveEyebrow: "FOR ML REVIEWERS",
+      siteNav: {overview: "Overview", performance: "Model performance", demo: "Interactive demo", methodology: "Methodology"},
+      skipLink: "Skip to content",
+      builtWith: "Built with",
       deepDiveTitle: "Technical deep dive",
       deepDiveLead: "Data contract, splits, feature construction, tuning, neural challenger, validation, calibration, review policy and model mechanics",
       thresholdTitle: "What did the reference threshold trade off?",
@@ -70,6 +73,9 @@
       chart2Lead: "Cada barra agrupa casos con una probabilidad parecida. La barra más alta solo dice dónde hay más casos.",
       thresholdEyebrow: "REFERENCIA UCI · LABORATORIO INTERACTIVO",
       deepDiveEyebrow: "PARA REVISORES DE ML",
+      siteNav: {overview: "Resumen", performance: "Rendimiento del modelo", demo: "Demo interactiva", methodology: "Metodología"},
+      skipLink: "Saltar al contenido",
+      builtWith: "Hecho con",
       deepDiveTitle: "Análisis técnico en profundidad",
       deepDiveLead: "Contrato de datos, splits, construcción de features, tuning, challenger neuronal, validación, calibración, política de revisión y mecánica de los modelos",
       thresholdTitle: "¿Qué intercambiaba el threshold de referencia?",
@@ -159,6 +165,9 @@
     text("#probability-panel > .lead", copy.chart2Lead);
     text("#threshold-panel .eyebrow", copy.thresholdEyebrow);
     text("#threshold-panel h2", copy.thresholdTitle);
+    document.querySelectorAll("[data-site-nav]").forEach(link => { link.textContent = copy.siteNav[link.dataset.siteNav] || link.textContent; });
+    text(".skip-link", copy.skipLink);
+    document.querySelector(".skill-chips")?.setAttribute("data-label", copy.builtWith);
     text("#home-deep-dive > summary .eyebrow", copy.deepDiveEyebrow);
     text("#home-deep-dive > summary b", copy.deepDiveTitle);
     text("#home-deep-dive > summary small", copy.deepDiveLead);

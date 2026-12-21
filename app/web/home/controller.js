@@ -8,10 +8,45 @@ async function loadHomeCredit() { try { CopHomeOverview.renderHomeCredit(await a
   /* The technical deep dive is collapsed for first-time readers. Any link or
      URL hash that points inside it opens it first, so chapter links, demo
      buttons and shared deep links keep working. */
-  function openDeepDiveFor(target) {
-    const deepDive = target?.closest?.("details.home-deep-dive");
-    if (deepDive && !deepDive.open) deepDive.open = true;
-    return Boolean(deepDive);
+  /* Make an in-page link target visible before the browser scrolls to it:
+     switch back to the Home Credit dataset and story view if another view is
+     showing, and open the collapsed deep dive when the target is inside it.
+     Returns true when the layout changed, so the caller re-scrolls. */
+  function revealTarget(target) {
+    if (!target) return false;
+    let changed = false;
+    const homePanel = document.querySelector("#tab-home");
+    if (homePanel?.hidden && homePanel.contains(target)) { document.querySelector("#tab-home-button")?.click(); changed = true; }
+    const storyView = document.querySelector("#home-story-view");
+    if (storyView?.hidden && storyView.contains(target)) { document.querySelector("#home-story-button")?.click(); changed = true; }
+    const deepDive = target.closest?.("details.home-deep-dive");
+    if (deepDive && !deepDive.open) { deepDive.open = true; changed = true; }
+    return changed;
+  }
+  /* Highlight the header link for the section currently in view. */
+  function setupSiteNav() {
+    const links = [...document.querySelectorAll(".site-nav a[href^='#']")];
+    const sections = links.map(link => document.getElementById(link.getAttribute("href").slice(1))).filter(Boolean);
+    if (!sections.length || !window.IntersectionObserver) return;
+    const visible = new Map();
+    const update = () => {
+      const current = sections.find(section => visible.get(section));
+      links.forEach(link => {
+        const active = Boolean(current) && link.getAttribute("href") === `#${current.id}`;
+        if (active && !link.hasAttribute("aria-current")) {
+          link.setAttribute("aria-current", "true");
+          // On narrow screens the nav scrolls sideways: keep the active link visible
+          // without moving the page.
+          const nav = link.parentElement;
+          if (nav.scrollWidth > nav.clientWidth) nav.scrollTo({left: Math.max(0, link.offsetLeft - 12), behavior: "smooth"});
+        } else if (!active) link.removeAttribute("aria-current");
+      });
+    };
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => visible.set(entry.target, entry.isIntersecting));
+      update();
+    }, {rootMargin: "-45% 0px -50% 0px"});
+    sections.forEach(section => observer.observe(section));
   }
   function setupDeepDive() {
     const deepDive = document.querySelector("#home-deep-dive");
@@ -20,14 +55,19 @@ async function loadHomeCredit() { try { CopHomeOverview.renderHomeCredit(await a
     document.addEventListener("click", event => {
       const link = event.target.closest?.('a[href^="#"]');
       const id = link?.getAttribute("href").slice(1);
-      if (id) openDeepDiveFor(document.getElementById(id));
+      const target = id ? document.getElementById(id) : null;
+      if (revealTarget(target) && window.location.hash === `#${id}`) {
+        // Same hash again: the browser will not scroll on its own.
+        requestAnimationFrame(() => target.scrollIntoView({block: "start"}));
+      }
     }, true);
     const fromHash = () => {
       const target = window.location.hash.length > 1 ? document.getElementById(decodeURIComponent(window.location.hash.slice(1))) : null;
-      if (openDeepDiveFor(target)) requestAnimationFrame(() => target.scrollIntoView({block: "start"}));
+      if (revealTarget(target)) requestAnimationFrame(() => target.scrollIntoView({block: "start"}));
     };
     window.addEventListener("hashchange", fromHash);
     fromHash();
+    setupSiteNav();
   }
   window.CopHomeController = Object.freeze({setupHomeViewTabs, setupHomeStoryMotion, setupDeepDive, loadHomeCredit, handleLanguageChange});
 })();
