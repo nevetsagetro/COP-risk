@@ -9,31 +9,12 @@ Built and tested end to end on public data, with leakage-safe validation and a s
 
 [![Live portfolio](https://img.shields.io/badge/Live_portfolio-nevetsagetro.github.io%2FCOP--risk-2563EB?style=for-the-badge&logo=githubpages&logoColor=white)](https://nevetsagetro.github.io/COP-risk/)
 
-[![Deploy static portfolio](https://github.com/nevetsagetro/COP-risk/actions/workflows/pages.yml/badge.svg)](https://github.com/nevetsagetro/COP-risk/actions/workflows/pages.yml)
-![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)
-![Status](https://img.shields.io/badge/status-academic_portfolio-64748B)
-
-**Machine learning & data**<br/>
-![pandas](https://img.shields.io/badge/pandas-150458?style=flat-square&logo=pandas&logoColor=white)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)
-![LightGBM](https://img.shields.io/badge/LightGBM-2C6E49?style=flat-square)
-![XGBoost](https://img.shields.io/badge/XGBoost-1F6FB2?style=flat-square)
-![CatBoost](https://img.shields.io/badge/CatBoost-F2B400?style=flat-square&logoColor=black)
-![Optuna](https://img.shields.io/badge/Optuna-002C76?style=flat-square)
-![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)
-![imbalanced-learn](https://img.shields.io/badge/imbalanced--learn-5A6B7B?style=flat-square)
-
-**Serving & visualization**<br/>
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
-![Plotly](https://img.shields.io/badge/Plotly-3F4F75?style=flat-square&logo=plotly&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit_%28fallback%29-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)
-
-**Quality & delivery**<br/>
-![pytest](https://img.shields.io/badge/pytest-0A9EDC?style=flat-square&logo=pytest&logoColor=white)
-![Ruff](https://img.shields.io/badge/Ruff-D7FF64?style=flat-square&logo=ruff&logoColor=black)
-![mypy](https://img.shields.io/badge/mypy-typed-2A6DB2?style=flat-square)
-![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)
-![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-222222?style=flat-square&logo=githubpages&logoColor=white)
+[![Deploy](https://github.com/nevetsagetro/COP-risk/actions/workflows/pages.yml/badge.svg)](https://github.com/nevetsagetro/COP-risk/actions/workflows/pages.yml)
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![LightGBM](https://img.shields.io/badge/LightGBM-2C6E49)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 
 [Live portfolio](https://nevetsagetro.github.io/COP-risk/) ·
 [Reproducibility guide](docs/reproducibility.md) ·
