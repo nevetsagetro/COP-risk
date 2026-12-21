@@ -34,6 +34,8 @@ demo = [
 ]
 api = [
     "fastapi==0.115.12",
+    # cop.api serves the bundled plotly.min.js to the local frontend.
+    "plotly>=6,<7",
     "uvicorn>=0.34,<1",
 ]
 research = [
