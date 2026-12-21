@@ -301,18 +301,18 @@ Acceptance:
 - 2026-12-21 · completado · GP52-003/004: contract and recruiter brief frozen
   as written in this plan.
 - 2026-12-21 · completado · GP52-006/007: claim-file test status, config-hash
-  UCI run selection, `configs/static-site.yaml` pins (commit `e704e9a`).
+  UCI run selection, `configs/static-site.yaml` pins (commit `327a494`).
 - 2026-12-21 · completado · GP52-009/010: exporter, 13 files / 361 KB,
-  contract tests (commit `6f4e456`).
+  contract tests (commit `4a7eabb`).
 - 2026-12-21 · completado · GP52-013/014: relative assets, static data
-  adapter, predictor removed from the page (commit `e968de1`).
-- 2026-12-21 · completado · GP52-011: site builder (commit `3fb502f`).
+  adapter, predictor removed from the page (commit `0d095a1`).
+- 2026-12-21 · completado · GP52-011: site builder (commit `1a04577`).
 - 2026-12-21 · completado · GP52-015/017: recruiter hero and improvement
-  journey, EN/ES, mobile (commit `8edc9af`).
+  journey, EN/ES, mobile (commit `c84b6bc`).
 - 2026-12-21 · completado · GP52-019/020: Pages workflow, sub-path smoke
-  test, `make site` (commit `74d8b7d`).
+  test, `make site` (commit `ea40a7d`).
 - 2026-12-21 · completado · audit item: `api` extra installs Plotly
-  (commit `25d8dd7`).
+  (commit `fbd2119`).
 - 2026-12-21 · completado · GP52-021: README, CHANGELOG, plan statuses.
 - pendiente · GP52-002: human check of Home Credit publication terms.
 - pendiente · GP52-022: make the repository public and set Pages source.
