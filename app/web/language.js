@@ -34,6 +34,9 @@
       skipLink: "Skip to content",
       builtWith: "Built with",
       dataSources: "Data sources",
+      footerCredit: "Built with",
+      footerBy: "by",
+      loveLabel: "love",
       methods: "Methods",
       methodNames: ["Leakage-safe validation", "Calibration"],
       deepDiveTitle: "Technical deep dive",
@@ -80,6 +83,9 @@
       skipLink: "Saltar al contenido",
       builtWith: "Hecho con",
       dataSources: "Fuentes de datos",
+      footerCredit: "Hecho con",
+      footerBy: "por",
+      loveLabel: "amor",
       methods: "Métodos",
       methodNames: ["Validación sin fugas de datos", "Calibración"],
       deepDiveTitle: "Análisis técnico en profundidad",
@@ -175,6 +181,9 @@
     text(".skip-link", copy.skipLink);
     text("[data-stack-label=\"tech\"]", copy.builtWith);
     text("[data-footer-label]", copy.dataSources);
+    text("[data-footer-credit]", copy.footerCredit);
+    text("[data-footer-by]", copy.footerBy);
+    document.querySelector(".footer-credit [role=img]")?.setAttribute("aria-label", copy.loveLabel);
     text("[data-stack-label=\"methods\"]", copy.methods);
     document.querySelectorAll("[data-method-name]").forEach(element => { element.textContent = copy.methodNames[Number(element.dataset.methodName)] || element.textContent; });
     text("#home-deep-dive > summary .eyebrow", copy.deepDiveEyebrow);

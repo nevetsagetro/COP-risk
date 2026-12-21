@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added a footer credit, "Built with 💕 by NevetsAgetro", linking to the
+  author's GitHub profile (EN/ES).
+
 - Fixed the "All saved combinations" table layout. It now spans the full
   content width, flush with the text above. The model column is fixed and the
   capacity columns are equal, with headers centred exactly over their cells

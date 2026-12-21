@@ -151,7 +151,7 @@ def test_health_and_static_frontend() -> None:
     assert "How to read the trade-off" in frontend.text
     assert 'id="home-policy-feasibility"' in frontend.text
     assert "assets/home/controller.js?v=home-7" in frontend.text
-    assert 'href="assets/styles.css?v=design-system-9"' in frontend.text
+    assert 'href="assets/styles.css?v=design-system-10"' in frontend.text
     assert 'class="model-contract-flow"' in frontend.text
     assert "TARGET probability" in frontend.text
     assert 'id="roc-chart" class="chart uci-chart chart-wide"' in frontend.text
@@ -162,7 +162,7 @@ def test_health_and_static_frontend() -> None:
     assert 'id="tab-uci" class="dataset-tab-panel"' in frontend.text
     assert 'id="home-iteration-result"' in frontend.text
     assert 'class="lab-conclusion iteration-results"' in frontend.text
-    assert "assets/language.js?v=toggle-11" in frontend.text
+    assert "assets/language.js?v=toggle-12" in frontend.text
     app_script = request("GET", "/assets/app.js?v=model-lab-5")
     assert app_script.status_code == 200
     plotly_layout = request("GET", "/assets/core/plotly-layout.js?v=core-7")
@@ -277,7 +277,7 @@ def test_health_and_static_frontend() -> None:
         in home_academic.text
     )
     assert "assets/app.js?v=frontend-modular-5" in frontend.text
-    assert 'href="assets/styles.css?v=design-system-9"' in frontend.text
+    assert 'href="assets/styles.css?v=design-system-10"' in frontend.text
     assert "data-home-view-jump" in home_eda.text
     assert "Seven questions, one visual journey" not in frontend.text
     language_script = request("GET", "/assets/language.js?v=toggle-3")
@@ -685,7 +685,7 @@ def test_home_page_leads_with_journey_and_collapses_the_deep_dive() -> None:
     assert "CopHomeDemo.useCurrentPolicy(academic)" in controller
     demo_script = request("GET", "/assets/home/demo.js?v=home-6").text
     assert "v6_tuning_improvement?.decision_quality?.models" in demo_script
-    language = request("GET", "/assets/language.js?v=toggle-11").text
+    language = request("GET", "/assets/language.js?v=toggle-12").text
     assert "closed by default" not in language
 
 
@@ -703,12 +703,12 @@ def test_site_header_links_every_story_section() -> None:
     controller = request("GET", "/assets/home/controller.js?v=home-7").text
     assert "function revealTarget(target)" in controller
     assert "function setupSiteNav()" in controller
-    language = request("GET", "/assets/language.js?v=toggle-11").text
+    language = request("GET", "/assets/language.js?v=toggle-12").text
     assert '"Rendimiento del modelo"' in language
 
 
 def test_stylesheet_uses_design_tokens() -> None:
-    css = request("GET", "/assets/styles.css?v=design-system-9").text
+    css = request("GET", "/assets/styles.css?v=design-system-10").text
     root, rules = css.split("\n}\n", 1)
     for token in (
         "--color-primary:",
@@ -891,7 +891,7 @@ def test_demo_intro_has_a_live_current_scenario_panel() -> None:
         "row.defaults_found" in script and "renderModelComparison(row, model)" in script
     )
     assert 'id="home-demo-model-spread"' in page
-    css = request("GET", "/assets/styles.css?v=design-system-9").text
+    css = request("GET", "/assets/styles.css?v=design-system-10").text
     assert "transition:transform 400ms ease" in css
 
 
@@ -943,3 +943,13 @@ def test_hero_animation_reveals_outcomes_from_cached_rates() -> None:
     assert "later had payment difficulties" in script
     impact = request("GET", "/assets/shared/review-impact.js?v=shared-3").text
     assert "copRiskDistribution?.setOutcomes" in impact
+
+
+def test_footer_credits_the_author() -> None:
+    page = request("GET", "/").text
+    footer = page[page.index("<footer>") : page.index("</footer>")]
+    assert 'class="footer-credit"' in footer
+    assert 'href="https://github.com/nevetsagetro"' in footer
+    assert "NevetsAgetro" in footer
+    language = request("GET", "/assets/language.js?v=toggle-12").text
+    assert 'footerCredit: "Hecho con"' in language
