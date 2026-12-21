@@ -7,7 +7,7 @@
 **Ranks loan applications by default risk, so a review team with limited capacity knows where to look first.**<br/>
 Built and tested end to end on public data, with leakage-safe validation and a single pre-registered final test.
 
-[![Live portfolio](https://img.shields.io/badge/Live_portfolio-nevetsagetro.github.io%2FCOP--risk-155EEF?style=for-the-badge&logo=githubpages&logoColor=white)](https://nevetsagetro.github.io/COP-risk/)
+[![Live portfolio](https://img.shields.io/badge/Live_portfolio-nevetsagetro.github.io%2FCOP--risk-2563EB?style=for-the-badge&logo=githubpages&logoColor=white)](https://nevetsagetro.github.io/COP-risk/)
 
 [![Deploy static portfolio](https://github.com/nevetsagetro/COP-risk/actions/workflows/pages.yml/badge.svg)](https://github.com/nevetsagetro/COP-risk/actions/workflows/pages.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)

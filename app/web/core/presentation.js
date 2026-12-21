@@ -1,14 +1,14 @@
 /* Shared labels and presentation primitives. No dataset or model state lives here. */
 (() => {
   const chartColors = Object.freeze({
-    logistic_regression: "#155eef",
+    logistic_regression: "#2563eb",
     lightgbm: "#0f766e",
     catboost: "#64748b",
     xgboost: "#111827",
     mlp: "#7c3aed",
     knn: "#94a3b8",
     reference: "#94a3b8",
-    precision: "#155eef",
+    precision: "#2563eb",
     recall: "#0f766e",
     f1: "#7c3aed",
     warning: "#b45309"

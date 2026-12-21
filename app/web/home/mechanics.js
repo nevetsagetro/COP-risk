@@ -106,7 +106,7 @@
     const rows = [...(model?.positive || []).slice(0, 5), ...(model?.negative || []).slice(0, 5)];
     const max = Math.max(...rows.map(row => Math.abs(Number(row.coefficient))), 1);
     const bars = rows.map((row, index) => {
-      const value = Number(row.coefficient); const width = Math.abs(value) / max * 135; const y = 30 + index * 28; const axis = 310; const x = value >= 0 ? axis : axis - width; const color = value >= 0 ? "#b45309" : "#155eef";
+      const value = Number(row.coefficient); const width = Math.abs(value) / max * 135; const y = 30 + index * 28; const axis = 310; const x = value >= 0 ? axis : axis - width; const color = value >= 0 ? "#b45309" : "#2563eb";
       return `<text x="0" y="${y + 4}" class="home-mechanics-label">${esc(displayFeature(row.feature))}</text><line x1="${axis}" y1="${y}" x2="${value >= 0 ? axis + width : x}" y2="${y}" stroke="${color}" stroke-width="10" stroke-linecap="round"/><text x="${value >= 0 ? axis + width + 8 : x - 8}" y="${y + 4}" text-anchor="${value >= 0 ? "start" : "end"}" class="home-mechanics-value">${value >= 0 ? "+" : ""}${value.toFixed(2)}</text>`;
     }).join("");
     return frame(`<svg class="home-mechanics-svg" viewBox="0 0 620 ${Math.max(190, 50 + rows.length * 28)}" role="img" aria-label="Logistic Regression fitted coefficient directions"><text x="310" y="16" text-anchor="middle" class="home-mechanics-axis">${copy().contribution}</text>${bars}<path d="M310 20V${35 + rows.length * 28}" stroke="#cbd5e1" stroke-dasharray="3 3"/></svg>`, true, model?.interpretation || copy().direction);
