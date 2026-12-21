@@ -149,8 +149,8 @@ def test_health_and_static_frontend() -> None:
     assert "assets/home/academic.js?v=home-23" in frontend.text
     assert "How to read the trade-off" in frontend.text
     assert 'id="home-policy-feasibility"' in frontend.text
-    assert "assets/home/controller.js?v=home-3" in frontend.text
-    assert 'href="assets/styles.css?v=home-layout-99"' in frontend.text
+    assert "assets/home/controller.js?v=home-4" in frontend.text
+    assert 'href="assets/styles.css?v=home-layout-100"' in frontend.text
     assert 'class="model-contract-flow"' in frontend.text
     assert "TARGET probability" in frontend.text
     assert 'id="roc-chart" class="chart uci-chart chart-wide"' in frontend.text
@@ -276,7 +276,7 @@ def test_health_and_static_frontend() -> None:
         in home_academic.text
     )
     assert "assets/app.js?v=frontend-modular-3" in frontend.text
-    assert 'href="assets/styles.css?v=home-layout-99"' in frontend.text
+    assert 'href="assets/styles.css?v=home-layout-100"' in frontend.text
     assert "data-home-view-jump" in home_eda.text
     assert "Seven questions, one visual journey" not in frontend.text
     language_script = request("GET", "/assets/language.js?v=toggle-3")
@@ -636,3 +636,23 @@ def test_prediction_endpoint_applies_only_case_overrides() -> None:
         )
         for row in payload["probability_changes"]
     )
+
+
+def test_recruiter_hero_and_improvement_journey_are_served() -> None:
+    frontend = request("GET", "/")
+    assert 'class="hero-kpis"' in frontend.text
+    assert 'data-kpi="lift"' in frontend.text
+    assert 'href="https://github.com/nevetsagetro/COP-risk"' in frontend.text
+    assert 'id="home-journey"' in frontend.text
+    assert "assets/home/journey.js?v=home-1" in frontend.text
+    assert frontend.text.index("assets/home/journey.js") < frontend.text.index(
+        "assets/home/controller.js"
+    )
+
+    journey = request("GET", "/assets/home/journey.js?v=home-1")
+    assert journey.status_code == 200
+    assert "CopHomeJourney" in journey.text
+    assert "fetch(" not in journey.text
+
+    controller = request("GET", "/assets/home/controller.js?v=home-4")
+    assert "CopHomeJourney.render(academic)" in controller.text

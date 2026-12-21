@@ -4,7 +4,7 @@
       htmlLang: "en",
       toggleLabel: "Cambiar a español",
       toggleText: "ES",
-      heroCopy: "Two independent public-data labs: Home Credit for the full model-development workflow, and UCI for the compact reference experiment.",
+      heroCopy: "A Python project that ranks loan applications by default risk so a review team knows where to look first. Features from seven public tables, four model families, leakage-safe validation, and one untouched final test.",
       warning: "Not approved for real credit decisions.",
       stories: [
         ["Inspect", "We verify the Home Credit snapshot, entity split and feature contract."],
@@ -45,7 +45,7 @@
       htmlLang: "es",
       toggleLabel: "Cambiar a inglés",
       toggleText: "EN",
-      heroCopy: "Dos laboratorios independientes con datos públicos: Home Credit para el flujo completo de desarrollo y UCI para el experimento de referencia compacto.",
+      heroCopy: "Un proyecto en Python que ordena solicitudes de préstamo por riesgo de impago para que un equipo de revisión sepa dónde mirar primero. Features de siete tablas públicas, cuatro familias de modelos, validación sin fugas de información y un único test final intacto.",
       warning: "No autorizado para decisiones crediticias reales.",
       stories: [["Inspeccionar", "Verificamos el snapshot, el split por entidad y el contrato de variables de Home Credit."], ["Comparar", "Buscamos candidatos con cross-validation en train y validamos los modelos seleccionados."], ["Priorizar", "Comparamos cuántos impagos observados encuentra cada modelo con una capacidad de revisión limitada."]],
       targetEyebrow: "QUÉ PREDICE EL MODELO HOME CREDIT",

@@ -793,3 +793,29 @@ footer { padding:26px 28px 50px; color:var(--muted); font-size:.85rem; }
 @media (max-width:900px) { .home-explainer-scroll { grid-template-columns:1fr; } .home-explainer-sticky { position:sticky; top:74px; order:-1; z-index:2; padding:10px 0; background:#fbfcfe; } .home-explainer-stage { min-height:300px; } .home-explainer-stage .home-explainer-svg { min-height:250px; } .home-explainer-narrative .home-explainer-scene { min-height:55vh; padding:42px 0; } }
 @media (max-width:600px) { .home-explainer-stage { padding:10px; } .home-explainer-stage .home-explainer-svg { min-height:220px; } .capacity-controls, .comparison-selector { align-items:stretch; flex-direction:column; } .comparison-selector > span { max-width:none; text-align:left; } .capacity-readout { grid-template-columns:1fr; } .queue-cells { grid-template-columns:repeat(20,1fr); } .queue-cell { height:22px; } .home-explainer-comparison { overflow-x:auto; } .home-explainer-comparison table { min-width:560px; } }
 @media (prefers-reduced-motion:reduce) { .home-explainer-model-lens .signal-line, .home-explainer-model-lens .model-anim-token, .home-explainer-model-lens .tree-line, .home-explainer-model-lens .tree-node, .home-explainer-model-lens .residual-bar, .home-explainer-model-lens .category-chip, .home-explainer-model-lens .category-merge { animation:none !important; stroke-dashoffset:0; opacity:1; transform:none; } }
+
+/* Recruiter hero and improvement journey (ExecPlan 0052). */
+.hero-kpis { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:26px; max-width:920px; }
+.hero-kpis > div { display:grid; gap:4px; padding:16px 18px; border:1px solid var(--line); border-radius:14px; background:var(--surface); }
+.hero-kpis b { font-size:clamp(1.8rem,3.4vw,2.6rem); line-height:1; letter-spacing:-.04em; color:var(--blue); }
+.hero-kpis span { color:var(--muted); font-size:.86rem; line-height:1.4; }
+.skill-chips { display:flex; flex-wrap:wrap; gap:8px; list-style:none; margin:20px 0 0; padding:0; max-width:920px; }
+.skill-chips li { padding:5px 11px; border:1px solid var(--line); border-radius:999px; background:var(--surface); font-size:.8rem; font-weight:700; color:var(--ink); }
+.hero-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
+.hero-actions .button { text-decoration:none; }
+.home-journey { display:grid; gap:12px; margin:18px 0; }
+.home-journey .lead { max-width:820px; }
+.home-journey-chart { min-height:360px; }
+.home-journey-steps { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:0; padding:0; list-style:none; counter-reset:journey; }
+.home-journey-steps li { display:grid; gap:4px; padding:12px; border:1px solid var(--line); border-radius:12px; background:#fff; font-size:.84rem; }
+.home-journey-steps li b { line-height:1.25; }
+.home-journey-steps li span { color:var(--muted); line-height:1.4; }
+.home-journey-verdict { max-width:900px; padding:12px 14px; border-left:4px solid var(--blue); background:#eef4ff; border-radius:0 10px 10px 0; }
+@media (max-width: 760px) {
+  .hero-kpis { grid-template-columns:1fr; }
+  .home-journey-steps { grid-template-columns:1fr 1fr; }
+}
+@media (max-width: 420px) {
+  .home-journey-steps { grid-template-columns:1fr; }
+}
+.hero-actions .button:not(.button-primary) { background:var(--surface); color:var(--blue); border:1px solid var(--line); }

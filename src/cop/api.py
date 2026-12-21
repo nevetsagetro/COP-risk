@@ -334,6 +334,10 @@ async def asset(asset_name: str) -> PlainTextResponse:
             "application/javascript; charset=utf-8",
             WEB_DIRECTORY / "home" / "academic.js",
         ),
+        "home/journey.js": (
+            "application/javascript; charset=utf-8",
+            WEB_DIRECTORY / "home" / "journey.js",
+        ),
         "home/controller.js": (
             "application/javascript; charset=utf-8",
             WEB_DIRECTORY / "home" / "controller.js",

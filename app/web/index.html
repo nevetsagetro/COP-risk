@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>COP · Credit Risk Model Labs</title>
-    <link rel="stylesheet" href="assets/styles.css?v=home-layout-99" />
+    <link rel="stylesheet" href="assets/styles.css?v=home-layout-100" />
     <script src="assets/plotly.min.js?v=english-1"></script>
     <script src="assets/core/runtime.js?v=core-3"></script>
     <script src="assets/core/presentation.js?v=core-4"></script>
@@ -18,17 +18,31 @@
     <script src="assets/home/eda.js?v=home-2"></script>
     <script src="assets/home/mechanics.js?v=home-14"></script>
     <script src="assets/home/academic.js?v=home-23"></script>
-    <script src="assets/home/controller.js?v=home-3"></script>
+    <script src="assets/home/journey.js?v=home-1"></script>
+    <script src="assets/home/controller.js?v=home-4"></script>
   </head>
   <body>
     <header class="hero">
       <button id="language-toggle" class="language-toggle" type="button" aria-label="Switch to Spanish">ES</button>
-      <div class="eyebrow">PORTFOLIO · TWO INDEPENDENT ACADEMIC BENCHMARKS</div>
-      <h1>COP · Credit Risk Model Labs</h1>
+      <div class="eyebrow">MACHINE LEARNING PORTFOLIO · CREDIT RISK</div>
+      <h1>Credit-risk scoring, built and tested end to end</h1>
       <p class="hero-copy">
-        Two independent public-data labs: Home Credit for the full model-development
-        workflow, and UCI for the compact reference experiment.
+        A Python project that ranks loan applications by default risk so a review
+        team knows where to look first. Features from seven public tables, four model
+        families, leakage-safe validation, and one untouched final test.
       </p>
+      <div class="hero-kpis" aria-live="polite">
+        <div><b data-kpi="lift">3.7×</b><span data-kpi-label="lift">more defaults in the review shortlist than random picks (top 10% reviewed, validation)</span></div>
+        <div><b data-kpi="auc">0.775</b><span data-kpi-label="auc">ROC AUC on the one-shot, pre-registered final test</span></div>
+        <div><b data-kpi="rows">307,511</b><span data-kpi-label="rows">real anonymized loan applications (public Home Credit data)</span></div>
+      </div>
+      <ul class="skill-chips" aria-label="Skills shown in this project">
+        <li>Python</li><li>pandas</li><li>scikit-learn</li><li>LightGBM</li><li>XGBoost</li><li>CatBoost</li><li>Optuna</li><li>PyTorch</li><li>Leakage-safe validation</li><li>Calibration</li><li>FastAPI</li><li>Plotly</li>
+      </ul>
+      <div class="hero-actions">
+        <a class="button button-primary" href="#home-journey">See how the model improved</a>
+        <a class="button" href="https://github.com/nevetsagetro/COP-risk" rel="noopener">View the code on GitHub</a>
+      </div>
       <div class="warning">Not approved for real credit decisions.</div>
     </header>
 
@@ -51,6 +65,14 @@
         <h2>Can the supplied application be associated with the source target?</h2>
         <p>The static benchmark uses the source-provided <b>TARGET</b> exactly as documented. It is an academic classification outcome, not a new prediction horizon and not a credit approval or rejection decision.</p>
         <div class="target-example"><span>Input</span><b>Application data and prior-history aggregates</b><span>→</span><span>Output</span><b>Academic probability for the source TARGET</b></div>
+      </section>
+      <section class="panel home-journey" id="home-journey" aria-labelledby="home-journey-title" hidden>
+        <div class="eyebrow">THE IMPROVEMENT JOURNEY</div>
+        <h2 id="home-journey-title">How much did each round of work improve the model?</h2>
+        <p class="lead" id="home-journey-lead"></p>
+        <div id="home-journey-chart" class="chart home-journey-chart" role="img"></div>
+        <ol id="home-journey-steps" class="home-journey-steps"></ol>
+        <p id="home-journey-verdict" class="home-journey-verdict"></p>
       </section>
       <section class="home-demo panel" id="home-demo" aria-labelledby="home-demo-title">
         <div class="home-demo-intro">
