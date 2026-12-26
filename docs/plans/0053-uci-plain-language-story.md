@@ -79,7 +79,8 @@ illustrative.
 - 2026-12-26 — Wave 1, page structure: completado.
 - 2026-12-26 — Wave 2, decision component: completado.
 - 2026-12-26 — Wave 3, story and motion: completado.
-- 2026-12-26 — Wave 4, checks and delivery: completado.
+- 2026-12-26 — Wave 4, checks and delivery: completado, after the independent
+  review and its fixes.
 
 ## Hallazgos inesperados
 
@@ -106,13 +107,15 @@ illustrative.
   reduced motion behave as specified.
 - Home Credit renders pixel-identical to `main` in English at 1280 and 390 px.
   In Spanish its top label is now translated.
-- The review was done by the implementer. An independent reviewer pass has not
-  run.
+- An independent read-only review found two medium state bugs and smaller
+  issues. All confirmed defects are fixed and were re-checked in the browser:
+  `docs/reviews/0053-uci-plain-language-story-review.md`.
 
 Remaining risks:
 
 - The component logic has browser checks but no JavaScript unit tests, because
-  the repository has no JavaScript test runner. Python tests cover the counts.
+  the repository has no JavaScript test runner. Python tests prove that the
+  evidence gives the published counts, not that the script draws them.
 - The text inside the UCI deep dive is only partly translated to Spanish, as
   before.
 
@@ -124,6 +127,7 @@ Tracked files or directories allowed:
 - src/cop/api.py
 - tests/
 - docs/plans/0053-uci-plain-language-story.md
+- docs/reviews/0053-uci-plain-language-story-review.md
 - CHANGELOG.md
 
 Generated artifacts forbidden:
@@ -136,4 +140,4 @@ Generated artifacts forbidden:
 
 Expected commit message:
 
-- docs(uci): record the plain-language story and polish phone layout
+- fix(uci): resolve the independent review findings

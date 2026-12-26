@@ -324,7 +324,7 @@
         if (animate && this.lineX !== target) {
           this.move = {from: this.lineX, to: target, elapsed: 0};
           this.highlight(this.revealed ? [Math.min(this.lineX, target), Math.max(this.lineX, target)] : null);
-        } else if (!animate || !this.move) {
+        } else {
           this.move = null;
           this.highlight(null);
           this.revealed = true;
@@ -361,6 +361,7 @@
       this.demo = null;
       this.paused = false;
       this.renderControls();
+      this.sync(); // a line stopped halfway must still reach its scenario
     }
     settle() {
       this.endDemonstration();
@@ -433,7 +434,7 @@
         // A new element restarts the fade-out.
         this.find(`[data-counter="${state}"] .al-delta`).replaceWith(delta);
       });
-      this.svg.setAttribute("aria-label", text.picture(text.scenarios[this.scenario], counts));
+      this.svg.setAttribute("aria-label", story ? text.stages[this.stage](total) : text.picture(text.scenarios[this.scenario], counts));
     }
 
     renderControls() {

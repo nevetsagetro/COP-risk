@@ -995,7 +995,7 @@ def test_uci_technical_panels_are_in_a_collapsed_deep_dive() -> None:
 
 def test_uci_header_links_and_threshold_buttons() -> None:
     controller = request("GET", "/assets/uci/controller.js?v=uci-6").text
-    for anchor in ("#uci-overview", "#metrics-panel", "#uci-deep-dive"):
+    for anchor in ("#uci-overview", "#metrics-panel", "#model-lab-panel"):
         assert f'"{anchor}"' in controller
     # Named positions: "more selective" must still raise a useful number of alerts.
     assert "low: 0.1, balanced: Number(" in controller and "high: 0.5}" in controller
