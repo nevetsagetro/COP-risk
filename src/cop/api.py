@@ -328,6 +328,10 @@ async def asset(asset_name: str) -> Response:
             "application/javascript; charset=utf-8",
             WEB_DIRECTORY / "uci" / "client-groups.js",
         ),
+        "uci/reflection.js": (
+            "application/javascript; charset=utf-8",
+            WEB_DIRECTORY / "uci" / "reflection.js",
+        ),
         "home/overview.js": (
             "application/javascript; charset=utf-8",
             WEB_DIRECTORY / "home" / "overview.js",

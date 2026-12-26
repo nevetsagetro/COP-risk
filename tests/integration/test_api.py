@@ -151,7 +151,7 @@ def test_health_and_static_frontend() -> None:
     assert "How to read the trade-off" in frontend.text
     assert 'id="home-policy-feasibility"' in frontend.text
     assert "assets/home/controller.js?v=home-8" in frontend.text
-    assert 'href="assets/styles.css?v=design-system-14"' in frontend.text
+    assert 'href="assets/styles.css?v=design-system-15"' in frontend.text
     assert 'class="model-contract-flow"' in frontend.text
     assert "TARGET probability" in frontend.text
     assert 'id="roc-chart" class="chart uci-chart chart-wide"' in frontend.text
@@ -162,7 +162,7 @@ def test_health_and_static_frontend() -> None:
     assert 'id="tab-uci" class="dataset-tab-panel"' in frontend.text
     assert 'id="home-iteration-result"' in frontend.text
     assert 'class="lab-conclusion iteration-results"' in frontend.text
-    assert "assets/language.js?v=toggle-13" in frontend.text
+    assert "assets/language.js?v=toggle-14" in frontend.text
     app_script = request("GET", "/assets/app.js?v=model-lab-5")
     assert app_script.status_code == 200
     plotly_layout = request("GET", "/assets/core/plotly-layout.js?v=core-7")
@@ -277,7 +277,7 @@ def test_health_and_static_frontend() -> None:
         in home_academic.text
     )
     assert "assets/app.js?v=frontend-modular-5" in frontend.text
-    assert 'href="assets/styles.css?v=design-system-14"' in frontend.text
+    assert 'href="assets/styles.css?v=design-system-15"' in frontend.text
     assert "data-home-view-jump" in home_eda.text
     assert "Seven questions, one visual journey" not in frontend.text
     language_script = request("GET", "/assets/language.js?v=toggle-3")
@@ -685,7 +685,7 @@ def test_home_page_leads_with_journey_and_collapses_the_deep_dive() -> None:
     assert "CopHomeDemo.useCurrentPolicy(academic)" in controller
     demo_script = request("GET", "/assets/home/demo.js?v=home-7").text
     assert "v6_tuning_improvement?.decision_quality?.models" in demo_script
-    language = request("GET", "/assets/language.js?v=toggle-13").text
+    language = request("GET", "/assets/language.js?v=toggle-14").text
     assert "closed by default" not in language
 
 
@@ -703,12 +703,12 @@ def test_site_header_links_every_story_section() -> None:
     controller = request("GET", "/assets/home/controller.js?v=home-8").text
     assert "function revealTarget(target)" in controller
     assert "function setupSiteNav()" in controller
-    language = request("GET", "/assets/language.js?v=toggle-13").text
+    language = request("GET", "/assets/language.js?v=toggle-14").text
     assert '"Rendimiento del modelo"' in language
 
 
 def test_stylesheet_uses_design_tokens() -> None:
-    css = request("GET", "/assets/styles.css?v=design-system-14").text
+    css = request("GET", "/assets/styles.css?v=design-system-15").text
     root, rules = css.split("\n}\n", 1)
     for token in (
         "--color-primary:",
@@ -891,7 +891,7 @@ def test_demo_intro_has_a_live_current_scenario_panel() -> None:
         "row.defaults_found" in script and "renderModelComparison(row, model)" in script
     )
     assert 'id="home-demo-model-spread"' in page
-    css = request("GET", "/assets/styles.css?v=design-system-14").text
+    css = request("GET", "/assets/styles.css?v=design-system-15").text
     assert "transition:transform 400ms ease" in css
 
 
@@ -951,7 +951,7 @@ def test_footer_credits_the_author() -> None:
     assert 'class="footer-credit"' in footer
     assert 'href="https://github.com/nevetsagetro"' in footer
     assert "NevetsAgetro" in footer
-    language = request("GET", "/assets/language.js?v=toggle-13").text
+    language = request("GET", "/assets/language.js?v=toggle-14").text
     assert 'footerCredit: "Hecho con"' in language
 
 
@@ -970,10 +970,10 @@ def test_uci_has_its_own_top_section() -> None:
     for key in ("rows", "missed", "lift"):
         assert f'data-uci-kpi="{key}">—<' in hero
 
-    overview = request("GET", "/assets/uci/overview.js?v=uci-1").text
+    overview = request("GET", "/assets/uci/overview.js?v=uci-2").text
     assert "/api/policy-capacity?capacity=0.10" in overview
     assert "text.unavailable" in overview
-    language = request("GET", "/assets/language.js?v=toggle-13").text
+    language = request("GET", "/assets/language.js?v=toggle-14").text
     assert "¿Qué clientes podrían no pagar su tarjeta el mes que viene?" in language
 
 
@@ -1039,15 +1039,28 @@ def test_uci_client_groups_replace_the_alert_line() -> None:
     assert start < page.index('id="uci-deep-dive"')
     assert "What happens when we flag more clients?" in section
     assert "<aside" not in section and "perfect setting" not in page
-    assert "assets/uci/client-groups.js?v=uci-1" in page
+    assert "assets/uci/client-groups.js?v=uci-2" in page
     assert request("GET", "/assets/uci/alert-line.js").status_code == 404
 
-    script = request("GET", "/assets/uci/client-groups.js?v=uci-1").text
+    script = request("GET", "/assets/uci/client-groups.js?v=uci-2").text
     assert "/api/threshold-sweep?model=lightgbm" in script
     copy = script[script.index("const copy = {") : script.index("// ---------- Counts")]
     for text in ("Catch more", "Be selective", "Detectar más", "Ser selectivo"):
         assert text in copy
     for text in ("Missed a payment", "Paid on time", "No pagaron", "Pagaron a tiempo"):
+        assert text in copy
+    for text in (
+        "Colored dots show who the model flags.",
+        "of 100 clients flagged",
+        "alerts correctly identified a missed payment.",
+        "more missed payments than Balanced means",
+        "additional false alarms.",
+        "missed payments go undetected.",
+        "de 100 clientes con alerta",
+        "alertas identificaron correctamente un impago.",
+        "falsas alarmas adicionales.",
+        "impagos pasan desapercibidos.",
+    ):
         assert text in copy
     # Technical terms stay in the deep dive.
     for term in ("threshold", "precision", "recall", "umbral"):
@@ -1055,7 +1068,7 @@ def test_uci_client_groups_replace_the_alert_line() -> None:
 
 
 def test_uci_client_groups_demonstration_is_motion_aware() -> None:
-    script = request("GET", "/assets/uci/client-groups.js?v=uci-1").text
+    script = request("GET", "/assets/uci/client-groups.js?v=uci-2").text
     order = '["balanced", "catch", "selective", "balanced"]'
     assert f"const DEMONSTRATION = {order};" in script
     assert "const SCENARIO_SECONDS = 4;" in script
@@ -1068,3 +1081,39 @@ def test_uci_client_groups_demonstration_is_motion_aware() -> None:
         "endDemonstration()",
     ):
         assert feature in script
+
+
+def test_uci_hero_compares_random_and_model_selection() -> None:
+    page = request("GET", "/?dataset=uci").text
+    start = page.index('id="uci-overview"')
+    hero = page[start : page.index("</section>", start)]
+    assert "Who would you review first?" in hero
+    assert "I built a model using six months" in hero
+    for name in ("random", "model"):
+        assert f'data-compare="{name}"' in hero
+    policy = request("GET", "/api/policy-capacity?capacity=0.10").json()
+    row = next(item for item in policy["models"] if item["model"] == "lightgbm")
+    assert round(row["prevalence"] * 10) == 2
+    assert round(row["precision_at_capacity"] * 10) == 7
+    script = request("GET", "/assets/uci/overview.js?v=uci-2").text
+    assert (
+        "precision_at_capacity" in script and "¿A quién revisarías primero?" in script
+    )
+
+
+def test_uci_reflection_sits_between_the_animation_and_the_deep_dive() -> None:
+    page = request("GET", "/?dataset=uci").text
+    decision = page.index('id="uci-decision"')
+    reflection = page.index('id="uci-reflection"')
+    assert decision < reflection < page.index('id="uci-deep-dive"')
+    script = request("GET", "/assets/uci/reflection.js?v=uci-1").text
+    for text in (
+        "What I learned from building this model",
+        "What I would do differently in production",
+        "Lo que aprendí al construir este modelo",
+        "Qué haría de otra forma en producción",
+    ):
+        assert text in script
+    # Figures are calculated from the evidence, not typed in.
+    assert "scenarioCounts(sweep)" in script
+    assert not re.search(r"\b(3\.1|35)\b", script)

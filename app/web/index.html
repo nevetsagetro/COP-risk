@@ -8,7 +8,7 @@
     <meta name="theme-color" content="#0f172a" />
     <link rel="icon" href="assets/favicon.svg?v=brand-2" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=brand-2" />
-    <link rel="stylesheet" href="assets/styles.css?v=design-system-14" />
+    <link rel="stylesheet" href="assets/styles.css?v=design-system-15" />
     <script src="assets/plotly.min.js?v=english-1"></script>
     <script src="assets/core/runtime.js?v=core-3"></script>
     <script src="assets/core/presentation.js?v=core-6"></script>
@@ -18,8 +18,9 @@
     <script src="assets/uci/chart-lifecycle.js?v=uci-3"></script>
     <script src="assets/shared/model-lab.js?v=shared-5"></script>
     <script src="assets/uci/controller.js?v=uci-7"></script>
-    <script src="assets/uci/overview.js?v=uci-1"></script>
-    <script src="assets/uci/client-groups.js?v=uci-1"></script>
+    <script src="assets/uci/overview.js?v=uci-2"></script>
+    <script src="assets/uci/client-groups.js?v=uci-2"></script>
+    <script src="assets/uci/reflection.js?v=uci-1"></script>
     <script src="assets/shared/icons.js?v=icons-3"></script>
     <script src="assets/shared/components.js?v=shared-2"></script>
     <script src="assets/shared/review-impact.js?v=shared-4"></script>
@@ -86,10 +87,21 @@
     </section>
 
     <section class="hero uci-hero" id="uci-overview" aria-labelledby="uci-overview-title" hidden>
+      <div class="uci-hero-grid">
+        <div>
       <div class="eyebrow">Credit card clients · UCI public data</div>
       <h1 id="uci-overview-title">Which card clients may miss next month’s payment?</h1>
-      <p class="hero-copy">A model looks at six months of bills and payments and estimates how likely each client is to miss the next one. People decide what to do with that information.</p>
+      <p class="hero-copy">I built a model using six months of credit card bills and payment history to identify clients who might miss their next payment. The challenge was deciding how many warnings were worth raising.</p>
       <div class="warning"><span class="icon-slot" data-icon="shield-alert" data-icon-size="16"></span><span class="warning-text">Not approved for real credit decisions.</span></div>
+        </div>
+        <div class="uci-compare" aria-labelledby="uci-compare-title" role="group">
+          <h2 id="uci-compare-title">Who would you review first?</h2>
+          <p id="uci-compare-question">If you could review only 10 out of every 100 clients, how many missed payments would you find?</p>
+            <div class="uci-compare-row" data-compare="random"><span class="uci-compare-label">Random selection</span><span class="uci-compare-dots" aria-hidden="true"></span><span class="uci-compare-value">—</span></div>
+            <div class="uci-compare-row" data-compare="model"><span class="uci-compare-label">Model selection</span><span class="uci-compare-dots" aria-hidden="true"></span><span class="uci-compare-value">—</span></div>
+          <p class="uci-compare-note" id="uci-compare-note">LightGBM validation results, rounded to 10 clients.</p>
+        </div>
+      </div>
       <div class="hero-kpis">
         <div><b data-uci-kpi="rows">—</b><span data-uci-kpi-label="rows">real, anonymized credit card clients (public UCI data)</span></div>
         <div><b data-uci-kpi="missed">—</b><span data-uci-kpi-label="missed">clients missed the following month's payment</span></div>
@@ -363,8 +375,19 @@
       <div id="tab-uci" class="dataset-tab-panel" role="tabpanel" aria-labelledby="tab-uci-button" hidden>
       <section class="panel uci-decision" id="uci-decision" aria-labelledby="uci-decision-title">
         <h2 id="uci-decision-title">What happens when we flag more clients?</h2>
-        <p class="lead" id="uci-decision-intro"></p>
+        <p class="lead" id="uci-decision-intro">Imagine a bank wants to offer early support to customers who may struggle with their next payment. Contacting too few means overlooking people who need help. Contacting too many means raising unnecessary concerns.</p>
+        <p class="cg-guide" id="uci-decision-guide">Each dot represents one client. Colored dots show who the model flags.</p>
         <div id="uci-client-groups" class="client-groups">Loading saved results…</div>
+      </section>
+      <section class="uci-reflection" id="uci-reflection" aria-labelledby="uci-reflection-title">
+        <h2 id="uci-reflection-title">What I learned from building this model</h2>
+        <div class="uci-lessons">
+          <div data-lesson="right"><h3>Finding the right clients</h3><p></p></div>
+          <div data-lesson="cost"><h3>The cost of false alarms</h3><p></p></div>
+          <div data-lesson="judgment"><h3>Where human judgment matters</h3><p>The appropriate setting depends on the review team's capacity and the consequences of an unnecessary alert.</p></div>
+        </div>
+        <h3 id="uci-production-title">What I would do differently in production</h3>
+        <p id="uci-production-text">Before choosing an alert threshold, I would work with the team responsible for reviewing cases to understand their capacity and the cost of unnecessary alerts. I would also evaluate fairness across customer groups and monitor how predictions change over time.</p>
       </section>
       <details class="home-deep-dive" id="uci-deep-dive">
         <summary><span class="eyebrow">FOR ML REVIEWERS</span><b class="with-icon"><span class="icon-slot" data-icon="code-xml" data-icon-size="22"></span><span class="deep-dive-title">Technical deep dive</span></b><small>Metrics, model search, ROC curve, probabilities, calibration, alert thresholds and review capacity</small></summary>
@@ -449,6 +472,6 @@
       <p class="footer-credit"><span data-footer-credit>Built with</span> <span role="img" aria-label="love">💕</span> <span data-footer-by>by</span> <a href="https://github.com/nevetsagetro" rel="noopener">NevetsAgetro</a></p>
     </footer>
     <script src="assets/app.js?v=frontend-modular-5"></script>
-    <script src="assets/language.js?v=toggle-13"></script>
+    <script src="assets/language.js?v=toggle-14"></script>
   </body>
 </html>
