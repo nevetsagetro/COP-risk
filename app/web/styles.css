@@ -1222,9 +1222,10 @@ footer p { margin:0; max-width:none; }
 .uci-hero h1 { max-width:22ch; }
 .uci-hero .hero-kpis { margin-top:var(--space-8); }
 #uci-deep-dive .home-deep-dive-content > .panel + .panel { border-top:1px solid var(--color-border); }
+#uci-deep-dive .panel p { max-width:none; }
 #uci-evidence-status { margin:var(--space-6) 0; }
 #metrics-panel .uci-lessons { margin:var(--space-6) 0 var(--space-8); }
-#metrics-panel .uci-lessons p { margin:0; max-width:var(--measure); color:var(--color-text-secondary); }
+#metrics-panel .uci-lessons p { margin:0; color:var(--color-text-secondary); }
 #metrics-table td, #model-lab-selected td { font-variant-numeric:tabular-nums; }
 #model-lab-selected th, #model-lab-selected td:nth-child(2) { white-space:normal; vertical-align:bottom; }
 #model-lab-selected td:nth-child(2) { min-width:200px; }
@@ -1233,7 +1234,7 @@ footer p { margin:0; max-width:none; }
 .uci-methods { display:grid; gap:var(--space-4); margin:var(--space-5) 0 0; }
 .uci-methods > div { display:grid; grid-template-columns:200px minmax(0,1fr); gap:var(--space-1) var(--space-6); }
 .uci-methods dt { font-weight:600; }
-.uci-methods dd { margin:0; max-width:var(--measure); color:var(--color-text-secondary); }
+.uci-methods dd { margin:0; max-width:none; color:var(--color-text-secondary); }
 .uci-methods code { font-family:var(--mono); font-size:var(--text-xs); overflow-wrap:anywhere; }
 .uci-trials { margin-top:var(--space-5); }
 .uci-trials > summary { width:fit-content; color:var(--color-primary); font-weight:600; cursor:pointer; }
