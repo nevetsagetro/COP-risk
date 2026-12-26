@@ -66,10 +66,12 @@ opened more than once.
 
 - `ruff check`, `ruff format --check`, `mypy` and `pytest` pass, and
   `export_static_evidence.py --check` reports a current export.
-- Every figure in the text is calculated from the evidence in the browser.
+- Every result in the text is calculated from the evidence in the browser. The
+  fixed set-up (trees, folds, trials, test openings) is written by hand.
 - No untranslated text in Spanish, apart from established ML terms.
 - No horizontal scroll from 320 px; the section is clearly shorter.
-- The story above and Home Credit render as before.
+- The story above and Home Credit render as before, except the shared footer,
+  which no longer says that both final tests were used once.
 
 ## Registro de progreso
 

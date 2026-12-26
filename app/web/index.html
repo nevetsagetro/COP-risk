@@ -10,8 +10,8 @@
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=brand-2" />
     <link rel="stylesheet" href="assets/styles.css?v=design-system-17" />
     <script src="assets/plotly.min.js?v=english-1"></script>
-    <script src="assets/core/runtime.js?v=core-3"></script>
-    <script src="assets/core/presentation.js?v=core-6"></script>
+    <script src="assets/core/runtime.js?v=core-4"></script>
+    <script src="assets/core/presentation.js?v=core-7"></script>
     <script src="assets/core/plotly-layout.js?v=core-7"></script>
     <script src="assets/core/chart-lifecycle.js?v=core-5"></script>
     <script src="assets/home/chart-lifecycle.js?v=home-3"></script>
@@ -411,13 +411,13 @@
 
       <section class="panel" id="model-lab-panel">
         <h2 data-dd="labTitle">What did tuning change?</h2>
-        <p class="lead" data-dd="labLead">I tried four settings each for Logistic Regression, LightGBM and KNN, using three-fold cross-validation on the training data only. The best setting of each model was then scored on validation. These tuned versions appear only in this section.</p>
+        <p class="lead" data-dd="labLead">I tried four settings each for Logistic Regression, LightGBM and KNN, using three-fold cross-validation on the training data only. The best setting of each model was then scored on validation. Outside this section, only the finding about tuning uses these versions.</p>
         <div id="model-lab-results" hidden>
           <div class="table-wrap"><table id="model-lab-selected"><thead><tr><th data-dd="colModel">Model</th><th data-dd="colSettings">Best setting</th><th data-dd="colCvAp">Average precision in cross-validation</th><th data-dd="colF1Default">Validation F1 at 0.50</th><th data-dd="colF1Selected">Validation F1 at its own alert line</th></tr></thead><tbody></tbody></table></div>
           <p class="technical-note" data-dd="labNote">Each alert line was chosen for the best F1 on training folds, so validation played no part in choosing it.</p>
           <details class="uci-trials" id="uci-trials">
             <summary data-dd="trialsSummary">See all 12 trials</summary>
-            <p class="technical-note" data-dd="trialsNote">Dots show the mean average precision across the three folds and whiskers show one standard deviation. Trials are ranked within each model.</p>
+            <p class="technical-note" data-dd="trialsNote">Dots show the mean average precision across the three folds and whiskers show one standard deviation. Trials are listed by rank within each model.</p>
             <div id="model-lab-chart" class="model-lab-chart-shell" role="img" aria-label="Average precision of the 12 trials" data-dd-label="trialsChart"></div>
             <div class="table-wrap"><table id="model-lab-table"><thead><tr><th data-dd="colRank">Rank</th><th data-dd="colTrial">Model and trial</th><th data-dd="colParameters">Settings</th><th data-dd="colAp">Average precision</th><th data-dd="colStd">Standard deviation</th><th>ROC-AUC</th><th data-dd="colLine">Alert line</th></tr></thead><tbody></tbody></table></div>
           </details>
@@ -467,7 +467,7 @@
       </div>
     </main>
     <footer>
-      <p>COP · two independent public academic benchmarks · final tests used once, after selection</p>
+      <p>COP · two independent public academic benchmarks</p>
       <p class="footer-sources"><span data-footer-label>Data sources</span>: <a href="https://www.kaggle.com/competitions/home-credit-default-risk" rel="noopener">Home Credit Default Risk (Kaggle)</a> · <a href="https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients" rel="noopener">Default of Credit Card Clients (UCI, CC BY 4.0)</a></p>
       <p class="footer-credit"><span data-footer-credit>Built with</span> <span role="img" aria-label="love">💕</span> <span data-footer-by>by</span> <a href="https://github.com/nevetsagetro" rel="noopener">NevetsAgetro</a></p>
     </footer>

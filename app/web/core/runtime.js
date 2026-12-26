@@ -38,5 +38,5 @@
     if (staticMode) return staticApi(path);
     const response = await fetch(path, options); if (!response.ok) throw new Error(await response.text()); return response.json();
   };
-  window.CopRuntime = Object.freeze({labels, paymentStatuses, defaults, categorical, state, api, staticMode, modelLabSessionKey:"cop-model-lab-session-v1"});
+  window.CopRuntime = Object.freeze({labels, paymentStatuses, defaults, categorical, state, api, staticMode});
 })();

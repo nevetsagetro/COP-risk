@@ -1,7 +1,9 @@
 /* Copy for the UCI technical deep dive.
    Fixed English text lives in index.html and is read from there; only its
    Spanish version is kept here. Sentences with figures exist in both languages
-   and receive every figure from the cached evidence. */
+   and receive every result from the cached evidence. The fixed set-up (trees,
+   folds, trials, times the test was opened) is written by hand. Findings
+   marked with true need the final test results. */
 (() => {
   const es = {
     loading: "Cargando la evidencia guardada…",
@@ -9,11 +11,11 @@
     colModel: "Modelo", colData: "Datos", colAp: "Average precision", colPrecision: "Precisión", colRecall: "Recall", colBrier: "Brier score",
     methodsTitle: "Cómo se construyó",
     labTitle: "¿Qué cambió con el ajuste?",
-    labLead: "Probé cuatro configuraciones de Regresión logística, LightGBM y KNN, con validación cruzada de tres particiones y solo con los datos de entrenamiento. Después, la mejor de cada modelo se evaluó en validación. Estas versiones ajustadas solo aparecen en esta sección.",
+    labLead: "Probé cuatro configuraciones de Regresión logística, LightGBM y KNN, con validación cruzada de tres particiones y solo con los datos de entrenamiento. Después, la mejor de cada modelo se evaluó en validación. Fuera de esta sección, solo la conclusión sobre el ajuste usa estas versiones.",
     colSettings: "Mejor configuración", colCvAp: "Average precision en validación cruzada", colF1Default: "F1 en validación con 0,50", colF1Selected: "F1 en validación con su propia línea",
     labNote: "Cada línea de alerta se eligió por el mejor F1 en las particiones de entrenamiento, así que la validación no intervino en la elección.",
     trialsSummary: "Ver las 12 pruebas",
-    trialsNote: "Los puntos muestran el average precision medio de las tres particiones y las barras, una desviación estándar. Las pruebas se ordenan dentro de cada modelo.",
+    trialsNote: "Los puntos muestran el average precision medio de las tres particiones y las barras, una desviación estándar. Las pruebas aparecen por puesto dentro de cada modelo.",
     trialsChart: "Average precision de las 12 pruebas",
     colRank: "Puesto", colTrial: "Modelo y prueba", colParameters: "Configuración", colStd: "Desviación estándar", colLine: "Línea de alerta",
     rocTitle: "¿Distinguen los modelos a los dos grupos?",
@@ -43,9 +45,9 @@
       validation: "Validation", test: "Test", noSkill: "No skill",
       unavailable: message => `UCI evidence unavailable: ${message}. Reload the page to try again.`,
       findings: [
-        ["The two models are almost tied", f => `LightGBM leads by ${f.gap} points of average precision on validation, but the 95% range for that gap runs from ${f.gapLow} to ${f.gapHigh}. When only ${f.capacity}% of clients are reviewed, precision is ${f.lightgbmTop}% for LightGBM and ${f.logisticTop}% for Logistic Regression. The simpler model would be a fair choice here.`],
-        ["The result held on the test set", f => `ROC-AUC for LightGBM was ${f.validationAuc} on validation and ${f.testAuc} on test. I opened the test set more than once, for two baseline runs and one later challenger, so this is a consistency check and not an untouched holdout.`],
-        ["The alert line mattered more than tuning", f => `At an alert line of 0.50, tuning LightGBM moved F1 on validation from ${f.baseF1}% to ${f.tunedF1Default}%. Moving the line of the tuned model to ${f.tunedLine} then raised it to ${f.tunedF1}%. The ranking barely changed: average precision went from ${f.baseAp}% to ${f.tunedAp}%.`],
+        ["LightGBM is only slightly ahead", f => `It leads Logistic Regression by ${f.gap} points of average precision on validation, but the 95% range for that gap runs from ${f.gapLow} to ${f.gapHigh}. When only ${f.capacity}% of clients are reviewed, precision is ${f.lightgbmTop}% against ${f.logisticTop}%. With a gap this small, the simpler model would also be a fair choice.`],
+        ["The result held on the test set", f => `ROC-AUC for LightGBM was ${f.validationAuc} on validation and ${f.testAuc} on test. I opened the test set more than once, for two baseline runs and one later challenger, so this is a consistency check and not an untouched holdout.`, true],
+        ["The alert line mattered more than this small tuning", f => `At an alert line of 0.50, tuning LightGBM moved F1 on validation from ${f.baseF1}% to ${f.tunedF1Default}%. Moving the line of the tuned model to ${f.tunedLine} then raised it to ${f.tunedF1}%. The ranking barely changed: average precision went from ${f.baseAp}% to ${f.tunedAp}%.`],
         ["The probabilities are close to what happened", f => `Across ten probability bands, LightGBM's estimates differ from the observed rate by ${f.calibrationGap} points on average. Its Brier score is ${f.brier}, where lower is better. Giving every client the average rate would score ${f.noSkillBrier}.`],
       ],
       metricsNote: f => `Precision, recall and F1 use an alert line of ${f.threshold}. “No skill” is a model that cannot tell clients apart: its average precision is the share of clients who missed a payment.`,
@@ -58,7 +60,7 @@
         ["Run", f => f.run],
       ],
       trial: "Trial", selected: "Selected",
-      falseAlarmRate: "Paid on time, but flagged", casesFound: "Missed payments found", random: "No better than chance",
+      falseAlarmRate: "False alarms", casesFound: "Missed payments found", random: "No better than chance",
       rocHover: ["Alert line", "Flagged, but paid", "Missed payments found"],
       rocNote: f => `The dot (LightGBM) and the ring (Logistic Regression) mark the widest gap between missed payments found and false alarms, at alert lines of ${f.lightgbm} and ${f.logistic_regression}.`,
       estimated: "Estimated probability", observed: "Observed rate", clients: "Clients", perfect: "Perfect match",
@@ -75,9 +77,9 @@
       validation: "Validación", test: "Test", noSkill: "Sin capacidad",
       unavailable: message => `Evidencia UCI no disponible: ${message}. Recarga la página para intentarlo de nuevo.`,
       findings: [
-        ["Los dos modelos están casi empatados", f => `LightGBM gana por ${f.gap} puntos de average precision en validación, pero el rango del 95% de esa diferencia va de ${f.gapLow} a ${f.gapHigh}. Si solo se revisa al ${f.capacity}% de los clientes, la precisión es del ${f.lightgbmTop}% con LightGBM y del ${f.logisticTop}% con Regresión logística. El modelo más simple sería una elección razonable.`],
-        ["El resultado se mantuvo en el test", f => `El ROC-AUC de LightGBM fue ${f.validationAuc} en validación y ${f.testAuc} en test. Abrí el test más de una vez, para dos ejecuciones del modelo base y un modelo alternativo posterior, así que es una comprobación de coherencia y no un conjunto intacto.`],
-        ["La línea de alerta importó más que el ajuste", f => `Con una línea de alerta de 0,50, ajustar LightGBM llevó el F1 en validación del ${f.baseF1}% al ${f.tunedF1Default}%. Mover la línea del modelo ajustado a ${f.tunedLine} lo subió después al ${f.tunedF1}%. El orden apenas cambió: el average precision pasó del ${f.baseAp}% al ${f.tunedAp}%.`],
+        ["LightGBM solo va un poco por delante", f => `Supera a la Regresión logística por ${f.gap} puntos de average precision en validación, pero el rango del 95% de esa diferencia va de ${f.gapLow} a ${f.gapHigh}. Si solo se revisa al ${f.capacity}% de los clientes, la precisión es del ${f.lightgbmTop}% frente al ${f.logisticTop}%. Con una diferencia tan pequeña, el modelo más simple también sería una elección razonable.`],
+        ["El resultado se mantuvo en el test", f => `El ROC-AUC de LightGBM fue ${f.validationAuc} en validación y ${f.testAuc} en test. Abrí el test más de una vez, para dos ejecuciones del modelo base y un modelo alternativo posterior, así que es una comprobación de coherencia y no un conjunto intacto.`, true],
+        ["La línea de alerta importó más que este pequeño ajuste", f => `Con una línea de alerta de 0,50, ajustar LightGBM llevó el F1 en validación del ${f.baseF1}% al ${f.tunedF1Default}%. Mover la línea del modelo ajustado a ${f.tunedLine} lo subió después al ${f.tunedF1}%. El orden apenas cambió: el average precision pasó del ${f.baseAp}% al ${f.tunedAp}%.`],
         ["Las probabilidades se acercan a lo que ocurrió", f => `En diez bandas de probabilidad, las estimaciones de LightGBM se alejan de la tasa observada ${f.calibrationGap} puntos de media. Su Brier score es ${f.brier}, donde menos es mejor. Dar a todos los clientes la tasa media obtendría ${f.noSkillBrier}.`],
       ],
       metricsNote: f => `Precisión, recall y F1 usan una línea de alerta de ${f.threshold}. «Sin capacidad» es un modelo que no distingue a los clientes: su average precision es la parte de clientes que no pagó.`,
@@ -90,7 +92,7 @@
         ["Ejecución", f => f.run],
       ],
       trial: "Prueba", selected: "Elegida",
-      falseAlarmRate: "Pagaron a tiempo, pero con alerta", casesFound: "Impagos encontrados", random: "Igual que el azar",
+      falseAlarmRate: "Falsas alarmas", casesFound: "Impagos encontrados", random: "Igual que el azar",
       rocHover: ["Línea de alerta", "Con alerta, pero pagaron", "Impagos encontrados"],
       rocNote: f => `El punto (LightGBM) y el anillo (Regresión logística) marcan la mayor distancia entre impagos encontrados y falsas alarmas, con líneas de alerta de ${f.lightgbm} y ${f.logistic_regression}.`,
       estimated: "Probabilidad estimada", observed: "Tasa observada", clients: "Clientes", perfect: "Coincidencia perfecta",

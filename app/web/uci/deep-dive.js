@@ -28,11 +28,12 @@
   function findingFigures({metrics, calibration, lab, policy}) {
     const {selected} = lab.models.lightgbm;
     const validation = byModel(metrics.validation);
+    const test = byModel(metrics.final_test.models);
     return {
       gap: percent(metrics.model_gap.delta), gapLow: signed(metrics.model_gap.delta_ci_95[0]), gapHigh: signed(metrics.model_gap.delta_ci_95[1]),
       capacity: Math.round(policy.capacity * 100),
       lightgbmTop: percent(byModel(policy.models).precision_at_capacity), logisticTop: percent(byModel(policy.models, "logistic_regression").precision_at_capacity),
-      validationAuc: decimal(validation.roc_auc, 3), testAuc: decimal(byModel(metrics.final_test.models).roc_auc, 3),
+      validationAuc: decimal(validation.roc_auc, 3), testAuc: test && decimal(test.roc_auc, 3),
       baseF1: percent(validation.f1), baseAp: percent(validation.average_precision), tunedAp: percent(selected.validation_at_0_5.average_precision),
       tunedLine: decimal(selected.validation_at_selected_threshold.threshold, 2),
       tunedF1Default: percent(selected.validation_at_0_5.f1), tunedF1: percent(selected.validation_at_selected_threshold.f1),
@@ -43,7 +44,7 @@
 
   function renderFindings() {
     const figures = findingFigures(evidence);
-    find("#uci-findings").innerHTML = text().findings.map(([title, body]) => `<div><h3>${title}</h3><p>${body(figures)}</p></div>`).join("");
+    find("#uci-findings").innerHTML = text().findings.filter(([, , needsTest]) => !needsTest || figures.testAuc).map(([title, body]) => `<div><h3>${title}</h3><p>${body(figures)}</p></div>`).join("");
   }
 
   function renderMetrics({metrics}) {
@@ -51,7 +52,7 @@
     const line = (name, data, row) => `<tr><td><b>${name}</b></td><td>${data}</td>${cells(row).map(value => `<td>${value || "—"}</td>`).join("")}</tr>`;
     find("#metrics-table tbody").innerHTML = [
       ...MODELS.map(name => line(model(name), text().validation, byModel(metrics.validation, name))),
-      ...MODELS.map(name => line(model(name), text().test, byModel(metrics.final_test.models, name))),
+      ...MODELS.filter(name => byModel(metrics.final_test.models, name)).map(name => line(model(name), text().test, byModel(metrics.final_test.models, name))),
       line(text().noSkill, text().validation, metrics.no_skill),
     ].join("");
     find("#metrics-note").textContent = text().metricsNote({threshold: decimal(metrics.threshold, 2)});
@@ -155,11 +156,14 @@
     } catch (error) { find("#capacity-status").textContent = text().capacityError(error.message); }
   }
 
+  let controlsReady = false;
   function setupControls() {
     const slider = find("#threshold-slider");
     const stop = () => { clearInterval(state.timer); state.timer = null; };
     const moveTo = value => { slider.value = value; updateThreshold(); };
     slider.value = thresholdStops().balanced;
+    if (controlsReady) return;
+    controlsReady = true;
     slider.addEventListener("input", () => { stop(); updateThreshold(); });
     document.querySelectorAll("[data-stop]").forEach(button => button.addEventListener("click", () => { stop(); moveTo(thresholdStops()[button.dataset.stop]); }));
     find("#play-sweep").addEventListener("click", () => {
@@ -171,22 +175,36 @@
     find("#capacity-slider").addEventListener("input", updateCapacity);
   }
 
+  /* Shows either the panels or one message, never an empty section. */
   function showFailure() {
     const status = find("#uci-evidence-status");
-    status.classList.add("is-error");
-    status.textContent = text().unavailable(failure);
+    status.hidden = Boolean(evidence);
+    status.classList.toggle("is-error", Boolean(failure));
+    if (failure) status.textContent = text().unavailable(failure);
+    document.querySelectorAll("#uci-deep-dive .panel").forEach(panel => { panel.hidden = Boolean(failure); });
   }
 
   function render() {
     apply();
-    if (failure) showFailure();
+    showFailure();
     if (!evidence) return;
-    find("#uci-evidence-status").hidden = true;
     renderFindings();
     [renderMetrics, renderMethods, renderRoc, renderProbabilities, renderCalibration].forEach(draw => draw(evidence));
     CopModelLab.renderModelLab(evidence.lab);
     updateThreshold(); renderThresholdNote(); updateCapacity();
     CopUciCharts.resize();
+  }
+
+  /* A link straight to a panel scrolls before the panels above it are filled:
+     go to it again, unless the reader has already moved. */
+  let moved = false;
+  ["wheel", "touchmove", "keydown", "pointerdown"].forEach(type => window.addEventListener(type, () => { moved = true; }, {passive: true, once: true}));
+  function returnToLink() {
+    const target = window.location.hash.length > 1 ? document.getElementById(decodeURIComponent(window.location.hash.slice(1))) : null;
+    if (!target?.closest("#uci-deep-dive")) return;
+    const scroll = () => { if (!moved) target.scrollIntoView({block: "start", behavior: "instant"}); };
+    requestAnimationFrame(scroll);
+    window.setTimeout(scroll, 500); // The charts settle their size by then.
   }
 
   function load() {
@@ -197,13 +215,15 @@
         const loaded = Object.fromEntries(Object.keys(paths).map((name, index) => [name, values[index]]));
         state.sweeps = {logistic_regression: loaded.logistic, lightgbm: loaded.lightgbm};
         evidence = loaded;
+        failure = "";
         setupControls();
         render();
+        returnToLink();
       })
       .catch(error => {
+        evidence = null;
         failure = error.message;
         showFailure();
-        document.querySelectorAll("#uci-deep-dive .panel").forEach(panel => { panel.hidden = true; });
         console.error("Could not load the UCI reference", error);
       })
       .finally(() => { request = null; });

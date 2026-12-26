@@ -139,8 +139,8 @@ def test_health_and_static_frontend() -> None:
     assert "assets/core/chart-lifecycle.js?v=core-5" in frontend.text
     assert "assets/home/chart-lifecycle.js?v=home-3" in frontend.text
     assert "assets/uci/chart-lifecycle.js?v=uci-3" in frontend.text
-    assert "assets/core/presentation.js?v=core-6" in frontend.text
-    assert "assets/core/runtime.js?v=core-3" in frontend.text
+    assert "assets/core/presentation.js?v=core-7" in frontend.text
+    assert "assets/core/runtime.js?v=core-4" in frontend.text
     assert "assets/shared/model-lab.js?v=shared-6" in frontend.text
     assert "assets/uci/controller.js?v=uci-8" in frontend.text
     assert "assets/home/overview.js?v=home-2" in frontend.text
@@ -1142,6 +1142,8 @@ def test_uci_metrics_include_test_reference_and_model_gap() -> None:
     final_test = metrics["final_test"]
     assert final_test["test_status"] == "consumed"
     assert "opened more than once" in final_test["note"]
+    page = request("GET", "/?dataset=uci").text
+    assert "tests used once" not in page
     models = {"lightgbm", "logistic_regression"}
     assert {row["model"] for row in final_test["models"]} == models
     lightgbm = next(row for row in final_test["models"] if row["model"] == "lightgbm")
@@ -1155,7 +1157,7 @@ def test_uci_metrics_include_test_reference_and_model_gap() -> None:
     scores = {row["model"]: row["average_precision"] for row in metrics["validation"]}
     expected = scores["lightgbm"] - scores["logistic_regression"]
     assert abs(gap["delta"] - expected) < 1e-9
-    # "The two models are almost tied" is only true while the range includes zero.
+    # "Only slightly ahead" needs a small lead and a range that includes zero.
     assert gap["delta_ci_95"][0] < 0 < gap["delta_ci_95"][1]
 
 
@@ -1198,7 +1200,7 @@ def test_uci_deep_dive_copy_is_complete_in_spanish() -> None:
     assert len(keys) > 40
     missing = {key for key in keys if not re.search(rf"\b{key}: ", spanish)}
     assert missing == set()
-    # Figures are calculated in the browser, never written in the copy.
+    # Results are calculated in the browser, never written in the copy.
     script = request("GET", "/assets/uci/deep-dive.js?v=uci-1").text
     for figure in ("0.784", "0.787", "69.1", "69.8", "55.0%", "0.172"):
         assert figure not in copy and figure not in script

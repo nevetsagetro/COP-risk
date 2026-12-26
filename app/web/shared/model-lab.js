@@ -5,9 +5,10 @@ const plotConfig = {displayModeBar:false, scrollZoom:false, responsive:true};
 const {text, model, decimal, share, separators} = CopUciDeepDiveCopy;
 const trialLabel = (name, candidate) => `${model(name)} · ${text().trial} ${Number(candidate.trial_id.split("-trial-")[1])}`;
 const settings = parameters => parameterText(parameters).replaceAll("=null", "=none");
+const byRank = models => Object.entries(models).flatMap(([name, payload]) => [...payload.candidates].sort((a, b) => a.rank - b.rank).map(candidate => ({name, candidate})));
 function renderModelLab(data) {
   document.querySelector("#model-lab-results").hidden = false;
-  const candidates = Object.entries(data.models).flatMap(([name, payload]) => payload.candidates.map(candidate => ({name, candidate})));
+  const candidates = byRank(data.models);
   document.querySelector("#model-lab-selected tbody").innerHTML = candidates.filter(({candidate}) => candidate.selected).map(({name, candidate}) => {
     const {validation_at_0_5: fixed, validation_at_selected_threshold: chosen} = data.models[name].selected;
     return `<tr><td><b>${model(name)}</b></td><td>${settings(candidate.parameters)}</td><td>${share(candidate.cross_validation.average_precision)}</td><td>${share(fixed.f1)}</td><td>${share(chosen.f1)} (${decimal(chosen.threshold, 2)})</td></tr>`;
@@ -19,7 +20,7 @@ function renderModelLab(data) {
   renderTrialComparisonChart(data.models);
 }
 function renderTrialComparisonChart(models) {
-  const chartRows = Object.entries(models).flatMap(([name, payload]) => payload.candidates.map(candidate => ({name, candidate})));
+  const chartRows = byRank(models);
   const apValues = chartRows.map(({candidate}) => candidate.cross_validation.average_precision);
   const bestAp = Math.max(...apValues);
   const minimumAp = Math.min(...apValues);
