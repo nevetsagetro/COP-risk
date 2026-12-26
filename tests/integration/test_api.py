@@ -144,14 +144,14 @@ def test_health_and_static_frontend() -> None:
     assert "assets/core/presentation.js?v=core-6" in frontend.text
     assert "assets/core/runtime.js?v=core-3" in frontend.text
     assert "assets/shared/model-lab.js?v=shared-5" in frontend.text
-    assert "assets/uci/controller.js?v=uci-5" in frontend.text
+    assert "assets/uci/controller.js?v=uci-6" in frontend.text
     assert "assets/home/overview.js?v=home-2" in frontend.text
     assert "assets/home/eda.js?v=home-4" in frontend.text
     assert "assets/home/academic.js?v=home-26" in frontend.text
     assert "How to read the trade-off" in frontend.text
     assert 'id="home-policy-feasibility"' in frontend.text
-    assert "assets/home/controller.js?v=home-7" in frontend.text
-    assert 'href="assets/styles.css?v=design-system-11"' in frontend.text
+    assert "assets/home/controller.js?v=home-8" in frontend.text
+    assert 'href="assets/styles.css?v=design-system-12"' in frontend.text
     assert 'class="model-contract-flow"' in frontend.text
     assert "TARGET probability" in frontend.text
     assert 'id="roc-chart" class="chart uci-chart chart-wide"' in frontend.text
@@ -162,7 +162,7 @@ def test_health_and_static_frontend() -> None:
     assert 'id="tab-uci" class="dataset-tab-panel"' in frontend.text
     assert 'id="home-iteration-result"' in frontend.text
     assert 'class="lab-conclusion iteration-results"' in frontend.text
-    assert "assets/language.js?v=toggle-12" in frontend.text
+    assert "assets/language.js?v=toggle-13" in frontend.text
     app_script = request("GET", "/assets/app.js?v=model-lab-5")
     assert app_script.status_code == 200
     plotly_layout = request("GET", "/assets/core/plotly-layout.js?v=core-7")
@@ -193,7 +193,7 @@ def test_health_and_static_frontend() -> None:
     assert model_lab.status_code == 200
     assert "CopModelLab" in model_lab.text
     assert 'querySelector("#journey-decision")' not in model_lab.text
-    uci_controller = request("GET", "/assets/uci/controller.js?v=uci-2")
+    uci_controller = request("GET", "/assets/uci/controller.js?v=uci-6")
     assert uci_controller.status_code == 200
     assert "CopUci" in uci_controller.text
     for path, marker in (
@@ -277,7 +277,7 @@ def test_health_and_static_frontend() -> None:
         in home_academic.text
     )
     assert "assets/app.js?v=frontend-modular-5" in frontend.text
-    assert 'href="assets/styles.css?v=design-system-11"' in frontend.text
+    assert 'href="assets/styles.css?v=design-system-12"' in frontend.text
     assert "data-home-view-jump" in home_eda.text
     assert "Seven questions, one visual journey" not in frontend.text
     language_script = request("GET", "/assets/language.js?v=toggle-3")
@@ -645,17 +645,17 @@ def test_recruiter_hero_and_improvement_journey_are_served() -> None:
     assert 'data-kpi="lift"' in frontend.text
     assert 'href="https://github.com/nevetsagetro/COP-risk"' in frontend.text
     assert 'id="home-journey"' in frontend.text
-    assert "assets/home/journey.js?v=home-3" in frontend.text
+    assert "assets/home/journey.js?v=home-4" in frontend.text
     assert frontend.text.index("assets/home/journey.js") < frontend.text.index(
         "assets/home/controller.js"
     )
 
-    journey = request("GET", "/assets/home/journey.js?v=home-3")
+    journey = request("GET", "/assets/home/journey.js?v=home-4")
     assert journey.status_code == 200
     assert "CopHomeJourney" in journey.text
     assert "fetch(" not in journey.text
 
-    controller = request("GET", "/assets/home/controller.js?v=home-7")
+    controller = request("GET", "/assets/home/controller.js?v=home-8")
     assert "CopHomeJourney.render(academic)" in controller.text
 
 
@@ -680,12 +680,12 @@ def test_home_page_leads_with_journey_and_collapses_the_deep_dive() -> None:
     assert 'class="quick-start' not in page
     assert 'class="story-grid"' not in page
 
-    controller = request("GET", "/assets/home/controller.js?v=home-7").text
+    controller = request("GET", "/assets/home/controller.js?v=home-8").text
     assert "function setupDeepDive()" in controller
     assert "CopHomeDemo.useCurrentPolicy(academic)" in controller
-    demo_script = request("GET", "/assets/home/demo.js?v=home-6").text
+    demo_script = request("GET", "/assets/home/demo.js?v=home-7").text
     assert "v6_tuning_improvement?.decision_quality?.models" in demo_script
-    language = request("GET", "/assets/language.js?v=toggle-12").text
+    language = request("GET", "/assets/language.js?v=toggle-13").text
     assert "closed by default" not in language
 
 
@@ -700,15 +700,15 @@ def test_site_header_links_every_story_section() -> None:
     assert page.index('class="skip-link"') < page.index('<header class="site-header">')
     assert '<main id="main-content"' in page
 
-    controller = request("GET", "/assets/home/controller.js?v=home-7").text
+    controller = request("GET", "/assets/home/controller.js?v=home-8").text
     assert "function revealTarget(target)" in controller
     assert "function setupSiteNav()" in controller
-    language = request("GET", "/assets/language.js?v=toggle-12").text
+    language = request("GET", "/assets/language.js?v=toggle-13").text
     assert '"Rendimiento del modelo"' in language
 
 
 def test_stylesheet_uses_design_tokens() -> None:
-    css = request("GET", "/assets/styles.css?v=design-system-11").text
+    css = request("GET", "/assets/styles.css?v=design-system-12").text
     root, rules = css.split("\n}\n", 1)
     for token in (
         "--color-primary:",
@@ -732,7 +732,7 @@ def test_stylesheet_uses_design_tokens() -> None:
     assert min(sizes) >= 0.75
 
 
-def test_hero_has_animation_kpis_and_dataset_aware_impact_panel() -> None:
+def test_hero_has_animation_kpis_and_impact_panel() -> None:
     page = request("GET", "/").text
     start = page.index('<section class="hero" id="overview"')
     hero = page[start : page.index("</section>", start)]
@@ -747,17 +747,17 @@ def test_hero_has_animation_kpis_and_dataset_aware_impact_panel() -> None:
     for asset in (
         "shared/icons.js?v=icons-3",
         "shared/components.js?v=shared-2",
-        "shared/review-impact.js?v=shared-3",
+        "shared/review-impact.js?v=shared-4",
         "shared/risk-distribution.js?v=shared-3",
-        "home/demo.js?v=home-6",
+        "home/demo.js?v=home-7",
     ):
         assert f"assets/{asset}" in page
         assert request("GET", f"/assets/{asset}").status_code == 200
 
-    impact = request("GET", "/assets/shared/review-impact.js?v=shared-3").text
-    assert "cop-dataset-change" in impact
-    assert "/api/policy-capacity?capacity=0.10" in impact
-    uci = request("GET", "/assets/uci/controller.js?v=uci-5").text
+    impact = request("GET", "/assets/shared/review-impact.js?v=shared-4").text
+    # The panel belongs to Home Credit; UCI reads its own figures.
+    assert "CopRuntime.api" not in impact
+    uci = request("GET", "/assets/uci/controller.js?v=uci-6").text
     assert 'new CustomEvent("cop-dataset-change"' in uci
 
 
@@ -805,7 +805,7 @@ def test_guided_demo_has_four_steps_and_keeps_evidence_controls() -> None:
     assert 'data-demo-text="limitsBody"' in demo
     for target in ("models", "validation", "conclusion"):
         assert f'href="#home-chapter-{target}"' in demo
-    script = request("GET", "/assets/home/demo.js?v=home-6").text
+    script = request("GET", "/assets/home/demo.js?v=home-7").text
     assert "¿Dónde debería mirar primero un equipo de revisión?" in script
     assert "fetch(" not in script
 
@@ -882,7 +882,7 @@ def test_demo_intro_has_a_live_current_scenario_panel() -> None:
     ):
         assert f'id="home-demo-scenario-{element}"' in grid
     assert 'data-icon="layers"' in grid
-    script = request("GET", "/assets/home/demo.js?v=home-6").text
+    script = request("GET", "/assets/home/demo.js?v=home-7").text
     # Values come from the cached capacity row, never from literals.
     assert "renderScenarioPanel(row, model, capacityPercent)" in script
     assert "row.reviewed_rows" in script and "Escenario actual" in script
@@ -891,7 +891,7 @@ def test_demo_intro_has_a_live_current_scenario_panel() -> None:
         "row.defaults_found" in script and "renderModelComparison(row, model)" in script
     )
     assert 'id="home-demo-model-spread"' in page
-    css = request("GET", "/assets/styles.css?v=design-system-11").text
+    css = request("GET", "/assets/styles.css?v=design-system-12").text
     assert "transition:transform 400ms ease" in css
 
 
@@ -916,7 +916,7 @@ def test_demo_scenario_uses_buttons_and_a_grid_of_saved_combinations() -> None:
     assert '<div class="choice-group" id="home-demo-model">' in step
     assert '<div class="choice-group" id="home-demo-capacity">' in step
     assert 'id="home-demo-grid"' in step and "<fieldset" in step
-    script = request("GET", "/assets/home/demo.js?v=home-6").text
+    script = request("GET", "/assets/home/demo.js?v=home-7").text
     assert 'type="radio"' in script and "aria-pressed" in script
     assert "defaults_found" in script and "is-best" in script
 
@@ -930,7 +930,7 @@ def test_demo_explains_the_target_and_where_it_concentrates() -> None:
     assert (
         'id="home-demo-queue-finding"' in step and 'id="home-demo-target-share"' in step
     )
-    script = request("GET", "/assets/home/demo.js?v=home-6").text
+    script = request("GET", "/assets/home/demo.js?v=home-7").text
     # Band rates are derived from the saved cumulative capacity rows only.
     assert "function concentration(model)" in script and "total_defaults" in script
     assert "Qué busca el modelo" in script
@@ -941,7 +941,7 @@ def test_hero_animation_reveals_outcomes_from_cached_rates() -> None:
     assert "setOutcomes({precision, prevalence}" in script
     assert "Math.round(Number(precision) * SELECTED)" in script
     assert "later had payment difficulties" in script
-    impact = request("GET", "/assets/shared/review-impact.js?v=shared-3").text
+    impact = request("GET", "/assets/shared/review-impact.js?v=shared-4").text
     assert "copRiskDistribution?.setOutcomes" in impact
 
 
@@ -951,5 +951,127 @@ def test_footer_credits_the_author() -> None:
     assert 'class="footer-credit"' in footer
     assert 'href="https://github.com/nevetsagetro"' in footer
     assert "NevetsAgetro" in footer
-    language = request("GET", "/assets/language.js?v=toggle-12").text
+    language = request("GET", "/assets/language.js?v=toggle-13").text
     assert 'footerCredit: "Hecho con"' in language
+
+
+def test_uci_has_its_own_top_section() -> None:
+    home_hero = 'id="overview" aria-labelledby="overview-title"'
+    uci_hero = 'id="uci-overview" aria-labelledby="uci-overview-title"'
+    home = request("GET", "/").text
+    assert f"{home_hero}>" in home and f"{uci_hero} hidden>" in home
+    page = request("GET", "/?dataset=uci").text
+    assert f"{home_hero} hidden>" in page and f"{uci_hero}>" in page
+
+    start = page.index('id="uci-overview"')
+    hero = page[start : page.index("</section>", start)]
+    assert "Not approved for real credit decisions." in hero
+    assert "Home Credit" not in hero
+    for key in ("rows", "missed", "lift"):
+        assert f'data-uci-kpi="{key}">—<' in hero
+
+    overview = request("GET", "/assets/uci/overview.js?v=uci-1").text
+    assert "/api/policy-capacity?capacity=0.10" in overview
+    assert "text.unavailable" in overview
+    language = request("GET", "/assets/language.js?v=toggle-13").text
+    assert "¿Qué clientes podrían no pagar su tarjeta el mes que viene?" in language
+
+
+def test_uci_technical_panels_are_in_a_collapsed_deep_dive() -> None:
+    page = request("GET", "/?dataset=uci").text
+    start = page.index('<details class="home-deep-dive" id="uci-deep-dive">')
+    deep_dive = page[start : page.index("</details>", start)]
+    for panel in (
+        "metrics",
+        "model-lab",
+        "roc",
+        "probability",
+        "calibration",
+        "threshold",
+        "capacity",
+    ):
+        assert f'id="{panel}-panel"' in deep_dive
+
+
+def test_uci_header_links_and_threshold_buttons() -> None:
+    controller = request("GET", "/assets/uci/controller.js?v=uci-6").text
+    for anchor in ("#uci-overview", "#metrics-panel", "#uci-deep-dive"):
+        assert f'"{anchor}"' in controller
+    # Named positions: "more selective" must still raise a useful number of alerts.
+    assert "low: 0.1, balanced: Number(" in controller and "high: 0.5}" in controller
+    points = request("GET", "/api/threshold-sweep?model=lightgbm").json()["points"]
+    selective = next(row for row in points if row["threshold"] == 0.5)
+    assert selective["true_positives"] > 300
+
+
+def _per_hundred(row: dict[str, Any]) -> list[int]:
+    """Largest remainder rounding, as in uci/alert-line.js."""
+    keys = ("true_positives", "false_positives", "false_negatives", "true_negatives")
+    total = sum(row[key] for key in keys)
+    exact = [row[key] / total * 100 for key in keys]
+    counts = [int(value) for value in exact]
+    order = sorted(range(4), key=lambda index: counts[index] - exact[index])
+    for index in order[: 100 - sum(counts)]:
+        counts[index] += 1
+    return counts
+
+
+def test_uci_alert_line_counts_come_from_the_cached_sweep() -> None:
+    sweep = request("GET", "/api/threshold-sweep?model=lightgbm").json()
+    rows = {row["threshold"]: row for row in sweep["points"]}
+    selective = _per_hundred(rows[0.5])
+    balanced = _per_hundred(sweep["best_f1"])
+    catch_more = _per_hundred(rows[0.1])
+    # identified, false alarms, missed, correctly left unflagged
+    assert catch_more == [20, 48, 2, 30]
+    assert balanced == [13, 13, 9, 65]
+    assert selective == [8, 4, 14, 74]
+    # The scenarios nest, so every dot can keep one fixed position.
+    for smaller, larger in ((selective, balanced), (balanced, catch_more)):
+        assert smaller[0] <= larger[0] and smaller[1] <= larger[1]
+        assert smaller[0] + smaller[2] == larger[0] + larger[2] == 22
+
+
+def test_uci_alert_line_component_is_served_in_plain_language() -> None:
+    page = request("GET", "/?dataset=uci").text
+    decision = page.index('id="uci-decision"')
+    assert decision < page.index('id="uci-deep-dive"')
+    assert "Why there's no perfect setting" in page
+    assert "assets/uci/alert-line.js?v=uci-1" in page
+
+    script = request("GET", "/assets/uci/alert-line.js?v=uci-1").text
+    assert "/api/threshold-sweep?model=lightgbm" in script
+    assert "Math.random" not in script
+    copy = script[script.index("const copy = {") : script.index("// ---------- Counts")]
+    for text in ("Catch more", "Be selective", "Detectar más", "Ser selectivo"):
+        assert text in copy
+    # Technical terms stay in the deep dive.
+    for term in ("threshold", "precision", "recall", "umbral"):
+        assert term not in copy.lower()
+
+
+def test_uci_alert_line_story_is_motion_aware() -> None:
+    script = request("GET", "/assets/uci/alert-line.js?v=uci-1").text
+    start = script.index("const DEMONSTRATION = [")
+    steps = script[start : script.index("];", start)]
+    order = re.findall(r'stage: "(\w+)"(?:, scenario: "(\w+)")?', steps)
+    assert order == [
+        ("dots", ""),
+        ("outlined", ""),
+        ("classify", "balanced"),
+        ("scenario", "balanced"),
+        ("scenario", "catch"),
+        ("scenario", "selective"),
+        ("scenario", "balanced"),
+    ]
+    for feature in (
+        "prefers-reduced-motion",
+        "IntersectionObserver",
+        "visibilitychange",
+        "endDemonstration()",
+    ):
+        assert feature in script
+    for text in ("additional false alarms.", "falsas alarmas adicionales."):
+        assert text in script
+    css = request("GET", "/assets/styles.css?v=design-system-12").text
+    assert ".al-delta, .is-shifting .al-dots .is-changing { animation:none; }" in css

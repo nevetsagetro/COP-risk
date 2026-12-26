@@ -71,17 +71,38 @@ async function loadUciReference() {
     url.searchParams.set("dataset", target === "tab-uci" ? "uci" : "home");
     window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
   }
+  /* Each dataset has its own top section and header links. */
+  const headerLinks = {
+    "tab-home": {overview: "#overview", performance: "#home-journey", demo: "#home-demo", methodology: "#home-deep-dive"},
+    "tab-uci": {overview: "#uci-overview", performance: "#metrics-panel", demo: "#uci-decision", methodology: "#uci-deep-dive"},
+  };
+  function showTopSection(target) {
+    document.querySelector("#overview").hidden = target === "tab-uci";
+    document.querySelector("#uci-overview").hidden = target !== "tab-uci";
+    const links = headerLinks[target];
+    document.querySelectorAll("[data-site-nav]").forEach(link => link.setAttribute("href", links[link.dataset.siteNav]));
+    document.querySelector(".wordmark")?.setAttribute("href", links.overview);
+  }
+  function setupDeepDive() {
+    const deepDive = document.querySelector("#uci-deep-dive");
+    deepDive?.addEventListener("toggle", () => { if (deepDive.open) resizeUciCharts(); });
+  }
   function activateDataset(button, persist = true) {
+    const tabTop = button.getBoundingClientRect().top;
     const tabs = document.querySelectorAll(".dataset-tab");
     const target = button.dataset.tab || button.getAttribute("aria-controls");
     tabs.forEach(item => { const active = item === button; item.classList.toggle("is-active", active); item.setAttribute("aria-selected", String(active)); });
     document.querySelectorAll(".dataset-tab-panel").forEach(panel => { panel.hidden = panel.id !== target; });
+    showTopSection(target);
+    // The top sections differ in height: keep the tabs where the reader clicked.
+    if (persist) window.scrollBy({top: button.getBoundingClientRect().top - tabTop, behavior: "instant"});
     if (persist) persistDataset(target);
     document.dispatchEvent(new CustomEvent("cop-dataset-change", {detail: target}));
     if (target === "tab-uci") { loadUciReference(); resizeUciCharts(); }
     if (target === "tab-home") { CopHomeCharts.observe(); CopHomeCharts.resize(); }
   }
   function setupDatasetTabs() {
+    setupDeepDive();
     const tabs = document.querySelectorAll(".dataset-tab");
     tabs.forEach(button => button.addEventListener("click", () => activateDataset(button)));
     const requestedDataset = new URLSearchParams(window.location.search).get("dataset");
@@ -89,12 +110,16 @@ async function loadUciReference() {
     const initialButton = document.querySelector(`[aria-controls="${initialTarget}"]`);
     if (initialButton) activateDataset(initialButton, false);
   }
-  function sceneFor(row) { const threshold=Number(row.threshold); if(threshold<=.3) return ["Capture more cases","We lower the line: we find more risk cases, but accept more false alarms."]; if(threshold>=.7) return ["Be more selective","We raise the line: alerts become more precise, but we may leave risk cases out."]; return ["Seek balance","We choose a middle point. F1 summarizes the trade-off between coverage and alert accuracy."]; }
+  /* The three named positions of the alert line. Any other slider value belongs
+     to the nearest one, so the highlighted button always matches the scene. */
+  const thresholdStops = () => ({low: 0.1, balanced: Number(state.sweeps.lightgbm.best_f1.threshold), high: 0.5});
+  function stopFor(threshold) { return Object.entries(thresholdStops()).reduce((best, stop) => Math.abs(stop[1] - threshold) < Math.abs(best[1] - threshold) ? stop : best)[0]; }
+  function sceneFor(row) { const stop=stopFor(Number(row.threshold)); if(stop==="low") return ["Capture more cases","We lower the line: we find more risk cases, but accept more false alarms."]; if(stop==="high") return ["Be more selective","We raise the line: alerts become more precise, but we may leave risk cases out."]; return ["Seek balance","We choose a middle point. F1 summarizes the trade-off between coverage and alert accuracy."]; }
 function selectedRow(model) { const value=Number(document.querySelector("#threshold-slider").value); return state.sweeps[model].points.reduce((best,row)=>Math.abs(Number(row.threshold)-value)<Math.abs(Number(best.threshold)-value)?row:best); }
 function renderThresholdChart(model,row) { const selected=state.sweeps[model].points; const lines=["precision","recall","f1"].map(metric=>({x:selected.map(r=>r.threshold),y:selected.map(r=>r[metric]),mode:"lines+markers",name:metric==="precision"?"Precision · alert accuracy":metric==="recall"?"Recall · coverage":"F1 · balance",line:{color:chartColors[metric]},marker:{color:chartColors[metric],size:6},hovertemplate:"Threshold: %{x:.2f}<br>Value: %{y:.1%}<extra></extra>"})); Plotly.react(`threshold-chart-${model}`,lines,{height:330,margin:{l:65,r:18,t:12,b:98},legend:{orientation:"h",x:.5,y:-.3,xanchor:"center",yanchor:"top"},xaxis:{title:"Threshold",range:[.1,.9]},yaxis:{title:"Proportion",range:[0,1],tickformat:".0%"},shapes:[{type:"line",x0:row.threshold,x1:row.threshold,y0:0,y1:1,yref:"paper",line:{dash:"dash",color:chartColors.warning}}],annotations:[{x:row.threshold,y:1.05,xref:"x",yref:"paper",text:`Now ${Number(row.threshold).toFixed(2)}`,showarrow:false}]},plotConfig); }
-function updateThreshold() { if(!state.sweeps.lightgbm || !state.sweeps.logistic_regression) return; const reference=selectedRow("lightgbm"); const [title,copy]=sceneFor(reference); const threshold=Number(reference.threshold); document.querySelector("#threshold-value").value=threshold.toFixed(2); document.querySelector("#threshold-value").textContent=threshold.toFixed(2); document.querySelector("#threshold-meaning").textContent=`A threshold of ${threshold.toFixed(2)} means: estimated probability ≥ ${(threshold*100).toFixed(0)}% → academic alert. It is not a certainty.`; document.querySelector("#scene-title").textContent=title; document.querySelector("#scene-copy").textContent=copy; document.querySelectorAll(".stop-buttons button").forEach(button=>button.classList.remove("active")); const stop=threshold<=.3?"low":threshold>=.7?"high":"balanced"; document.querySelector(`[data-stop="${stop}"]`).classList.add("active"); document.querySelector("#threshold-model-cards").innerHTML=Object.entries(state.sweeps).map(([model])=>{const row=selectedRow(model);const label=model==="lightgbm"?"LightGBM":"Logistic Regression";return `<article class="model-card"><h3>${label}</h3><div><span>Recall · coverage</span><b>${fmt(row.recall)}</b></div><div><span>Precision · alert accuracy</span><b>${fmt(row.precision)}</b></div><div><span>F1 · balance</span><b>${fmt(row.f1)}</b></div></article>`;}).join(""); Object.entries(state.sweeps).forEach(([model])=>renderThresholdChart(model,selectedRow(model))); }
-async function loadSweeps() { const [logistic,lightgbm]=await Promise.all([api("/api/threshold-sweep?model=logistic_regression"),api("/api/threshold-sweep?model=lightgbm")]); state.sweeps={logistic_regression:logistic,lightgbm}; updateThreshold(); }
-function setupThreshold() { document.querySelector("#threshold-slider").addEventListener("input",updateThreshold); document.querySelectorAll("[data-stop]").forEach(button=>button.addEventListener("click",()=>{const target=button.dataset.stop==="low"?0.1:button.dataset.stop==="high"?0.9:Number(state.sweeps.lightgbm.best_f1.threshold); document.querySelector("#threshold-slider").value=target; updateThreshold();})); document.querySelector("#play-sweep").addEventListener("click",()=>{if(state.timer) clearInterval(state.timer); let index=0; const points=state.sweeps.lightgbm.points; state.timer=setInterval(()=>{document.querySelector("#threshold-slider").value=points[index].threshold; updateThreshold(); index+=1; if(index>=points.length){clearInterval(state.timer);state.timer=null;}},350);}); loadSweeps(); }
+function updateThreshold() { if(!state.sweeps.lightgbm || !state.sweeps.logistic_regression) return; const reference=selectedRow("lightgbm"); const [title,copy]=sceneFor(reference); const threshold=Number(reference.threshold); document.querySelector("#threshold-value").value=threshold.toFixed(2); document.querySelector("#threshold-value").textContent=threshold.toFixed(2); document.querySelector("#threshold-meaning").textContent=`A threshold of ${threshold.toFixed(2)} means: estimated probability ≥ ${(threshold*100).toFixed(0)}% → academic alert. It is not a certainty.`; document.querySelector("#scene-title").textContent=title; document.querySelector("#scene-copy").textContent=copy; document.querySelectorAll(".stop-buttons button").forEach(button=>button.classList.remove("active")); const stop=stopFor(threshold); document.querySelector(`[data-stop="${stop}"]`).classList.add("active"); document.querySelector("#threshold-model-cards").innerHTML=Object.entries(state.sweeps).map(([model])=>{const row=selectedRow(model);const label=model==="lightgbm"?"LightGBM":"Logistic Regression";return `<article class="model-card"><h3>${label}</h3><div><span>Recall · coverage</span><b>${fmt(row.recall)}</b></div><div><span>Precision · alert accuracy</span><b>${fmt(row.precision)}</b></div><div><span>F1 · balance</span><b>${fmt(row.f1)}</b></div></article>`;}).join(""); Object.entries(state.sweeps).forEach(([model])=>renderThresholdChart(model,selectedRow(model))); }
+async function loadSweeps() { const [logistic,lightgbm]=await Promise.all([api("/api/threshold-sweep?model=logistic_regression"),api("/api/threshold-sweep?model=lightgbm")]); state.sweeps={logistic_regression:logistic,lightgbm}; document.querySelector("#threshold-slider").value=thresholdStops().balanced; updateThreshold(); }
+function setupThreshold() { document.querySelector("#threshold-slider").addEventListener("input",updateThreshold); document.querySelectorAll("[data-stop]").forEach(button=>button.addEventListener("click",()=>{document.querySelector("#threshold-slider").value=thresholdStops()[button.dataset.stop]; updateThreshold();})); document.querySelector("#play-sweep").addEventListener("click",()=>{if(state.timer) clearInterval(state.timer); let index=0; const points=state.sweeps.lightgbm.points; state.timer=setInterval(()=>{document.querySelector("#threshold-slider").value=points[index].threshold; updateThreshold(); index+=1; if(index>=points.length){clearInterval(state.timer);state.timer=null;}},350);}); loadSweeps(); }
 function renderCapacity(data) { document.querySelector("#capacity-value").textContent=`${Math.round(Number(data.capacity)*100)}%`; document.querySelector("#capacity-summary").innerHTML=data.models.map(row=>`<article class="model-card"><h3>${modelLabel(row.model)}</h3><div><span>Cases reviewed</span><b>${row.reviewed_rows}</b></div><div><span>Precision@capacity · alert accuracy</span><b>${fmt(row.precision_at_capacity)}</b></div><div><span>Recall@capacity · coverage</span><b>${fmt(row.recall_at_capacity)}</b></div><div><span>Lift vs prevalence</span><b>${Number(row.lift).toFixed(2)}×</b></div></article>`).join(""); document.querySelector("#capacity-status").textContent=`Validation ranking at ${Math.round(Number(data.capacity)*100)}% review capacity · the final test is not used here.`; }
 async function updateCapacity() { const capacity=Number(document.querySelector("#capacity-slider").value); try { renderCapacity(await api(`/api/policy-capacity?capacity=${capacity.toFixed(2)}`)); } catch(error) { document.querySelector("#capacity-status").textContent=`Could not update policy: ${error.message}`; } }
 function setupCapacity() { document.querySelector("#capacity-slider").addEventListener("input",updateCapacity); updateCapacity(); }

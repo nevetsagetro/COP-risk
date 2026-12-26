@@ -86,8 +86,8 @@
       if (caption) caption.textContent = label;
     };
     const setText = (selector, value) => { const element = document.querySelector(selector); if (element) element.textContent = value; };
-    setText(".hero > .eyebrow", text.heroEyebrow);
-    setText(".hero h1", text.heroTitle);
+    setText("#overview .eyebrow", text.heroEyebrow);
+    setText("#overview-title", text.heroTitle);
     // Only the text spans change, so the CTA icons stay in place.
     setText('.hero-actions [data-cta-text="story"]', text.ctaStory);
     setText('.hero-actions [data-cta-text="demo"]', text.ctaDemo);

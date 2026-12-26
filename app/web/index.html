@@ -8,7 +8,7 @@
     <meta name="theme-color" content="#0f172a" />
     <link rel="icon" href="assets/favicon.svg?v=brand-2" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=brand-2" />
-    <link rel="stylesheet" href="assets/styles.css?v=design-system-11" />
+    <link rel="stylesheet" href="assets/styles.css?v=design-system-12" />
     <script src="assets/plotly.min.js?v=english-1"></script>
     <script src="assets/core/runtime.js?v=core-3"></script>
     <script src="assets/core/presentation.js?v=core-6"></script>
@@ -17,18 +17,20 @@
     <script src="assets/home/chart-lifecycle.js?v=home-3"></script>
     <script src="assets/uci/chart-lifecycle.js?v=uci-3"></script>
     <script src="assets/shared/model-lab.js?v=shared-5"></script>
-    <script src="assets/uci/controller.js?v=uci-5"></script>
+    <script src="assets/uci/controller.js?v=uci-6"></script>
+    <script src="assets/uci/overview.js?v=uci-1"></script>
+    <script src="assets/uci/alert-line.js?v=uci-1"></script>
     <script src="assets/shared/icons.js?v=icons-3"></script>
     <script src="assets/shared/components.js?v=shared-2"></script>
-    <script src="assets/shared/review-impact.js?v=shared-3"></script>
+    <script src="assets/shared/review-impact.js?v=shared-4"></script>
     <script src="assets/shared/risk-distribution.js?v=shared-3"></script>
-    <script src="assets/home/demo.js?v=home-6"></script>
+    <script src="assets/home/demo.js?v=home-7"></script>
     <script src="assets/home/overview.js?v=home-26"></script>
     <script src="assets/home/eda.js?v=home-4"></script>
     <script src="assets/home/mechanics.js?v=home-16"></script>
     <script src="assets/home/academic.js?v=home-26"></script>
-    <script src="assets/home/journey.js?v=home-3"></script>
-    <script src="assets/home/controller.js?v=home-7"></script>
+    <script src="assets/home/journey.js?v=home-4"></script>
+    <script src="assets/home/controller.js?v=home-8"></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -81,6 +83,19 @@
         <p id="impact-context" class="impact-context">Home Credit</p>
         <div id="impact-body" aria-live="polite"><p class="impact-loading">Loading cached evidence…</p></div>
       </aside>
+    </section>
+
+    <section class="hero uci-hero" id="uci-overview" aria-labelledby="uci-overview-title" hidden>
+      <div class="eyebrow">Credit card clients · UCI public data</div>
+      <h1 id="uci-overview-title">Which card clients may miss next month’s payment?</h1>
+      <p class="hero-copy">A model looks at six months of bills and payments and estimates how likely each client is to miss the next one. People decide what to do with that information.</p>
+      <div class="warning"><span class="icon-slot" data-icon="shield-alert" data-icon-size="16"></span><span class="warning-text">Not approved for real credit decisions.</span></div>
+      <div class="hero-kpis">
+        <div><b data-uci-kpi="rows">—</b><span data-uci-kpi-label="rows">real, anonymized credit card clients (public UCI data)</span></div>
+        <div><b data-uci-kpi="missed">—</b><span data-uci-kpi-label="missed">clients missed the following month's payment</span></div>
+        <div><b data-uci-kpi="lift">—</b><span data-uci-kpi-label="lift">as many missed payments found as by picking clients at random (top 10% reviewed, validation)</span></div>
+      </div>
+      <p id="uci-hero-status" class="lab-status" role="status" hidden></p>
     </section>
 
     <main id="main-content" tabindex="-1">
@@ -346,7 +361,19 @@
 
       </div>
       <div id="tab-uci" class="dataset-tab-panel" role="tabpanel" aria-labelledby="tab-uci-button" hidden>
-
+      <section class="panel uci-decision" id="uci-decision" aria-labelledby="uci-decision-title">
+        <h2 id="uci-decision-title">How cautious would you be?</h2>
+        <p class="lead" id="uci-decision-intro"></p>
+        <p class="al-subtitle" id="uci-decision-subtitle">One dot represents one client.</p>
+        <div id="uci-alert-line" class="alert-line">Loading saved results…</div>
+        <aside class="uci-lesson" aria-labelledby="uci-lesson-title">
+          <h3 id="uci-lesson-title">Why there's no perfect setting</h3>
+          <p id="uci-lesson-text">Catching more missed payments also means flagging more people who would have paid on time. Choosing the right balance is a human decision.</p>
+        </aside>
+      </section>
+      <details class="home-deep-dive" id="uci-deep-dive">
+        <summary><span class="eyebrow">FOR ML REVIEWERS</span><b class="with-icon"><span class="icon-slot" data-icon="code-xml" data-icon-size="22"></span><span class="deep-dive-title">Technical deep dive</span></b><small>Metrics, model search, ROC curve, probabilities, calibration, alert thresholds and review capacity</small></summary>
+        <div class="home-deep-dive-content">
       <section class="panel" id="metrics-panel">
         <div class="section-heading"><div><div class="eyebrow">UCI REFERENCE BASELINE</div><h2>What question does each reference metric answer?</h2></div><span class="pill" id="run-id">Loading…</span></div>
         <p class="lead">These are not approval scores. They are different ways to describe model errors.</p>
@@ -417,7 +444,8 @@
         <div id="capacity-summary" class="model-cards"></div>
         <p class="technical-note">Precision@capacity answers “how many reviewed cases were observed defaults?” Recall@capacity answers “how many observed defaults did the review budget find?” Lift compares precision with the validation prevalence. This remains an academic validation policy.</p>
       </section>
-
+        </div>
+      </details>
       </div>
     </main>
     <footer>
@@ -426,6 +454,6 @@
       <p class="footer-credit"><span data-footer-credit>Built with</span> <span role="img" aria-label="love">💕</span> <span data-footer-by>by</span> <a href="https://github.com/nevetsagetro" rel="noopener">NevetsAgetro</a></p>
     </footer>
     <script src="assets/app.js?v=frontend-modular-5"></script>
-    <script src="assets/language.js?v=toggle-12"></script>
+    <script src="assets/language.js?v=toggle-13"></script>
   </body>
 </html>

@@ -539,7 +539,7 @@
     render();
     const candidate = finalTest?.candidate_model || "lightgbm";
     const tenPercent = (models[candidate] || []).find(row => Number(row.capacity) === .1);
-    if (tenPercent) CopReviewImpact.update("home", {row: tenPercent, model: candidate, source});
+    if (tenPercent) CopReviewImpact.update({row: tenPercent, model: candidate, source});
   }
 
   /* The final v6 validation evidence replaces the v0 baseline once the
