@@ -19,8 +19,10 @@
     "/api/home-credit/academic": "home-credit-academic.json", "/api/home-credit/eda": "home-credit-eda.json"
   };
   const staticCache = new Map();
+  // "no-cache" asks the server whether a saved copy is still current. Without it
+  // a browser can combine new code with evidence from before a deployment.
   const readStatic = async file => {
-    if (!staticCache.has(file)) staticCache.set(file, fetch(`data/${file}`).then(async response => { if (!response.ok) throw new Error(`Static evidence unavailable: ${file}`); return response.json(); }));
+    if (!staticCache.has(file)) staticCache.set(file, fetch(`data/${file}`, {cache: "no-cache"}).then(async response => { if (!response.ok) throw new Error(`Static evidence unavailable: ${file}`); return response.json(); }));
     return staticCache.get(file);
   };
   const nearestCapacity = (grid, capacity) => {

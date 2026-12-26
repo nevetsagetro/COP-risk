@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Fixed the public site for returning visitors just after an update: the
+  browser could combine new code with saved evidence from the previous version,
+  which made the UCI deep dive unavailable for up to ten minutes.
+
 - Reworked the UCI technical deep dive (EN/ES). It now opens with four
   findings: LightGBM is only slightly ahead, the result held on the test set,
   the alert line mattered more than this small tuning, and the probabilities are close to

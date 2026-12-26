@@ -140,7 +140,7 @@ def test_health_and_static_frontend() -> None:
     assert "assets/home/chart-lifecycle.js?v=home-3" in frontend.text
     assert "assets/uci/chart-lifecycle.js?v=uci-3" in frontend.text
     assert "assets/core/presentation.js?v=core-7" in frontend.text
-    assert "assets/core/runtime.js?v=core-4" in frontend.text
+    assert "assets/core/runtime.js?v=core-5" in frontend.text
     assert "assets/shared/model-lab.js?v=shared-6" in frontend.text
     assert "assets/uci/controller.js?v=uci-8" in frontend.text
     assert "assets/home/overview.js?v=home-2" in frontend.text
@@ -187,6 +187,8 @@ def test_health_and_static_frontend() -> None:
     runtime = request("GET", "/assets/core/runtime.js?v=core-2")
     assert runtime.status_code == 200
     assert "CopRuntime" in runtime.text
+    # Saved evidence is revalidated, so a deployment never mixes old and new.
+    assert 'fetch(`data/${file}`, {cache: "no-cache"})' in runtime.text
     model_lab = request("GET", "/assets/shared/model-lab.js?v=shared-6")
     assert model_lab.status_code == 200
     assert "CopModelLab" in model_lab.text
