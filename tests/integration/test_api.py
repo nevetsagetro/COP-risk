@@ -1048,3 +1048,30 @@ def test_uci_alert_line_component_is_served_in_plain_language() -> None:
     # Technical terms stay in the deep dive.
     for term in ("threshold", "precision", "recall", "umbral"):
         assert term not in copy.lower()
+
+
+def test_uci_alert_line_story_is_motion_aware() -> None:
+    script = request("GET", "/assets/uci/alert-line.js?v=uci-1").text
+    start = script.index("const DEMONSTRATION = [")
+    steps = script[start : script.index("];", start)]
+    order = re.findall(r'stage: "(\w+)"(?:, scenario: "(\w+)")?', steps)
+    assert order == [
+        ("dots", ""),
+        ("outlined", ""),
+        ("classify", "balanced"),
+        ("scenario", "balanced"),
+        ("scenario", "catch"),
+        ("scenario", "selective"),
+        ("scenario", "balanced"),
+    ]
+    for feature in (
+        "prefers-reduced-motion",
+        "IntersectionObserver",
+        "visibilitychange",
+        "endDemonstration()",
+    ):
+        assert feature in script
+    for text in ("additional false alarms.", "falsas alarmas adicionales."):
+        assert text in script
+    css = request("GET", "/assets/styles.css?v=design-system-12").text
+    assert ".al-delta, .is-shifting .al-dots .is-changing { animation:none; }" in css

@@ -78,7 +78,7 @@ illustrative.
 
 - 2026-12-26 — Wave 1, page structure: completado.
 - 2026-12-26 — Wave 2, decision component: completado.
-- Wave 3, story and motion: pendiente.
+- 2026-12-26 — Wave 3, story and motion: completado.
 - Wave 4, checks and delivery: pendiente.
 
 ## Hallazgos inesperados
