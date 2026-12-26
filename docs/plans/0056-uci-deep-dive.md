@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-- Estado: activo.
+- Estado: completado.
 - Fecha inicial: 2026-12-26.
 - Última actualización: 2026-12-26.
 - Responsable: `coordinator`.
@@ -75,8 +75,8 @@ opened more than once.
 
 ## Registro de progreso
 
-- Implementation: en curso.
-- Independent review and closure: pendiente.
+- 2026-12-26 — Implementation, tests and browser checks: completado.
+- 2026-12-26 — Independent review, fixes and closure: completado.
 
 ## Hallazgos inesperados
 
@@ -91,7 +91,13 @@ opened more than once.
 
 ## Resultados y retrospectiva
 
-Pending.
+- `ruff`, `mypy`, the full `pytest` suite (259 tests) and the export check
+  pass. The section went from about 7,860 to 5,090 px at 1280 px.
+- The independent review confirmed every published figure. Its two medium and
+  eight low findings are fixed: `docs/reviews/0056-uci-deep-dive-review.md`.
+- Remaining risks: no test runs the JavaScript; the seven second sweep has no
+  pause button, although moving the slider or choosing a preset stops it; and
+  Home Credit charts still miss their axis titles.
 
 ## Version-control allowlist
 
