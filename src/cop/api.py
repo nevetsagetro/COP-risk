@@ -324,6 +324,10 @@ async def asset(asset_name: str) -> Response:
             "application/javascript; charset=utf-8",
             WEB_DIRECTORY / "uci" / "overview.js",
         ),
+        "uci/alert-line.js": (
+            "application/javascript; charset=utf-8",
+            WEB_DIRECTORY / "uci" / "alert-line.js",
+        ),
         "home/overview.js": (
             "application/javascript; charset=utf-8",
             WEB_DIRECTORY / "home" / "overview.js",

@@ -77,7 +77,7 @@ illustrative.
 ## Registro de progreso
 
 - 2026-12-26 — Wave 1, page structure: completado.
-- Wave 2, decision component: pendiente.
+- 2026-12-26 — Wave 2, decision component: completado.
 - Wave 3, story and motion: pendiente.
 - Wave 4, checks and delivery: pendiente.
 

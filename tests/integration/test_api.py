@@ -1002,3 +1002,49 @@ def test_uci_header_links_and_threshold_buttons() -> None:
     points = request("GET", "/api/threshold-sweep?model=lightgbm").json()["points"]
     selective = next(row for row in points if row["threshold"] == 0.5)
     assert selective["true_positives"] > 300
+
+
+def _per_hundred(row: dict[str, Any]) -> list[int]:
+    """Largest remainder rounding, as in uci/alert-line.js."""
+    keys = ("true_positives", "false_positives", "false_negatives", "true_negatives")
+    total = sum(row[key] for key in keys)
+    exact = [row[key] / total * 100 for key in keys]
+    counts = [int(value) for value in exact]
+    order = sorted(range(4), key=lambda index: counts[index] - exact[index])
+    for index in order[: 100 - sum(counts)]:
+        counts[index] += 1
+    return counts
+
+
+def test_uci_alert_line_counts_come_from_the_cached_sweep() -> None:
+    sweep = request("GET", "/api/threshold-sweep?model=lightgbm").json()
+    rows = {row["threshold"]: row for row in sweep["points"]}
+    selective = _per_hundred(rows[0.5])
+    balanced = _per_hundred(sweep["best_f1"])
+    catch_more = _per_hundred(rows[0.1])
+    # identified, false alarms, missed, correctly left unflagged
+    assert catch_more == [20, 48, 2, 30]
+    assert balanced == [13, 13, 9, 65]
+    assert selective == [8, 4, 14, 74]
+    # The scenarios nest, so every dot can keep one fixed position.
+    for smaller, larger in ((selective, balanced), (balanced, catch_more)):
+        assert smaller[0] <= larger[0] and smaller[1] <= larger[1]
+        assert smaller[0] + smaller[2] == larger[0] + larger[2] == 22
+
+
+def test_uci_alert_line_component_is_served_in_plain_language() -> None:
+    page = request("GET", "/?dataset=uci").text
+    decision = page.index('id="uci-decision"')
+    assert decision < page.index('id="uci-deep-dive"')
+    assert "Why there's no perfect setting" in page
+    assert "assets/uci/alert-line.js?v=uci-1" in page
+
+    script = request("GET", "/assets/uci/alert-line.js?v=uci-1").text
+    assert "/api/threshold-sweep?model=lightgbm" in script
+    assert "Math.random" not in script
+    copy = script[script.index("const copy = {") : script.index("// ---------- Counts")]
+    for text in ("Catch more", "Be selective", "Detectar más", "Ser selectivo"):
+        assert text in copy
+    # Technical terms stay in the deep dive.
+    for term in ("threshold", "precision", "recall", "umbral"):
+        assert term not in copy.lower()

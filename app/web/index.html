@@ -19,6 +19,7 @@
     <script src="assets/shared/model-lab.js?v=shared-5"></script>
     <script src="assets/uci/controller.js?v=uci-6"></script>
     <script src="assets/uci/overview.js?v=uci-1"></script>
+    <script src="assets/uci/alert-line.js?v=uci-1"></script>
     <script src="assets/shared/icons.js?v=icons-3"></script>
     <script src="assets/shared/components.js?v=shared-2"></script>
     <script src="assets/shared/review-impact.js?v=shared-4"></script>
@@ -360,6 +361,16 @@
 
       </div>
       <div id="tab-uci" class="dataset-tab-panel" role="tabpanel" aria-labelledby="tab-uci-button" hidden>
+      <section class="panel uci-decision" id="uci-decision" aria-labelledby="uci-decision-title">
+        <h2 id="uci-decision-title">How cautious would you be?</h2>
+        <p class="lead" id="uci-decision-intro"></p>
+        <p class="al-subtitle" id="uci-decision-subtitle">One dot represents one client.</p>
+        <div id="uci-alert-line" class="alert-line">Loading saved results…</div>
+        <aside class="uci-lesson" aria-labelledby="uci-lesson-title">
+          <h3 id="uci-lesson-title">Why there's no perfect setting</h3>
+          <p id="uci-lesson-text">Catching more missed payments also means flagging more people who would have paid on time. Choosing the right balance is a human decision.</p>
+        </aside>
+      </section>
       <details class="home-deep-dive" id="uci-deep-dive">
         <summary><span class="eyebrow">FOR ML REVIEWERS</span><b class="with-icon"><span class="icon-slot" data-icon="code-xml" data-icon-size="22"></span><span class="deep-dive-title">Technical deep dive</span></b><small>Metrics, model search, ROC curve, probabilities, calibration, alert thresholds and review capacity</small></summary>
         <div class="home-deep-dive-content">
