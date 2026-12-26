@@ -1245,3 +1245,9 @@ footer p { margin:0; max-width:none; }
 .footer-credit { margin-top:var(--space-3); color:var(--color-text-secondary); font-size:var(--text-xs); }
 .footer-credit a { color:var(--color-text-primary); font-weight:600; text-decoration:none; }
 .footer-credit a:hover { color:var(--color-primary); text-decoration:underline; text-underline-offset:2px; }
+
+/* ---------- UCI: top section and collapsed deep dive ---------- */
+.uci-hero { padding-bottom:var(--space-8); }
+.uci-hero h1 { max-width:22ch; }
+.uci-hero .hero-kpis { margin-top:var(--space-8); }
+#uci-deep-dive .home-deep-dive-content > .panel + .panel { border-top:1px solid var(--color-border); }

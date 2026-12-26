@@ -320,6 +320,10 @@ async def asset(asset_name: str) -> Response:
             "application/javascript; charset=utf-8",
             WEB_DIRECTORY / "uci" / "controller.js",
         ),
+        "uci/overview.js": (
+            "application/javascript; charset=utf-8",
+            WEB_DIRECTORY / "uci" / "overview.js",
+        ),
         "home/overview.js": (
             "application/javascript; charset=utf-8",
             WEB_DIRECTORY / "home" / "overview.js",
@@ -410,6 +414,14 @@ async def index(request: Request) -> HTMLResponse:
                 'aria-labelledby="tab-uci-button" hidden>',
                 'id="tab-uci" class="dataset-tab-panel" role="tabpanel" '
                 'aria-labelledby="tab-uci-button">',
+            )
+            .replace(
+                'id="overview" aria-labelledby="overview-title">',
+                'id="overview" aria-labelledby="overview-title" hidden>',
+            )
+            .replace(
+                'id="uci-overview" aria-labelledby="uci-overview-title" hidden>',
+                'id="uci-overview" aria-labelledby="uci-overview-title">',
             )
         )
     return HTMLResponse(markup, headers={"Cache-Control": "no-store"})

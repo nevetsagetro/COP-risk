@@ -9,14 +9,16 @@ async function loadHomeCredit() { try { CopHomeOverview.renderHomeCredit(await a
      URL hash that points inside it opens it first, so chapter links, demo
      buttons and shared deep links keep working. */
   /* Make an in-page link target visible before the browser scrolls to it:
-     switch back to the Home Credit dataset and story view if another view is
+     switch to the dataset and story view that contain it if another view is
      showing, and open the collapsed deep dive when the target is inside it.
      Returns true when the layout changed, so the caller re-scrolls. */
   function revealTarget(target) {
     if (!target) return false;
     let changed = false;
-    const homePanel = document.querySelector("#tab-home");
-    if (homePanel?.hidden && homePanel.contains(target)) { document.querySelector("#tab-home-button")?.click(); changed = true; }
+    [["#tab-home", "#overview", "#tab-home-button"], ["#tab-uci", "#uci-overview", "#tab-uci-button"]].forEach(([panelId, topId, buttonId]) => {
+      const panel = document.querySelector(panelId);
+      if (panel?.hidden && (panel.contains(target) || document.querySelector(topId)?.contains(target))) { document.querySelector(buttonId)?.click(); changed = true; }
+    });
     const storyView = document.querySelector("#home-story-view");
     if (storyView?.hidden && storyView.contains(target)) { document.querySelector("#home-story-button")?.click(); changed = true; }
     const deepDive = target.closest?.("details.home-deep-dive");
@@ -24,8 +26,12 @@ async function loadHomeCredit() { try { CopHomeOverview.renderHomeCredit(await a
     return changed;
   }
   /* Highlight the header link for the section currently in view. */
+  let siteNavObserver = null;
   function setupSiteNav() {
+    // The header links change with the dataset, so this runs again on each switch.
+    siteNavObserver?.disconnect();
     const links = [...document.querySelectorAll(".site-nav a[href^='#']")];
+    links.forEach(link => link.removeAttribute("aria-current"));
     const sections = links.map(link => document.getElementById(link.getAttribute("href").slice(1))).filter(Boolean);
     if (!sections.length || !window.IntersectionObserver) return;
     const visible = new Map();
@@ -47,6 +53,7 @@ async function loadHomeCredit() { try { CopHomeOverview.renderHomeCredit(await a
       update();
     }, {rootMargin: "-45% 0px -50% 0px"});
     sections.forEach(section => observer.observe(section));
+    siteNavObserver = observer;
   }
   function setupDeepDive() {
     const deepDive = document.querySelector("#home-deep-dive");
@@ -68,6 +75,7 @@ async function loadHomeCredit() { try { CopHomeOverview.renderHomeCredit(await a
     window.addEventListener("hashchange", fromHash);
     fromHash();
     setupSiteNav();
+    document.addEventListener("cop-dataset-change", setupSiteNav);
   }
   window.CopHomeController = Object.freeze({setupHomeViewTabs, setupHomeStoryMotion, setupDeepDive, loadHomeCredit, handleLanguageChange});
 })();

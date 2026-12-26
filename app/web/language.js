@@ -40,6 +40,7 @@
       methods: "Methods",
       methodNames: ["Leakage-safe validation", "Calibration"],
       deepDiveTitle: "Technical deep dive",
+      uci: {eyebrow: "Credit card clients · UCI public data", title: "Which card clients may miss next month’s payment?", copy: "A model looks at six months of bills and payments and estimates how likely each client is to miss the next one. People decide what to do with that information.", deepDiveLead: "Metrics, model search, ROC curve, probabilities, calibration, alert thresholds and review capacity"},
       deepDiveLead: "Data contract, splits, feature construction, tuning, neural challenger, validation, calibration, review policy and model mechanics",
       thresholdTitle: "What did the reference threshold trade off?",
       journeyEyebrow: "THE FULL STORY",
@@ -89,6 +90,7 @@
       methods: "Métodos",
       methodNames: ["Validación sin fugas de datos", "Calibración"],
       deepDiveTitle: "Análisis técnico en profundidad",
+      uci: {eyebrow: "Clientes de tarjeta de crédito · datos públicos UCI", title: "¿Qué clientes podrían no pagar su tarjeta el mes que viene?", copy: "Un modelo observa seis meses de facturas y pagos y estima la probabilidad de que cada cliente no pague el siguiente. Las personas deciden qué hacer con esa información.", deepDiveLead: "Métricas, búsqueda de modelos, curva ROC, probabilidades, calibración, umbrales de alerta y capacidad de revisión"},
       deepDiveLead: "Contrato de datos, splits, construcción de features, tuning, challenger neuronal, validación, calibración, política de revisión y mecánica de los modelos",
       thresholdTitle: "¿Qué intercambiaba el threshold de referencia?",
       journeyEyebrow: "LA HISTORIA COMPLETA",
@@ -130,7 +132,13 @@
       toggle.setAttribute("aria-label", copy.toggleLabel);
     }
     text(".hero-copy", copy.heroCopy);
-    text(".warning-text", copy.warning);
+    document.querySelectorAll(".warning-text").forEach(element => { element.textContent = copy.warning; });
+    text("#uci-overview .eyebrow", copy.uci.eyebrow);
+    text("#uci-overview-title", copy.uci.title);
+    text("#uci-overview .hero-copy", copy.uci.copy);
+    text("#uci-deep-dive > summary .eyebrow", copy.deepDiveEyebrow);
+    text("#uci-deep-dive .deep-dive-title", copy.deepDiveTitle);
+    text("#uci-deep-dive > summary small", copy.uci.deepDiveLead);
     document.querySelectorAll(".story-card").forEach((card, index) => {
       const title = card.querySelector("h2");
       if (title) title.textContent = copy.stories[index][0];
