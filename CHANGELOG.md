@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Replaced the UCI alert line with "What happens when we flag more clients?":
+  two permanent groups of dots, 22 clients who missed a payment and 78 who
+  paid on time. Green marks missed payments identified and amber marks
+  unnecessary alerts. One sentence explains each scenario. The section is
+  about 40% shorter on desktop, plays once without interaction, and keeps
+  pause, replay, keyboard, reduced motion and EN/ES.
+
 - Fixed the UCI alert line: resuming from a pause, or two very quick clicks,
   could leave the counters on the wrong scenario. Also fixed a page jump on
   very small phones, the dataset opened after a reload, the header highlight
