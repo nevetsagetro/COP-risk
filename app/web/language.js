@@ -19,16 +19,6 @@
       quickTitle: "If you only have two minutes",
       quickItems: ["Inspect the Home Credit snapshot and split contract.", "Compare selected models and their validation metrics.", "Move from model scores to a bounded review policy."],
       jumpLinks: ["0 · Follow the journey", "1 · Home Credit results", "2 · Decide under capacity"],
-      metricsEyebrow: "UCI REFERENCE BASELINE",
-      metricsTitle: "What question does each reference metric answer?",
-      metricsLead: "These are not approval scores. They are different ways to describe model errors.",
-      chart1Eyebrow: "UCI REFERENCE · CHART 01",
-      chart1Title: "Can the reference baseline separate defaults?",
-      chart1Lead: "Each point is a different alert threshold. The curve closest to the top-left finds more defaults with fewer false alarms.",
-      chart2Eyebrow: "UCI REFERENCE · CHART 02",
-      chart2Title: "How are reference probabilities distributed?",
-      chart2Lead: "Each bar groups cases with a similar estimated probability. The tallest bar only shows where there are more cases.",
-      thresholdEyebrow: "UCI REFERENCE · INTERACTIVE LAB",
       deepDiveEyebrow: "FOR ML REVIEWERS",
       siteNav: {overview: "Overview", performance: "Model performance", demo: "Interactive demo", methodology: "Methodology"},
       skipLink: "Skip to content",
@@ -40,9 +30,8 @@
       methods: "Methods",
       methodNames: ["Leakage-safe validation", "Calibration"],
       deepDiveTitle: "Technical deep dive",
-      uci: {eyebrow: "Credit card clients · UCI public data", title: "Which card clients may miss next month’s payment?", copy: "I built a model using six months of credit card bills and payment history to identify clients who might miss their next payment. The challenge was deciding how many warnings were worth raising.", deepDiveLead: "Metrics, model search, ROC curve, probabilities, calibration, alert thresholds and review capacity"},
+      uci: {eyebrow: "Credit card clients · UCI public data", title: "Which card clients may miss next month’s payment?", copy: "I built a model using six months of credit card bills and payment history to identify clients who might miss their next payment. The challenge was deciding how many warnings were worth raising.", deepDiveLead: "Findings, test results, methods, tuning, calibration, alert lines and review capacity"},
       deepDiveLead: "Data contract, splits, feature construction, tuning, neural challenger, validation, calibration, review policy and model mechanics",
-      thresholdTitle: "What did the reference threshold trade off?",
       journeyEyebrow: "THE FULL STORY",
       journeyTitle: "From dataset to final model decision",
       journeyLead: "COP keeps the reasoning visible: first we define what the data can support, then we train and compare models, and only then do we choose an academic operating point. Each step has a different role.",
@@ -69,16 +58,6 @@
       quickTitle: "Si solo tienes dos minutos",
       quickItems: ["Inspecciona el snapshot y el contrato de splits de Home Credit.", "Compara los modelos seleccionados y sus métricas de validation.", "Pasa de los scores a una política de revisión acotada."],
       jumpLinks: ["0 · Seguir el recorrido", "1 · Resultados Home Credit", "2 · Decidir con capacidad"],
-      metricsEyebrow: "BASELINE UCI DE REFERENCIA",
-      metricsTitle: "¿Qué pregunta responde cada métrica de referencia?",
-      metricsLead: "No son notas de aprobación. Son distintas formas de describir los errores del modelo.",
-      chart1Eyebrow: "REFERENCIA UCI · GRÁFICO 01",
-      chart1Title: "¿Puede el baseline de referencia separar impagos?",
-      chart1Lead: "Cada punto es una línea de alerta diferente. La curva más cercana a la esquina superior izquierda encuentra más impagos con menos falsas alarmas.",
-      chart2Eyebrow: "REFERENCIA UCI · GRÁFICO 02",
-      chart2Title: "¿Cómo se distribuyen las probabilidades de referencia?",
-      chart2Lead: "Cada barra agrupa casos con una probabilidad parecida. La barra más alta solo dice dónde hay más casos.",
-      thresholdEyebrow: "REFERENCIA UCI · LABORATORIO INTERACTIVO",
       deepDiveEyebrow: "PARA REVISORES DE ML",
       siteNav: {overview: "Resumen", performance: "Rendimiento del modelo", demo: "Demo interactiva", methodology: "Metodología"},
       skipLink: "Saltar al contenido",
@@ -90,9 +69,8 @@
       methods: "Métodos",
       methodNames: ["Validación sin fugas de datos", "Calibración"],
       deepDiveTitle: "Análisis técnico en profundidad",
-      uci: {eyebrow: "Clientes de tarjeta de crédito · datos públicos UCI", title: "¿Qué clientes podrían no pagar su tarjeta el mes que viene?", copy: "Construí un modelo a partir de seis meses de facturas y pagos de tarjeta para identificar a los clientes que podrían no hacer su próximo pago. El reto fue decidir cuántos avisos merecía la pena dar.", deepDiveLead: "Métricas, búsqueda de modelos, curva ROC, probabilidades, calibración, umbrales de alerta y capacidad de revisión"},
+      uci: {eyebrow: "Clientes de tarjeta de crédito · datos públicos UCI", title: "¿Qué clientes podrían no pagar su tarjeta el mes que viene?", copy: "Construí un modelo a partir de seis meses de facturas y pagos de tarjeta para identificar a los clientes que podrían no hacer su próximo pago. El reto fue decidir cuántos avisos merecía la pena dar.", deepDiveLead: "Conclusiones, resultados en test, métodos, ajuste, calibración, líneas de alerta y capacidad de revisión"},
       deepDiveLead: "Contrato de datos, splits, construcción de features, tuning, challenger neuronal, validación, calibración, política de revisión y mecánica de los modelos",
-      thresholdTitle: "¿Qué intercambiaba el threshold de referencia?",
       journeyEyebrow: "LA HISTORIA COMPLETA",
       journeyTitle: "Del dataset a la decisión final del modelo",
       journeyLead: "COP mantiene visible el razonamiento: primero definimos qué puede soportar el dato, después entrenamos y comparamos modelos y sólo entonces elegimos un punto de operación académico. Cada paso tiene una función distinta.",
@@ -174,17 +152,6 @@
       chapter.querySelector(".story-checkpoint b").textContent = values[2];
       chapter.querySelector(".story-checkpoint span").textContent = values[3];
     });
-    text("#metrics-panel .eyebrow", copy.metricsEyebrow);
-    text("#metrics-panel h2", copy.metricsTitle);
-    text("#metrics-panel > .lead", copy.metricsLead);
-    text("#roc-panel .eyebrow", copy.chart1Eyebrow);
-    text("#roc-panel h2", copy.chart1Title);
-    text("#roc-panel > .lead", copy.chart1Lead);
-    text("#probability-panel .eyebrow", copy.chart2Eyebrow);
-    text("#probability-panel h2", copy.chart2Title);
-    text("#probability-panel > .lead", copy.chart2Lead);
-    text("#threshold-panel .eyebrow", copy.thresholdEyebrow);
-    text("#threshold-panel h2", copy.thresholdTitle);
     document.querySelectorAll("[data-site-nav]").forEach(link => { link.textContent = copy.siteNav[link.dataset.siteNav] || link.textContent; });
     text(".skip-link", copy.skipLink);
     text("[data-stack-label=\"tech\"]", copy.builtWith);

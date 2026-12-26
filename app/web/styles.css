@@ -694,9 +694,7 @@ select, input[type=range], input[type=number] { width:100%; }
 select, input[type=number] { border:1px solid var(--line); border-radius:var(--radius-md); background:var(--color-surface); padding:9px; font:inherit; }
 input[type=range] { accent-color:var(--blue); }
 output { float:right; color:var(--blue); }
-.threshold-explainer { border-left:4px solid var(--blue); background:var(--color-primary-subtle); padding:14px var(--space-4); margin:var(--space-5) 0; }
-.threshold-explainer p { color:var(--muted); }
-.threshold-meaning { margin-top:10px; padding:10px var(--space-3); border-radius:var(--radius-md); background:var(--color-warning-subtle); color:var(--color-warning); font-size:.9rem; }
+.threshold-meaning { margin:10px 0 0; color:var(--color-text-secondary); }
 .capacity-panel { background:var(--color-surface-subtle); }
 .model-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-3); margin:18px 0; }
 .model-card { border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--color-surface-subtle); padding:var(--space-4); }
@@ -1251,6 +1249,27 @@ footer p { margin:0; max-width:none; }
 .uci-hero h1 { max-width:22ch; }
 .uci-hero .hero-kpis { margin-top:var(--space-8); }
 #uci-deep-dive .home-deep-dive-content > .panel + .panel { border-top:1px solid var(--color-border); }
+#uci-evidence-status { margin:var(--space-6) 0; }
+#metrics-panel .uci-lessons { margin:var(--space-6) 0 var(--space-8); }
+#metrics-panel .uci-lessons p { margin:0; max-width:var(--measure); color:var(--color-text-secondary); }
+#metrics-table td, #model-lab-selected td { font-variant-numeric:tabular-nums; }
+#model-lab-selected th, #model-lab-selected td:nth-child(2) { white-space:normal; vertical-align:bottom; }
+#model-lab-selected td:nth-child(2) { min-width:200px; }
+#model-lab-selected th:nth-child(n+3) { min-width:150px; }
+#threshold-panel .section-heading { margin-bottom:var(--space-3); }
+.uci-methods { display:grid; gap:var(--space-4); margin:var(--space-5) 0 0; }
+.uci-methods > div { display:grid; grid-template-columns:200px minmax(0,1fr); gap:var(--space-1) var(--space-6); }
+.uci-methods dt { font-weight:600; }
+.uci-methods dd { margin:0; max-width:var(--measure); color:var(--color-text-secondary); }
+.uci-methods code { font-family:var(--mono); font-size:var(--text-xs); overflow-wrap:anywhere; }
+.uci-trials { margin-top:var(--space-5); }
+.uci-trials > summary { width:fit-content; color:var(--color-primary); font-weight:600; cursor:pointer; }
+.uci-trials > summary:focus-visible { outline:var(--focus-ring); outline-offset:2px; }
+.uci-trials .model-lab-chart-shell { margin:var(--space-4) 0; }
+.uci-chart-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-6) var(--space-8); margin-top:var(--space-5); }
+.uci-chart-pair > article { min-width:0; }
+@media (max-width: 960px) { .uci-chart-pair { grid-template-columns:minmax(0,1fr); } }
+@media (max-width: 760px) { .uci-methods > div { grid-template-columns:minmax(0,1fr); } }
 
 /* ---------- UCI: client groups ----------
    Every dot sits in a cell of the same size, so the two groups can be compared

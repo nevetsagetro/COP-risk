@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Reworked the UCI technical deep dive (EN/ES). It now opens with four
+  findings: the two models are almost tied, the result held on the test set,
+  the alert line mattered more than tuning, and the probabilities are close to
+  what happened. It adds test metrics, no-skill references, a 95% range for
+  the gap between models, and a short methods summary. The page says that the
+  test set was opened more than once. It is about a third shorter on desktop.
+- Fixed in the UCI deep dive: the model search reported the final test as
+  unopened, precision was 0% where a model raises no alerts, the tuned
+  LightGBM was not told apart from the one used on the page, chart axis titles
+  were missing, and most of the text was not translated into Spanish.
+
 - Turned the UCI page into a short case study (EN/ES). The top section now
   compares ten clients picked at random (about 2 missed payments) with ten
   picked by the model (about 7). The animation has a business context and a
