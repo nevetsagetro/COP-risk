@@ -149,7 +149,7 @@ def test_health_and_static_frontend() -> None:
     assert "How to read the trade-off" in frontend.text
     assert 'id="home-policy-feasibility"' in frontend.text
     assert "assets/home/controller.js?v=home-8" in frontend.text
-    assert 'href="assets/styles.css?v=design-system-17"' in frontend.text
+    assert 'href="assets/styles.css?v=design-system-18"' in frontend.text
     assert 'class="model-contract-flow"' in frontend.text
     assert "TARGET probability" in frontend.text
     assert 'id="roc-chart" class="chart uci-chart chart-wide"' in frontend.text
@@ -273,7 +273,7 @@ def test_health_and_static_frontend() -> None:
         in home_academic.text
     )
     assert "assets/app.js?v=frontend-modular-5" in frontend.text
-    assert 'href="assets/styles.css?v=design-system-17"' in frontend.text
+    assert 'href="assets/styles.css?v=design-system-18"' in frontend.text
     assert "data-home-view-jump" in home_eda.text
     assert "Seven questions, one visual journey" not in frontend.text
     language_script = request("GET", "/assets/language.js?v=toggle-3")
@@ -706,7 +706,7 @@ def test_site_header_links_every_story_section() -> None:
 
 
 def test_stylesheet_uses_design_tokens() -> None:
-    css = request("GET", "/assets/styles.css?v=design-system-17").text
+    css = request("GET", "/assets/styles.css?v=design-system-18").text
     root, rules = css.split("\n}\n", 1)
     for token in (
         "--color-primary:",
@@ -889,7 +889,7 @@ def test_demo_intro_has_a_live_current_scenario_panel() -> None:
         "row.defaults_found" in script and "renderModelComparison(row, model)" in script
     )
     assert 'id="home-demo-model-spread"' in page
-    css = request("GET", "/assets/styles.css?v=design-system-17").text
+    css = request("GET", "/assets/styles.css?v=design-system-18").text
     assert "transition:transform 400ms ease" in css
 
 
