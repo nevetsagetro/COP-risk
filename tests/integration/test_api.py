@@ -1072,6 +1072,8 @@ def test_uci_client_groups_demonstration_is_motion_aware() -> None:
     order = '["balanced", "catch", "selective", "balanced"]'
     assert f"const DEMONSTRATION = {order};" in script
     assert "const SCENARIO_SECONDS = 4;" in script
+    # The spoken total uses the final counts, not the number still animating.
+    assert "${counts.identified + counts.falseAlarm} ${text.flagged}" in script
     seconds = re.search(r"const CHANGE_SECONDS = ([0-9.]+);", script)
     assert seconds and 0.6 <= float(seconds.group(1)) <= 0.9
     for feature in (
@@ -1117,6 +1119,7 @@ def test_uci_reflection_sits_between_the_animation_and_the_deep_dive() -> None:
         "What I'd test next",
         "Lo que aprendí al construir este modelo",
         "Qué probaría después",
+        "Figures from LightGBM validation results.",
     ):
         assert text in script
 

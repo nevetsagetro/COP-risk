@@ -178,7 +178,7 @@
       const text = language();
       const counts = this.counts[scenario];
       const sentence = name => `${text.groups[name]}: ${counts[name]} ${text.counts[name](this.totals[name])}.`;
-      this.find(".cg-status").textContent = `${this.find(".cg-flagged").textContent}. ${sentence("identified")} ${sentence("falseAlarm")} ${this.find(".cg-takeaway").textContent}`;
+      this.find(".cg-status").textContent = `${counts.identified + counts.falseAlarm} ${text.flagged}. ${sentence("identified")} ${sentence("falseAlarm")} ${this.find(".cg-takeaway").textContent}`;
     }
 
     // ---------- Demonstration ----------
