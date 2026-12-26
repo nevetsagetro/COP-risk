@@ -1,0 +1,104 @@
+# ExecPlan 0055: UCI case study
+
+## Estado del documento
+
+- Estado: activo.
+- Fecha inicial: 2026-12-26.
+- Última actualización: 2026-12-26.
+- Responsable: `coordinator`.
+- Alcance: UCI top section, animation introduction, and a closing reflection.
+- Fuente normativa: `AGENTS.md`, `PLANS.md`, ADR-0035, owner design feedback of
+  2026-12-26. Builds on ExecPlan 0054.
+
+## Propósito y resultado observable
+
+The UCI page reads as a portfolio case study: does the model help, what happens
+when the decision changes, what was learned, and how it was validated.
+
+## Base verificada
+
+Inspection on 2026-12-26 of the built site in headless Chromium: the right side
+of the UCI top section was empty, the animation had no business context, and
+the deep dive followed it directly. The branch starts from
+`feat/uci-client-groups`.
+
+## Alcance
+
+UCI markup, scripts, styles and copy in `app/web/`, the asset list in
+`src/cop/api.py`, tests, `CHANGELOG.md`, this plan and its review.
+
+## Fuera de alcance
+
+Home Credit, header navigation, the design of the three headline figures, the
+technical deep dive, evidence files, models and dependencies.
+
+## Decisiones
+
+- Aceptadas aplicables: committed aggregates only (ADR-0035).
+- Pendientes: none are resolved here. The production paragraph states intent;
+  no fairness evaluation or monitoring is claimed.
+- Propuestas: none.
+
+## Seguridad y restricciones
+
+Aggregate validation evidence only. "Not approved for real credit decisions"
+and the validation notes stay visible. The early support scenario is introduced
+as imaginary.
+
+## Plan de ejecución
+
+1. Top section: two columns (55/45) with the random and model comparison.
+2. Animation: business context, dot guide and a live total of flagged clients.
+3. Reflection: three unboxed columns and one paragraph on production.
+4. Spacing, tests, gates, independent read-only review and closure.
+
+## Validación y criterios de aceptación
+
+- `ruff check`, `ruff format --check`, `mypy` and `pytest` pass.
+- About 2 of 10 and 7 of 10, and 26, 68 and 12 flagged, come from the evidence.
+- No horizontal scroll from 320 px; no height change during playback.
+- Home Credit renders as before.
+
+## Registro de progreso
+
+- 2026-12-26 — Implementation, tests and browser checks: completado.
+- Independent review and closure: pendiente.
+
+## Hallazgos inesperados
+
+- Rounded to ten clients, 7 against 2 suggests 3.5×, while the measured lift is
+  3.1×. The comparison says "about" and notes the rounding.
+
+## Registro de decisiones del plan
+
+- 2026-12-26: identified clients are green in the comparison too, so green
+  means the same thing across the page.
+- 2026-12-26: the reflection keeps both the three columns and the production
+  paragraph.
+
+## Resultados y retrospectiva
+
+Pending the independent review.
+
+## Version-control allowlist
+
+Tracked files or directories allowed:
+
+- app/web/
+- src/cop/api.py
+- tests/
+- docs/plans/0055-uci-case-study.md
+- docs/reviews/0055-uci-case-study-review.md
+- CHANGELOG.md
+
+Generated artifacts forbidden:
+
+- data/**
+- runs/**
+- models/**
+- _site/**
+- reports/**
+
+Expected commit message:
+
+- docs(uci): close the case study milestone

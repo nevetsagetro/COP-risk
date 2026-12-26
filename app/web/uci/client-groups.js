@@ -17,7 +17,9 @@
   const copy = {
     en: {
       title: "What happens when we flag more clients?",
-      description: (missed, paid) => `Of every 100 clients, ${missed} missed their next payment and ${paid} paid on time.`,
+      context: "Imagine a bank wants to offer early support to customers who may struggle with their next payment. Contacting too few means overlooking people who need help. Contacting too many means raising unnecessary concerns.",
+      guide: "Each dot represents one client. Colored dots show who the model flags.",
+      flagged: "of 100 clients flagged",
       choose: "How many clients to flag",
       scenarios: {catch: "Catch more", balanced: "Balanced", selective: "Be selective"},
       groups: {identified: "Missed a payment", falseAlarm: "Paid on time"},
@@ -38,7 +40,9 @@
     },
     es: {
       title: "¿Qué pasa cuando alertamos sobre más clientes?",
-      description: (missed, paid) => `De cada 100 clientes, ${missed} no hicieron su siguiente pago y ${paid} pagaron a tiempo.`,
+      context: "Imagina que un banco quiere ofrecer apoyo temprano a clientes que podrían tener dificultades con su próximo pago. Contactar a muy pocos deja fuera a personas que necesitan ayuda. Contactar a demasiados genera preocupaciones innecesarias.",
+      guide: "Cada punto representa a un cliente. Los puntos de color muestran a quién alerta el modelo.",
+      flagged: "de 100 clientes con alerta",
       choose: "Sobre cuántos clientes alertar",
       scenarios: {catch: "Detectar más", balanced: "Equilibrado", selective: "Ser selectivo"},
       groups: {identified: "No pagaron", falseAlarm: "Pagaron a tiempo"},
@@ -120,7 +124,10 @@
           <div class="cg-dots" aria-hidden="true">${"<i></i>".repeat(this.totals[name])}</div>
         </div>`;
       this.root.innerHTML = `
-        <div class="cg-choices" role="group">${SCENARIOS.map(name => `<button type="button" class="cg-choice" data-scenario="${name}"></button>`).join("")}</div>
+        <div class="cg-head">
+          <div class="cg-choices" role="group">${SCENARIOS.map(name => `<button type="button" class="cg-choice" data-scenario="${name}"></button>`).join("")}</div>
+          <p class="cg-flagged"><b></b> <span></span></p>
+        </div>
         <div class="cg-groups">${group("identified")}${group("falseAlarm")}</div>
         <p class="cg-takeaway"></p>
         <div class="cg-footer">
@@ -147,6 +154,7 @@
         this.dots[name].forEach((dot, index) => dot.classList.toggle("is-on", index < shown));
         this.find(`[data-group="${name}"] b`).textContent = shown;
       });
+      this.find(".cg-flagged b").textContent = Math.round(identified) + Math.round(falseAlarm);
     }
 
     show(scenario, animate) {
@@ -165,7 +173,7 @@
       const text = language();
       const counts = this.counts[scenario];
       const sentence = name => `${text.groups[name]}: ${counts[name]} ${text.counts[name](this.totals[name])}.`;
-      this.find(".cg-status").textContent = `${sentence("identified")} ${sentence("falseAlarm")} ${this.find(".cg-takeaway").textContent}`;
+      this.find(".cg-status").textContent = `${this.find(".cg-flagged").textContent}. ${sentence("identified")} ${sentence("falseAlarm")} ${this.find(".cg-takeaway").textContent}`;
     }
 
     // ---------- Demonstration ----------
@@ -250,6 +258,7 @@
         this.find(`[data-group="${name}"] h3`).textContent = text.groups[name];
         this.find(`[data-group="${name}"] span`).textContent = text.counts[name](total);
       });
+      this.find(".cg-flagged span").textContent = text.flagged;
       this.find(".cg-note").textContent = text.note;
       this.find(".cg-status").textContent = "";
       this.render();
@@ -266,8 +275,9 @@
     const text = language();
     const set = (selector, value) => { const element = document.querySelector(selector); if (element) element.textContent = value; };
     set("#uci-decision-title", text.title);
-    if (component) set("#uci-decision-intro", text.description(component.totals.identified, component.totals.falseAlarm));
-    else set("#uci-client-groups", failed ? text.unavailable : text.loading);
+    set("#uci-decision-intro", text.context);
+    set("#uci-decision-guide", text.guide);
+    if (!component) set("#uci-client-groups", failed ? text.unavailable : text.loading);
   }
 
   function load() {
@@ -281,4 +291,5 @@
 
   document.addEventListener("cop-dataset-change", event => { if (event.detail === "tab-uci") load(); });
   document.addEventListener("cop-language-change", applyPageCopy);
+  window.CopUciClientGroups = Object.freeze({scenarioCounts});
 })();
