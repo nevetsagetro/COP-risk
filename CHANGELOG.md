@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- Rebuilt the UCI view for non-technical readers. It has its own top section
+  with figures read from the cached evidence, and header links that stay
+  inside the active dataset. The seven technical panels are now in a
+  collapsed "Technical deep dive".
+- Added "How cautious would you be?" to the UCI view: 100 fixed dots, a moving
+  alert line and three scenarios (catch more, balanced, be selective). It shows
+  how many missed payments are identified, the false alarms and the misses,
+  and what each switch costs. Counts are the cached LightGBM validation sweep
+  scaled to 100 clients. It plays once, can be paused and replayed, and
+  supports reduced motion, keyboard and EN/ES.
+- Fixed the UCI threshold buttons: the highlighted button now matches the
+  selected value, and "Be more selective" uses 0.50 instead of 0.90, which
+  found 5 of 995 defaults.
+- The "1,000 reviews" panel is now Home Credit only, and the Home Credit top
+  label is translated in Spanish.
+
 - Added a footer credit, "Built with 💕 by NevetsAgetro", linking to the
   author's GitHub profile (EN/ES).
 

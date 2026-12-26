@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-- Estado: activo.
+- Estado: completado.
 - Fecha inicial: 2026-12-26.
 - Última actualización: 2026-12-26.
 - Responsable: `coordinator`.
@@ -79,7 +79,7 @@ illustrative.
 - 2026-12-26 — Wave 1, page structure: completado.
 - 2026-12-26 — Wave 2, decision component: completado.
 - 2026-12-26 — Wave 3, story and motion: completado.
-- Wave 4, checks and delivery: pendiente.
+- 2026-12-26 — Wave 4, checks and delivery: completado.
 
 ## Hallazgos inesperados
 
@@ -97,7 +97,24 @@ illustrative.
 
 ## Resultados y retrospectiva
 
-Pending.
+- `ruff check`, `ruff format --check`, `mypy` (117 files) and the full `pytest`
+  suite (252 tests) pass. `export_static_evidence.py --check` reports the
+  evidence as current; no evidence file changed.
+- The built site was checked in headless Chromium at 1280, 390 and 320 px: no
+  page errors, no horizontal overflow and no height change while the story
+  plays. All six switches, quick repeated clicks, pause, replay, resize and
+  reduced motion behave as specified.
+- Home Credit renders pixel-identical to `main` in English at 1280 and 390 px.
+  In Spanish its top label is now translated.
+- The review was done by the implementer. An independent reviewer pass has not
+  run.
+
+Remaining risks:
+
+- The component logic has browser checks but no JavaScript unit tests, because
+  the repository has no JavaScript test runner. Python tests cover the counts.
+- The text inside the UCI deep dive is only partly translated to Spanish, as
+  before.
 
 ## Version-control allowlist
 
@@ -117,9 +134,6 @@ Generated artifacts forbidden:
 - _site/**
 - reports/**
 
-Expected commit messages:
+Expected commit message:
 
-- feat(uci): give the UCI view its own top section and a collapsed deep dive
-- feat(uci): add the alert line decision component
-- feat(uci): tell the alert line story with motion
-- docs(plans): record the UCI story results
+- docs(uci): record the plain-language story and polish phone layout
