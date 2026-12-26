@@ -5,9 +5,11 @@
 - Turned the UCI page into a short case study (EN/ES). The top section now
   compares ten clients picked at random (about 2 missed payments) with ten
   picked by the model (about 7). The animation has a business context and a
-  live total of clients flagged. "What I learned from building this model" and
-  "What I would do differently in production" come before the deep dive. All
-  figures are read from cached validation evidence. The dots are about 15%
+  live total of clients flagged. "What I learned from building this model"
+  closes the story before the deep dive: two findings (how precision falls as
+  the review widens, and what the extra alerts are worth), how to choose a
+  setting, and what to test next. All figures are read from cached validation
+  evidence. The dots are about 15%
   smaller on desktop and the gaps around the tabs and footer are tighter.
 
 - Replaced the UCI alert line with "What happens when we flag more clients?":

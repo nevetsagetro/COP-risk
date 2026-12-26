@@ -1,52 +1,59 @@
-/* UCI reflection: what the project taught and what production would need.
-   The figures come from the same cached evidence as the rest of the page. */
+/* UCI reflection: two findings, then how to use them and what to test next.
+   The findings are new to the page and calculated from cached evidence. */
 (() => {
   const copy = {
     en: {
       title: "What I learned from building this model",
-      right: ["Finding the right clients", f => `Reviewing the highest-risk 10% identified ${f.lift} times as many missed payments as random selection.`],
-      cost: ["The cost of false alarms", f => `Moving from Balanced to Catch more identified ${f.found} additional missed payments per 100 clients but generated ${f.alarms} more false alarms.`],
-      judgment: ["Where human judgment matters", () => "The appropriate setting depends on the review team's capacity and the consequences of an unnecessary alert."],
-      productionTitle: "What I would do differently in production",
-      production: "Before choosing an alert threshold, I would work with the team responsible for reviewing cases to understand their capacity and the cost of unnecessary alerts. I would also evaluate fairness across customer groups and monitor how predictions change over time.",
+      first: ["Who to review first", f => `The ranking is sharpest at the top. Among the ${f.narrow}% of clients it rated riskiest, ${f.narrowRight}% missed a payment. Widening the review to ${f.wide}% lowers that to ${f.wideRight}%, so I would always work from the top down.`],
+      cost: ["The cost of catching more", f => `The first alerts were worth far more than the last. At Balanced, about 1 in ${f.balancedOneIn} was right. Of the extra alerts needed to reach Catch more, only about 1 in ${f.extraOneIn} was, and each one means contacting a real person.`],
+      setting: ["How I'd choose a setting", () => "I would start with people, not with a metric: how many clients the team can contact well, and what an unnecessary call costs a client. The model can order the list, but the team should decide where to stop."],
+      next: ["What I'd test next", () => "First, whether the results hold in later months, which this data cannot show, and whether they are fair across customer groups. Then, whether an early call really helps clients pay, because that is the goal."],
+      note: "Figures from LightGBM validation results.",
     },
     es: {
       title: "Lo que aprendí al construir este modelo",
-      right: ["Encontrar a los clientes adecuados", f => `Revisar el 10% de mayor riesgo identificó ${f.lift} veces los impagos de una selección al azar.`],
-      cost: ["El coste de las falsas alarmas", f => `Pasar de Equilibrado a Detectar más identificó ${f.found} impagos adicionales por cada 100 clientes, pero generó ${f.alarms} falsas alarmas más.`],
-      judgment: ["Dónde importa el criterio humano", () => "El ajuste adecuado depende de la capacidad del equipo de revisión y de las consecuencias de una alerta innecesaria."],
-      productionTitle: "Qué haría de otra forma en producción",
-      production: "Antes de elegir un umbral de alerta, trabajaría con el equipo que revisa los casos para entender su capacidad y el coste de las alertas innecesarias. También evaluaría la equidad entre grupos de clientes y vigilaría cómo cambian las predicciones con el tiempo.",
+      first: ["A quién revisar primero", f => `El orden es más preciso al principio. Entre el ${f.narrow}% de clientes con mayor riesgo estimado, el ${f.narrowRight}% no pagó. Si se amplía la revisión al ${f.wide}%, baja al ${f.wideRight}%, así que siempre empezaría por arriba.`],
+      cost: ["El coste de detectar más", f => `Las primeras alertas valieron mucho más que las últimas. En Equilibrado acertó cerca de 1 de cada ${f.balancedOneIn}. De las alertas extra para llegar a Detectar más, solo cerca de 1 de cada ${f.extraOneIn}, y cada una supone contactar a una persona.`],
+      setting: ["Cómo elegiría un ajuste", () => "Empezaría por las personas, no por una métrica: a cuántos clientes puede atender bien el equipo y qué le cuesta a un cliente una llamada innecesaria. El modelo puede ordenar la lista, pero el equipo debe decidir dónde parar."],
+      next: ["Qué probaría después", () => "Primero, si los resultados se mantienen en meses posteriores, algo que estos datos no pueden mostrar, y si son justos entre grupos de clientes. Después, si una llamada temprana ayuda de verdad a pagar, que es el objetivo."],
+      note: "Cifras de los resultados de validación de LightGBM.",
     },
   };
+  const NARROW = 0.05;
+  const WIDE = 0.3;
   let figures = null;
   let request = null;
 
   function render() {
-    const spanish = document.documentElement.lang === "es";
-    const text = copy[spanish ? "es" : "en"];
+    const text = copy[document.documentElement.lang === "es" ? "es" : "en"];
     const set = (selector, value) => { const element = document.querySelector(selector); if (element) element.textContent = value; };
     set("#uci-reflection-title", text.title);
-    set("#uci-production-title", text.productionTitle);
-    set("#uci-production-text", text.production);
-    const shown = figures && {...figures, lift: figures.lift.toLocaleString(spanish ? "es-ES" : "en-US", {minimumFractionDigits: 1, maximumFractionDigits: 1})};
-    ["right", "cost", "judgment"].forEach(name => {
+    ["first", "cost", "setting", "next"].forEach(name => {
       const [title, body] = text[name];
       set(`[data-lesson="${name}"] h3`, title);
-      // Without evidence there is no figure to state.
-      set(`[data-lesson="${name}"] p`, shown || name === "judgment" ? body(shown) : "—");
+      if (figures || !body.length) set(`[data-lesson="${name}"] p`, body(figures));
     });
+    set("#uci-reflection-note", text.note);
+    // Without evidence there are no findings to state.
+    document.querySelectorAll("[data-findings]").forEach(element => { element.hidden = !figures; });
   }
+
+  /* How many alerts it takes to be right once. */
+  const oneIn = ({found, alarms}) => Math.round((found + alarms) / found);
 
   function load() {
     if (figures || request) return;
-    request = Promise.all([CopRuntime.api("/api/policy-capacity?capacity=0.10"), CopRuntime.api("/api/threshold-sweep?model=lightgbm")])
-      .then(([policy, sweep]) => {
-        const counts = CopUciClientGroups.scenarioCounts(sweep);
+    const policy = capacity => CopRuntime.api(`/api/policy-capacity?capacity=${capacity.toFixed(2)}`)
+      .then(data => data.models.find(item => item.model === "lightgbm"));
+    request = Promise.all([policy(NARROW), policy(WIDE), CopRuntime.api("/api/threshold-sweep?model=lightgbm")])
+      .then(([narrow, wide, sweep]) => {
+        const {catch: more, balanced} = CopUciClientGroups.scenarioRows(sweep);
+        const percent = value => Math.round(Number(value) * 100);
         figures = {
-          lift: Number(policy.models.find(item => item.model === "lightgbm").lift),
-          found: counts.catch.identified - counts.balanced.identified,
-          alarms: counts.catch.falseAlarm - counts.balanced.falseAlarm,
+          narrow: percent(narrow.capacity), narrowRight: percent(narrow.precision_at_capacity),
+          wide: percent(wide.capacity), wideRight: percent(wide.precision_at_capacity),
+          balancedOneIn: oneIn({found: balanced.true_positives, alarms: balanced.false_positives}),
+          extraOneIn: oneIn({found: more.true_positives - balanced.true_positives, alarms: more.false_positives - balanced.false_positives}),
         };
       })
       .catch(error => console.error("Could not load the UCI reflection figures", error))

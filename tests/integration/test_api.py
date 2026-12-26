@@ -151,7 +151,7 @@ def test_health_and_static_frontend() -> None:
     assert "How to read the trade-off" in frontend.text
     assert 'id="home-policy-feasibility"' in frontend.text
     assert "assets/home/controller.js?v=home-8" in frontend.text
-    assert 'href="assets/styles.css?v=design-system-15"' in frontend.text
+    assert 'href="assets/styles.css?v=design-system-16"' in frontend.text
     assert 'class="model-contract-flow"' in frontend.text
     assert "TARGET probability" in frontend.text
     assert 'id="roc-chart" class="chart uci-chart chart-wide"' in frontend.text
@@ -277,7 +277,7 @@ def test_health_and_static_frontend() -> None:
         in home_academic.text
     )
     assert "assets/app.js?v=frontend-modular-5" in frontend.text
-    assert 'href="assets/styles.css?v=design-system-15"' in frontend.text
+    assert 'href="assets/styles.css?v=design-system-16"' in frontend.text
     assert "data-home-view-jump" in home_eda.text
     assert "Seven questions, one visual journey" not in frontend.text
     language_script = request("GET", "/assets/language.js?v=toggle-3")
@@ -708,7 +708,7 @@ def test_site_header_links_every_story_section() -> None:
 
 
 def test_stylesheet_uses_design_tokens() -> None:
-    css = request("GET", "/assets/styles.css?v=design-system-15").text
+    css = request("GET", "/assets/styles.css?v=design-system-16").text
     root, rules = css.split("\n}\n", 1)
     for token in (
         "--color-primary:",
@@ -891,7 +891,7 @@ def test_demo_intro_has_a_live_current_scenario_panel() -> None:
         "row.defaults_found" in script and "renderModelComparison(row, model)" in script
     )
     assert 'id="home-demo-model-spread"' in page
-    css = request("GET", "/assets/styles.css?v=design-system-15").text
+    css = request("GET", "/assets/styles.css?v=design-system-16").text
     assert "transition:transform 400ms ease" in css
 
 
@@ -1039,10 +1039,10 @@ def test_uci_client_groups_replace_the_alert_line() -> None:
     assert start < page.index('id="uci-deep-dive"')
     assert "What happens when we flag more clients?" in section
     assert "<aside" not in section and "perfect setting" not in page
-    assert "assets/uci/client-groups.js?v=uci-2" in page
+    assert "assets/uci/client-groups.js?v=uci-3" in page
     assert request("GET", "/assets/uci/alert-line.js").status_code == 404
 
-    script = request("GET", "/assets/uci/client-groups.js?v=uci-2").text
+    script = request("GET", "/assets/uci/client-groups.js?v=uci-3").text
     assert "/api/threshold-sweep?model=lightgbm" in script
     copy = script[script.index("const copy = {") : script.index("// ---------- Counts")]
     for text in ("Catch more", "Be selective", "Detectar más", "Ser selectivo"):
@@ -1068,10 +1068,12 @@ def test_uci_client_groups_replace_the_alert_line() -> None:
 
 
 def test_uci_client_groups_demonstration_is_motion_aware() -> None:
-    script = request("GET", "/assets/uci/client-groups.js?v=uci-2").text
+    script = request("GET", "/assets/uci/client-groups.js?v=uci-3").text
     order = '["balanced", "catch", "selective", "balanced"]'
     assert f"const DEMONSTRATION = {order};" in script
     assert "const SCENARIO_SECONDS = 4;" in script
+    # The spoken total uses the final counts, not the number still animating.
+    assert "${counts.identified + counts.falseAlarm} ${text.flagged}" in script
     seconds = re.search(r"const CHANGE_SECONDS = ([0-9.]+);", script)
     assert seconds and 0.6 <= float(seconds.group(1)) <= 0.9
     for feature in (
@@ -1101,19 +1103,37 @@ def test_uci_hero_compares_random_and_model_selection() -> None:
     )
 
 
+LESSONS = ("first", "cost", "setting", "next")
+
+
 def test_uci_reflection_sits_between_the_animation_and_the_deep_dive() -> None:
     page = request("GET", "/?dataset=uci").text
     decision = page.index('id="uci-decision"')
     reflection = page.index('id="uci-reflection"')
     assert decision < reflection < page.index('id="uci-deep-dive"')
-    script = request("GET", "/assets/uci/reflection.js?v=uci-1").text
+    script = request("GET", "/assets/uci/reflection.js?v=uci-2").text
+    order = [page.index(f'data-lesson="{name}"') for name in LESSONS]
+    assert order == sorted(order)
     for text in (
         "What I learned from building this model",
-        "What I would do differently in production",
+        "What I'd test next",
         "Lo que aprendí al construir este modelo",
-        "Qué haría de otra forma en producción",
+        "Qué probaría después",
+        "Figures from LightGBM validation results.",
     ):
         assert text in script
-    # Figures are calculated from the evidence, not typed in.
-    assert "scenarioCounts(sweep)" in script
-    assert not re.search(r"\b(3\.1|35)\b", script)
+
+    # Findings are calculated in the page; these are the values they show.
+    def right(capacity: str) -> int:
+        policy = request("GET", f"/api/policy-capacity?capacity={capacity}").json()
+        row = next(item for item in policy["models"] if item["model"] == "lightgbm")
+        return int(round(row["precision_at_capacity"] * 100))
+
+    assert (right("0.05"), right("0.30")) == (74, 47)
+    sweep = request("GET", "/api/threshold-sweep?model=lightgbm").json()
+    more = next(row for row in sweep["points"] if row["threshold"] == 0.1)
+    best = sweep["best_f1"]
+    found = more["true_positives"] - best["true_positives"]
+    alarms = more["false_positives"] - best["false_positives"]
+    assert round((found + alarms) / found) == 6
+    assert not re.search(r"\b(74|47)\b", script)

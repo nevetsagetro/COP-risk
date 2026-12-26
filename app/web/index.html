@@ -8,7 +8,7 @@
     <meta name="theme-color" content="#0f172a" />
     <link rel="icon" href="assets/favicon.svg?v=brand-2" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=brand-2" />
-    <link rel="stylesheet" href="assets/styles.css?v=design-system-15" />
+    <link rel="stylesheet" href="assets/styles.css?v=design-system-16" />
     <script src="assets/plotly.min.js?v=english-1"></script>
     <script src="assets/core/runtime.js?v=core-3"></script>
     <script src="assets/core/presentation.js?v=core-6"></script>
@@ -19,8 +19,8 @@
     <script src="assets/shared/model-lab.js?v=shared-5"></script>
     <script src="assets/uci/controller.js?v=uci-7"></script>
     <script src="assets/uci/overview.js?v=uci-2"></script>
-    <script src="assets/uci/client-groups.js?v=uci-2"></script>
-    <script src="assets/uci/reflection.js?v=uci-1"></script>
+    <script src="assets/uci/client-groups.js?v=uci-3"></script>
+    <script src="assets/uci/reflection.js?v=uci-2"></script>
     <script src="assets/shared/icons.js?v=icons-3"></script>
     <script src="assets/shared/components.js?v=shared-2"></script>
     <script src="assets/shared/review-impact.js?v=shared-4"></script>
@@ -381,13 +381,15 @@
       </section>
       <section class="uci-reflection" id="uci-reflection" aria-labelledby="uci-reflection-title">
         <h2 id="uci-reflection-title">What I learned from building this model</h2>
-        <div class="uci-lessons">
-          <div data-lesson="right"><h3>Finding the right clients</h3><p></p></div>
-          <div data-lesson="cost"><h3>The cost of false alarms</h3><p></p></div>
-          <div data-lesson="judgment"><h3>Where human judgment matters</h3><p>The appropriate setting depends on the review team's capacity and the consequences of an unnecessary alert.</p></div>
+        <div class="uci-lessons" data-findings hidden>
+          <div data-lesson="first"><h3>Who to review first</h3><p></p></div>
+          <div data-lesson="cost"><h3>The cost of catching more</h3><p></p></div>
         </div>
-        <h3 id="uci-production-title">What I would do differently in production</h3>
-        <p id="uci-production-text">Before choosing an alert threshold, I would work with the team responsible for reviewing cases to understand their capacity and the cost of unnecessary alerts. I would also evaluate fairness across customer groups and monitor how predictions change over time.</p>
+        <div class="uci-lessons">
+          <div data-lesson="setting"><h3>How I'd choose a setting</h3><p>I would start with people, not with a metric: how many clients the team can contact well, and what an unnecessary call costs a client. The model can order the list, but the team should decide where to stop.</p></div>
+          <div data-lesson="next"><h3>What I'd test next</h3><p>First, whether the results hold in later months, which this data cannot show, and whether they are fair across customer groups. Then, whether an early call really helps clients pay, because that is the goal.</p></div>
+        </div>
+        <p class="cg-note" id="uci-reflection-note" data-findings hidden>Figures from LightGBM validation results.</p>
       </section>
       <details class="home-deep-dive" id="uci-deep-dive">
         <summary><span class="eyebrow">FOR ML REVIEWERS</span><b class="with-icon"><span class="icon-slot" data-icon="code-xml" data-icon-size="22"></span><span class="deep-dive-title">Technical deep dive</span></b><small>Metrics, model search, ROC curve, probabilities, calibration, alert thresholds and review capacity</small></summary>

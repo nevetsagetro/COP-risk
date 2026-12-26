@@ -78,9 +78,14 @@
     return {identified, falseAlarm, missed, leftAlone};
   }
 
-  function scenarioCounts(sweep) {
+  /* The sweep row behind each scenario. */
+  function scenarioRows(sweep) {
     const at = threshold => sweep.points.reduce((best, row) => Math.abs(row.threshold - threshold) < Math.abs(best.threshold - threshold) ? row : best);
-    const counts = {catch: perHundred(at(0.1)), balanced: perHundred(sweep.best_f1), selective: perHundred(at(0.5))};
+    return {catch: at(0.1), balanced: sweep.best_f1, selective: at(0.5)};
+  }
+
+  function scenarioCounts(sweep) {
+    const counts = Object.fromEntries(Object.entries(scenarioRows(sweep)).map(([name, row]) => [name, perHundred(row)]));
     const totals = new Set(Object.values(counts).map(c => c.identified + c.missed));
     if (totals.size !== 1) throw new Error("The saved scenarios do not describe the same 100 clients");
     return counts;
@@ -173,7 +178,7 @@
       const text = language();
       const counts = this.counts[scenario];
       const sentence = name => `${text.groups[name]}: ${counts[name]} ${text.counts[name](this.totals[name])}.`;
-      this.find(".cg-status").textContent = `${this.find(".cg-flagged").textContent}. ${sentence("identified")} ${sentence("falseAlarm")} ${this.find(".cg-takeaway").textContent}`;
+      this.find(".cg-status").textContent = `${counts.identified + counts.falseAlarm} ${text.flagged}. ${sentence("identified")} ${sentence("falseAlarm")} ${this.find(".cg-takeaway").textContent}`;
     }
 
     // ---------- Demonstration ----------
@@ -291,5 +296,5 @@
 
   document.addEventListener("cop-dataset-change", event => { if (event.detail === "tab-uci") load(); });
   document.addEventListener("cop-language-change", applyPageCopy);
-  window.CopUciClientGroups = Object.freeze({scenarioCounts});
+  window.CopUciClientGroups = Object.freeze({scenarioRows});
 })();
