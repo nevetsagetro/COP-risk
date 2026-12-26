@@ -1299,8 +1299,8 @@ footer p { margin:0; max-width:none; }
   .cg-choice { padding:var(--space-1); }
   .cg-takeaway { min-height:6em; }
 }
-/* High contrast modes drop backgrounds, which are the whole picture here. */
 @media (max-width: 330px) { .cg-choice { padding:var(--space-1) 1px; } }
+/* High contrast modes drop backgrounds, which are the whole picture here. */
 @media (forced-colors: active) { .cg-dots i, .cg-choice[aria-pressed="true"] { forced-color-adjust:none; } }
 @media (prefers-reduced-motion: reduce) { .cg-dots i, .cg-choice { transition:none; } }
 

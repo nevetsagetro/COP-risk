@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-- Estado: activo.
+- Estado: completado.
 - Fecha inicial: 2026-12-26.
 - Última actualización: 2026-12-26.
 - Responsable: `coordinator`.
@@ -63,7 +63,7 @@ as imaginary.
 ## Registro de progreso
 
 - 2026-12-26 — Implementation, tests and browser checks: completado.
-- Independent review and closure: pendiente.
+- 2026-12-26 — Independent review (two passes), fixes and closure: completado.
 
 ## Hallazgos inesperados
 
@@ -81,7 +81,13 @@ as imaginary.
 
 ## Resultados y retrospectiva
 
-Pending the independent review.
+- `ruff`, `mypy` and the full `pytest` suite (254 tests) pass. Home Credit
+  renders pixel-identical to `origin/main` in English at 1280 and 390 px.
+- The independent review ended with "ready to close" on its second pass. Its
+  medium finding and all but one low finding are fixed:
+  `docs/reviews/0055-uci-case-study-review.md`.
+- Remaining risks: no test runs the JavaScript, and after a failed load the
+  page must be reloaded to retry.
 
 ## Version-control allowlist
 
