@@ -1101,19 +1101,36 @@ def test_uci_hero_compares_random_and_model_selection() -> None:
     )
 
 
+LESSONS = ("first", "cost", "setting", "next")
+
+
 def test_uci_reflection_sits_between_the_animation_and_the_deep_dive() -> None:
     page = request("GET", "/?dataset=uci").text
     decision = page.index('id="uci-decision"')
     reflection = page.index('id="uci-reflection"')
     assert decision < reflection < page.index('id="uci-deep-dive"')
     script = request("GET", "/assets/uci/reflection.js?v=uci-1").text
+    order = [page.index(f'data-lesson="{name}"') for name in LESSONS]
+    assert order == sorted(order)
     for text in (
         "What I learned from building this model",
-        "What I would do differently in production",
+        "What I'd test next",
         "Lo que aprendí al construir este modelo",
-        "Qué haría de otra forma en producción",
+        "Qué probaría después",
     ):
         assert text in script
-    # Figures are calculated from the evidence, not typed in.
-    assert "scenarioCounts(sweep)" in script
-    assert not re.search(r"\b(3\.1|35)\b", script)
+
+    # Findings are calculated in the page; these are the values they show.
+    def right(capacity: str) -> int:
+        policy = request("GET", f"/api/policy-capacity?capacity={capacity}").json()
+        row = next(item for item in policy["models"] if item["model"] == "lightgbm")
+        return round(row["precision_at_capacity"] * 100)
+
+    assert (right("0.05"), right("0.30")) == (74, 47)
+    sweep = request("GET", "/api/threshold-sweep?model=lightgbm").json()
+    more = next(row for row in sweep["points"] if row["threshold"] == 0.1)
+    best = sweep["best_f1"]
+    found = more["true_positives"] - best["true_positives"]
+    alarms = more["false_positives"] - best["false_positives"]
+    assert round((found + alarms) / found) == 6
+    assert not re.search(r"\b(74|47)\b", script)

@@ -35,7 +35,7 @@ technical deep dive, evidence files, models and dependencies.
 ## Decisiones
 
 - Aceptadas aplicables: committed aggregates only (ADR-0035).
-- Pendientes: none are resolved here. The production paragraph states intent;
+- Pendientes: none are resolved here. "What I'd test next" states intent;
   no fairness evaluation or monitoring is claimed.
 - Propuestas: none.
 
@@ -49,7 +49,8 @@ as imaginary.
 
 1. Top section: two columns (55/45) with the random and model comparison.
 2. Animation: business context, dot guide and a live total of flagged clients.
-3. Reflection: three unboxed columns and one paragraph on production.
+3. Reflection: two rows of two unboxed blocks, findings first and judgment
+   second, separated by one line.
 4. Spacing, tests, gates, independent read-only review and closure.
 
 ## Validación y criterios de aceptación
@@ -73,8 +74,10 @@ as imaginary.
 
 - 2026-12-26: identified clients are green in the comparison too, so green
   means the same thing across the page.
-- 2026-12-26: the reflection keeps both the three columns and the production
-  paragraph.
+- 2026-12-26: at the owner's request the reflection became a two by two layout.
+  Its two findings are new to the page: 74% of the riskiest 5% missed a payment
+  against 47% of the riskiest 30%, and about 1 in 6 of the extra alerts in
+  Catch more was right, against 1 in 2 at Balanced.
 
 ## Resultados y retrospectiva
 

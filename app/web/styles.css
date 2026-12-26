@@ -1322,11 +1322,13 @@ footer p { margin:0; max-width:none; }
 .uci-reflection { margin:var(--space-12) 0; padding:0 var(--space-8); }
 .uci-reflection h2 { margin-bottom:var(--space-6); }
 .uci-reflection p { margin:0; max-width:var(--measure); color:var(--color-text-secondary); }
-.uci-lessons { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-8) var(--space-12); margin-bottom:var(--space-8); }
+.uci-lessons { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-6) var(--space-16); }
+.uci-lessons + .uci-lessons { margin-top:var(--space-8); padding-top:var(--space-8); border-top:1px solid var(--color-border); }
 @media (max-width: 960px) {
   .uci-hero-grid { grid-template-columns:minmax(0,1fr); gap:var(--space-8); }
   .uci-compare { max-width:520px; }
-  .uci-lessons { grid-template-columns:minmax(0,1fr); gap:var(--space-6); }
+  .uci-lessons { grid-template-columns:minmax(0,1fr); }
+  .uci-lessons + .uci-lessons { margin-top:var(--space-6); padding-top:var(--space-6); }
 }
 @media (max-width: 860px) { .uci-reflection { margin:var(--space-8) 0; padding:0 var(--space-5); } }
 @media (forced-colors: active) { .uci-compare-dots i { forced-color-adjust:none; } }
