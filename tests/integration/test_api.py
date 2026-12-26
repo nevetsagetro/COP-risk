@@ -68,10 +68,9 @@ def test_health_and_static_frontend() -> None:
         "Can the supplied application be associated with the source target?"
         in frontend.text
     )
-    assert "Average precision (AP)" in frontend.text
+    assert "Average precision" in frontend.text
     assert "Brier score" in frontend.text
     assert 'id="probability-chart-comparison"' in frontend.text
-    assert "Logistic Regression vs LightGBM" in frontend.text
     # The live what-if predictor is not part of the public page (ExecPlan 0052).
     assert 'id="prediction-form"' not in frontend.text
     assert "Edit the 19 academic variables" not in frontend.text
@@ -80,7 +79,7 @@ def test_health_and_static_frontend() -> None:
     assert 'id="home-policy-cost-chart"' in frontend.text
     assert "Precision@capacity" in frontend.text
     assert 'id="calibration-panel"' in frontend.text
-    assert "Perfect calibration" in frontend.text
+    assert "Can the probabilities be trusted?" in frontend.text
     assert 'id="language-toggle"' in frontend.text
     assert 'id="model-lab-panel"' in frontend.text
     assert 'id="home-credit-panel"' in frontend.text
@@ -132,8 +131,7 @@ def test_health_and_static_frontend() -> None:
     assert 'id="tab-uci"' in frontend.text
     assert "static benchmark" in frontend.text
     assert "Home Credit Default Risk" in frontend.text
-    assert 'id="run-model-lab"' in frontend.text
-    assert "Which trial performed best?" in frontend.text
+    assert "See all 12 trials" in frontend.text
     assert 'id="journey-panel"' in frontend.text
     assert "From dataset to final model decision" in frontend.text
     assert "assets/app.js?v=frontend-modular-5" in frontend.text
@@ -141,17 +139,17 @@ def test_health_and_static_frontend() -> None:
     assert "assets/core/chart-lifecycle.js?v=core-5" in frontend.text
     assert "assets/home/chart-lifecycle.js?v=home-3" in frontend.text
     assert "assets/uci/chart-lifecycle.js?v=uci-3" in frontend.text
-    assert "assets/core/presentation.js?v=core-6" in frontend.text
-    assert "assets/core/runtime.js?v=core-3" in frontend.text
-    assert "assets/shared/model-lab.js?v=shared-5" in frontend.text
-    assert "assets/uci/controller.js?v=uci-7" in frontend.text
+    assert "assets/core/presentation.js?v=core-7" in frontend.text
+    assert "assets/core/runtime.js?v=core-4" in frontend.text
+    assert "assets/shared/model-lab.js?v=shared-6" in frontend.text
+    assert "assets/uci/controller.js?v=uci-8" in frontend.text
     assert "assets/home/overview.js?v=home-2" in frontend.text
     assert "assets/home/eda.js?v=home-4" in frontend.text
     assert "assets/home/academic.js?v=home-26" in frontend.text
     assert "How to read the trade-off" in frontend.text
     assert 'id="home-policy-feasibility"' in frontend.text
     assert "assets/home/controller.js?v=home-8" in frontend.text
-    assert 'href="assets/styles.css?v=design-system-16"' in frontend.text
+    assert 'href="assets/styles.css?v=design-system-17"' in frontend.text
     assert 'class="model-contract-flow"' in frontend.text
     assert "TARGET probability" in frontend.text
     assert 'id="roc-chart" class="chart uci-chart chart-wide"' in frontend.text
@@ -162,7 +160,7 @@ def test_health_and_static_frontend() -> None:
     assert 'id="tab-uci" class="dataset-tab-panel"' in frontend.text
     assert 'id="home-iteration-result"' in frontend.text
     assert 'class="lab-conclusion iteration-results"' in frontend.text
-    assert "assets/language.js?v=toggle-14" in frontend.text
+    assert "assets/language.js?v=toggle-15" in frontend.text
     app_script = request("GET", "/assets/app.js?v=model-lab-5")
     assert app_script.status_code == 200
     plotly_layout = request("GET", "/assets/core/plotly-layout.js?v=core-7")
@@ -189,11 +187,11 @@ def test_health_and_static_frontend() -> None:
     runtime = request("GET", "/assets/core/runtime.js?v=core-2")
     assert runtime.status_code == 200
     assert "CopRuntime" in runtime.text
-    model_lab = request("GET", "/assets/shared/model-lab.js?v=shared-5")
+    model_lab = request("GET", "/assets/shared/model-lab.js?v=shared-6")
     assert model_lab.status_code == 200
     assert "CopModelLab" in model_lab.text
     assert 'querySelector("#journey-decision")' not in model_lab.text
-    uci_controller = request("GET", "/assets/uci/controller.js?v=uci-7")
+    uci_controller = request("GET", "/assets/uci/controller.js?v=uci-8")
     assert uci_controller.status_code == 200
     assert "CopUci" in uci_controller.text
     for path, marker in (
@@ -211,16 +209,12 @@ def test_health_and_static_frontend() -> None:
     assert "CopHomeCharts.observe()" in uci_controller.text
     assert "resizeCharts(`#${entry.target.id}`)" not in app_script.text
     assert (
-        'if (target === "tab-uci") { loadUciReference(); resizeUciCharts(); }'
+        'if (target === "tab-uci") { CopUciDeepDive.load(); resizeUciCharts(); }'
         in uci_controller.text
     )
     assert "const resizeUciCharts" in uci_controller.text
     home_eda = request("GET", "/assets/home/eda.js?v=home-4")
     assert "function loadHomeEda()" in home_eda.text
-    assert (
-        "status.textContent = `UCI evidence unavailable: ${error.message}`"
-        in uci_controller.text
-    )
     assert 'api("/api/home-credit/eda")' in home_eda.text
     assert 'window.location.hash==="#home-eda-panel"' in home_eda.text
     mechanics = request("GET", "/assets/home/mechanics.js?v=home-2")
@@ -277,7 +271,7 @@ def test_health_and_static_frontend() -> None:
         in home_academic.text
     )
     assert "assets/app.js?v=frontend-modular-5" in frontend.text
-    assert 'href="assets/styles.css?v=design-system-16"' in frontend.text
+    assert 'href="assets/styles.css?v=design-system-17"' in frontend.text
     assert "data-home-view-jump" in home_eda.text
     assert "Seven questions, one visual journey" not in frontend.text
     language_script = request("GET", "/assets/language.js?v=toggle-3")
@@ -361,7 +355,9 @@ def test_read_only_analytical_endpoints_keep_test_closed() -> None:
 
     lab = request("GET", "/api/model-lab")
     assert lab.status_code == 200
-    assert lab.json()["test_status"] == "unopened"
+    # The report predates the final test; the claim decides the current status.
+    assert lab.json()["test_status"] == "consumed"
+    assert lab.json()["artifact_test_status"] == "unopened"
     assert set(lab.json()["models"]) == {"logistic_regression", "lightgbm", "knn"}
 
     home_credit = request("GET", "/api/home-credit")
@@ -685,7 +681,7 @@ def test_home_page_leads_with_journey_and_collapses_the_deep_dive() -> None:
     assert "CopHomeDemo.useCurrentPolicy(academic)" in controller
     demo_script = request("GET", "/assets/home/demo.js?v=home-7").text
     assert "v6_tuning_improvement?.decision_quality?.models" in demo_script
-    language = request("GET", "/assets/language.js?v=toggle-14").text
+    language = request("GET", "/assets/language.js?v=toggle-15").text
     assert "closed by default" not in language
 
 
@@ -703,12 +699,12 @@ def test_site_header_links_every_story_section() -> None:
     controller = request("GET", "/assets/home/controller.js?v=home-8").text
     assert "function revealTarget(target)" in controller
     assert "function setupSiteNav()" in controller
-    language = request("GET", "/assets/language.js?v=toggle-14").text
+    language = request("GET", "/assets/language.js?v=toggle-15").text
     assert '"Rendimiento del modelo"' in language
 
 
 def test_stylesheet_uses_design_tokens() -> None:
-    css = request("GET", "/assets/styles.css?v=design-system-16").text
+    css = request("GET", "/assets/styles.css?v=design-system-17").text
     root, rules = css.split("\n}\n", 1)
     for token in (
         "--color-primary:",
@@ -757,7 +753,7 @@ def test_hero_has_animation_kpis_and_impact_panel() -> None:
     impact = request("GET", "/assets/shared/review-impact.js?v=shared-4").text
     # The panel belongs to Home Credit; UCI reads its own figures.
     assert "CopRuntime.api" not in impact
-    uci = request("GET", "/assets/uci/controller.js?v=uci-7").text
+    uci = request("GET", "/assets/uci/controller.js?v=uci-8").text
     assert 'new CustomEvent("cop-dataset-change"' in uci
 
 
@@ -891,7 +887,7 @@ def test_demo_intro_has_a_live_current_scenario_panel() -> None:
         "row.defaults_found" in script and "renderModelComparison(row, model)" in script
     )
     assert 'id="home-demo-model-spread"' in page
-    css = request("GET", "/assets/styles.css?v=design-system-16").text
+    css = request("GET", "/assets/styles.css?v=design-system-17").text
     assert "transition:transform 400ms ease" in css
 
 
@@ -951,7 +947,7 @@ def test_footer_credits_the_author() -> None:
     assert 'class="footer-credit"' in footer
     assert 'href="https://github.com/nevetsagetro"' in footer
     assert "NevetsAgetro" in footer
-    language = request("GET", "/assets/language.js?v=toggle-14").text
+    language = request("GET", "/assets/language.js?v=toggle-15").text
     assert 'footerCredit: "Hecho con"' in language
 
 
@@ -973,16 +969,17 @@ def test_uci_has_its_own_top_section() -> None:
     overview = request("GET", "/assets/uci/overview.js?v=uci-2").text
     assert "/api/policy-capacity?capacity=0.10" in overview
     assert "text.unavailable" in overview
-    language = request("GET", "/assets/language.js?v=toggle-14").text
+    language = request("GET", "/assets/language.js?v=toggle-15").text
     assert "¿Qué clientes podrían no pagar su tarjeta el mes que viene?" in language
 
 
 def test_uci_technical_panels_are_in_a_collapsed_deep_dive() -> None:
     page = request("GET", "/?dataset=uci").text
     start = page.index('<details class="home-deep-dive" id="uci-deep-dive">')
-    deep_dive = page[start : page.index("</details>", start)]
+    deep_dive = page[start : page.index("<footer", start)]
     for panel in (
         "metrics",
+        "methods",
         "model-lab",
         "roc",
         "probability",
@@ -994,9 +991,10 @@ def test_uci_technical_panels_are_in_a_collapsed_deep_dive() -> None:
 
 
 def test_uci_header_links_and_threshold_buttons() -> None:
-    controller = request("GET", "/assets/uci/controller.js?v=uci-7").text
-    for anchor in ("#uci-overview", "#metrics-panel", "#model-lab-panel"):
+    controller = request("GET", "/assets/uci/controller.js?v=uci-8").text
+    for anchor in ("#uci-overview", "#metrics-panel", "#methods-panel"):
         assert f'"{anchor}"' in controller
+    controller = request("GET", "/assets/uci/deep-dive.js?v=uci-1").text
     # Named positions: "more selective" must still raise a useful number of alerts.
     assert "low: 0.1, balanced: Number(" in controller and "high: 0.5}" in controller
     points = request("GET", "/api/threshold-sweep?model=lightgbm").json()["points"]
@@ -1137,3 +1135,72 @@ def test_uci_reflection_sits_between_the_animation_and_the_deep_dive() -> None:
     alarms = more["false_positives"] - best["false_positives"]
     assert round((found + alarms) / found) == 6
     assert not re.search(r"\b(74|47)\b", script)
+
+
+def test_uci_metrics_include_test_reference_and_model_gap() -> None:
+    metrics = request("GET", "/api/metrics").json()
+    final_test = metrics["final_test"]
+    assert final_test["test_status"] == "consumed"
+    assert "opened more than once" in final_test["note"]
+    page = request("GET", "/?dataset=uci").text
+    assert "tests used once" not in page
+    models = {"lightgbm", "logistic_regression"}
+    assert {row["model"] for row in final_test["models"]} == models
+    lightgbm = next(row for row in final_test["models"] if row["model"] == "lightgbm")
+    assert round(lightgbm["roc_auc"], 3) == 0.787
+
+    prevalence = metrics["no_skill"]["average_precision"]
+    assert round(prevalence, 4) == 0.2211
+    assert metrics["no_skill"]["brier_score"] == prevalence * (1 - prevalence)
+
+    gap = metrics["model_gap"]
+    scores = {row["model"]: row["average_precision"] for row in metrics["validation"]}
+    expected = scores["lightgbm"] - scores["logistic_regression"]
+    assert abs(gap["delta"] - expected) < 1e-9
+    # "Only slightly ahead" needs a small lead and a range that includes zero.
+    assert gap["delta_ci_95"][0] < 0 < gap["delta_ci_95"][1]
+
+
+def test_uci_precision_is_undefined_without_alerts() -> None:
+    for model in ("lightgbm", "logistic_regression"):
+        sweep = request("GET", f"/api/threshold-sweep?model={model}").json()
+        for row in sweep["points"]:
+            alerts = row["true_positives"] + row["false_positives"]
+            assert (row["precision"] is None) == (alerts == 0)
+
+
+def test_uci_deep_dive_findings_match_the_evidence() -> None:
+    lab = request("GET", "/api/model-lab").json()["models"]["lightgbm"]["selected"]
+    default, chosen = lab["validation_at_0_5"], lab["validation_at_selected_threshold"]
+    base = next(
+        row
+        for row in request("GET", "/api/metrics").json()["validation"]
+        if row["model"] == "lightgbm"
+    )
+    # Moving the alert line gains far more F1 than tuning does.
+    assert chosen["f1"] - default["f1"] > 10 * (default["f1"] - base["f1"]) > 0
+
+    calibration = request("GET", "/api/calibration").json()["models"]
+    points = next(row for row in calibration if row["model"] == "lightgbm")["points"]
+    cases = sum(point["cases"] for point in points)
+    gap = sum(
+        point["cases"]
+        * abs(point["mean_predicted_probability"] - point["observed_default_rate"])
+        for point in points
+    )
+    assert round(gap / cases * 100, 1) == 0.9
+    assert points[-1]["cases"] < 10  # "The highest band has very few clients."
+
+
+def test_uci_deep_dive_copy_is_complete_in_spanish() -> None:
+    page = request("GET", "/?dataset=uci").text
+    copy = request("GET", "/assets/uci/deep-dive-copy.js?v=uci-1").text
+    spanish = copy[copy.index("const es = {") : copy.index("const sentences")]
+    keys = set(re.findall(r'data-dd(?:-label)?="(\w+)"', page))
+    assert len(keys) > 40
+    missing = {key for key in keys if not re.search(rf"\b{key}: ", spanish)}
+    assert missing == set()
+    # Results are calculated in the browser, never written in the copy.
+    script = request("GET", "/assets/uci/deep-dive.js?v=uci-1").text
+    for figure in ("0.784", "0.787", "69.1", "69.8", "55.0%", "0.172"):
+        assert figure not in copy and figure not in script

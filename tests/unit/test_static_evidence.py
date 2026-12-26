@@ -39,6 +39,7 @@ DATASET_STATUS = {
     "overview.json": "uci",
     "calibration.json": "uci",
     "policy-capacity-grid.json": "uci",
+    "model-lab.json": "uci",
     "home-credit.json": "home_credit",
     "home-credit-academic.json": "home_credit",
     "home-credit-eda.json": "home_credit",

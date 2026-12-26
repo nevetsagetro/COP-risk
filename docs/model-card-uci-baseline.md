@@ -81,9 +81,19 @@ se versionan.
 Antes de finalizar se verifican hashes de configuración, manifests, snapshot,
 los tres splits y modelos. Después se crea `finalize-test.claim` de forma
 exclusiva y solo entonces se abre test. La claim consume el test aunque el
-proceso falle: no existe reintento ni sobrescritura. Resultados y predicciones
+proceso falle: no existe reintento ni sobrescritura dentro del mismo run. Resultados y predicciones
 finales se crean también con exclusión y permanecen como artefactos locales no
 versionados.
+
+El test se ha abierto más de una vez, así que no es un holdout intacto:
+
+- 2026-08-02: dos runs del baseline, con la misma configuración de modelos y
+  métricas idénticas. El segundo solo amplió la procedencia de los splits.
+- 2026-10-24: un challenger de LightGBM con features derivadas, evaluado sobre
+  el run ya consumido.
+
+Las métricas de test publicadas son las del baseline, fijado antes de abrirlo,
+y se presentan como comprobación de coherencia.
 
 ```bash
 python3 scripts/train_uci_baseline.py

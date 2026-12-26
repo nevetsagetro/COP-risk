@@ -17,10 +17,12 @@ from sklearn.pipeline import Pipeline  # type: ignore[import-untyped]
 
 from cop.evaluation.calibration import calibration_bins
 from cop.evaluation.policy import capacity_metrics
+from cop.evaluation.uncertainty import validation_uncertainty
 from cop.features.uci import UCI_APPROVED_FEATURES
 from cop.serving.evidence_status import UCI_CLAIM_FILE, TestStatus, final_test_status
 from cop.training.config import BaselineConfig, load_baseline_config
 from cop.training.uci_baseline import (
+    FINAL_RESULTS_FILE,
     MODEL_NAMES,
     load_development_data,
 )
@@ -134,6 +136,45 @@ def load_model_lab_results(config_path: str) -> dict[str, Any]:
     return value
 
 
+def _metric_row(name: str, value: dict[str, Any]) -> dict[str, Any]:
+    keys = (
+        "roc_auc",
+        "average_precision",
+        "precision",
+        "recall",
+        "f1",
+        "brier_score",
+    )
+    return {"model": name, **{key: value[key] for key in keys}}
+
+
+@lru_cache(maxsize=1)
+def _model_gap(config_path: str) -> dict[str, Any]:
+    """Paired bootstrap of the validation gap between the two models."""
+    artifacts = load_academic_artifacts(config_path)
+    predictions = artifacts.validation_predictions
+    report = validation_uncertainty(
+        predictions["target"].to_numpy(),
+        {
+            name: predictions[f"{name}_probability"].to_numpy()
+            for name in ("lightgbm", "logistic_regression")
+        },
+        resamples=1000,
+        capacities=(),
+    )
+    comparison = report["comparisons"][0]
+    return {
+        "left": comparison["left"],
+        "right": comparison["right"],
+        "metric": report["primary_metric"],
+        "delta": comparison["point_delta_left_minus_right"],
+        "delta_ci_95": comparison["paired_delta_ci_95"],
+        "method": report["method"],
+        "resamples": report["resamples"],
+        "seed": report["seed"],
+    }
+
+
 class AcademicService:
     """Application-facing operations over the frozen academic artifacts."""
 
@@ -195,21 +236,22 @@ class AcademicService:
 
     def metrics(self) -> dict[str, Any]:
         artifacts = self.artifacts
-        rows: list[dict[str, Any]] = []
-        for name, value in artifacts.results["models"].items():
-            rows.append(
-                {
-                    "model": name,
-                    "roc_auc": value["roc_auc"],
-                    "average_precision": value["average_precision"],
-                    "precision": value["precision"],
-                    "recall": value["recall"],
-                    "f1": value["f1"],
-                    "brier_score": value["brier_score"],
-                }
-            )
+        rows = [
+            _metric_row(name, value)
+            for name, value in artifacts.results["models"].items()
+        ]
+        prevalence = float(artifacts.validation_target.mean())
         return {
             "validation": rows,
+            "threshold": float(artifacts.results["threshold"]),
+            # What a model without any skill would score on validation.
+            "no_skill": {
+                "roc_auc": 0.5,
+                "average_precision": prevalence,
+                "brier_score": prevalence * (1 - prevalence),
+            },
+            "model_gap": _model_gap(str(self._config_path)),
+            "final_test": self._final_test_metrics(),
             "cross_validation": self._cross_validation_metrics(),
             "explanations": {
                 "precision": "Of all alerts, how many are observed defaults.",
@@ -218,6 +260,27 @@ class AcademicService:
                 "roc_auc": "Ability to rank cases better than random.",
                 "brier_score": "Distance between estimated probabilities and outcomes.",
             },
+        }
+
+    def _final_test_metrics(self) -> dict[str, Any]:
+        """Read the frozen final-test report; never evaluate the test again."""
+        artifacts = self.artifacts
+        path = artifacts.run_directory / FINAL_RESULTS_FILE
+        rows: list[dict[str, Any]] = []
+        if artifacts.test_status == "consumed" and path.is_file():
+            report = json.loads(path.read_text(encoding="utf-8"))
+            if report["run_id"] != artifacts.run_directory.name:
+                raise ValueError("final-test report belongs to another run")
+            rows = [
+                _metric_row(name, value) for name, value in report["models"].items()
+            ]
+        return {
+            "test_status": artifacts.test_status,
+            "models": rows,
+            "note": (
+                "Consistency check. The test set was opened more than once, so it "
+                "is not an untouched holdout."
+            ),
         }
 
     def _cross_validation_metrics(self) -> list[dict[str, Any]]:
@@ -383,6 +446,9 @@ class AcademicService:
         frame = pd.read_csv(self.artifacts.study_directory / "threshold-sweep.csv")
         selected = frame[frame["model"] == model].copy()
         records = selected.to_dict(orient="records")
+        for record in records:
+            if record["true_positives"] + record["false_positives"] == 0:
+                record["precision"] = None  # Undefined without any alert.
         best = selected.loc[selected["f1"].idxmax()].to_dict()
         return {
             "model": model,
@@ -394,8 +460,11 @@ class AcademicService:
         }
 
     def model_lab(self) -> dict[str, Any]:
-        """Return the reproducible tuning report without opening the test."""
-        return load_model_lab_results(str(self._config_path))
+        """Return the tuning report with the test status recorded by the claim."""
+        report = dict(load_model_lab_results(str(self._config_path)))
+        report["artifact_test_status"] = report.get("test_status", "unopened")
+        report["test_status"] = self.final_test_status()
+        return report
 
     def capacity_policy(self, capacity: float = 0.10) -> dict[str, Any]:
         """Compare top-capacity review policies on validation predictions."""
