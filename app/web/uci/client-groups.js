@@ -186,7 +186,6 @@
     advance() {
       this.demo = {index: this.demo.index + 1, elapsed: 0};
       this.show(DEMONSTRATION[this.demo.index], true);
-      if (this.demo.index === DEMONSTRATION.length - 1) this.endDemonstration();
     }
 
     // ---------- Clock ----------
@@ -216,7 +215,10 @@
       }
       if (this.demo) {
         this.demo.elapsed += seconds;
-        if (this.demo.elapsed >= SCENARIO_SECONDS) this.advance();
+        // The last change can still be paused, so the end waits for it.
+        const last = this.demo.index === DEMONSTRATION.length - 1;
+        if (last && !this.change) this.endDemonstration();
+        else if (!last && this.demo.elapsed >= SCENARIO_SECONDS) this.advance();
       }
       this.frameId = null;
       this.sync();

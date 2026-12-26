@@ -1049,6 +1049,18 @@ def test_uci_client_groups_replace_the_alert_line() -> None:
         assert text in copy
     for text in ("Missed a payment", "Paid on time", "No pagaron", "Pagaron a tiempo"):
         assert text in copy
+    for text in (
+        "missed their next payment and ${paid} paid on time.",
+        "alerts correctly identified a missed payment.",
+        "more missed payments than Balanced means",
+        "additional false alarms.",
+        "missed payments go undetected.",
+        "no hicieron su siguiente pago y ${paid} pagaron a tiempo.",
+        "alertas identificaron correctamente un impago.",
+        "falsas alarmas adicionales.",
+        "impagos pasan desapercibidos.",
+    ):
+        assert text in copy
     # Technical terms stay in the deep dive.
     for term in ("threshold", "precision", "recall", "umbral"):
         assert term not in copy.lower()

@@ -1265,19 +1265,19 @@ footer p { margin:0; max-width:none; }
 .cg-group { min-width:0; }
 .cg-group h3 { margin:0; font-size:var(--text-card); font-weight:600; line-height:1.4; }
 .cg-group p { margin:0 0 var(--space-3); color:var(--color-text-secondary); line-height:1.4; }
-.cg-group p b { display:inline-block; min-width:2ch; color:var(--color-text-primary); font-size:var(--text-subsection); font-weight:600; }
+.cg-group p b { color:var(--color-text-primary); font-size:var(--text-subsection); font-weight:600; }
 .cg-dots { display:grid; grid-auto-flow:column; grid-template-rows:repeat(5,auto); grid-template-columns:repeat(16,minmax(0,1fr)); }
 .cg-group[data-group="identified"] .cg-dots { grid-template-columns:repeat(5,minmax(0,1fr)); }
 .cg-dots i { width:68%; aspect-ratio:1; margin:0 0 32%; border-radius:var(--radius-pill); background:var(--color-border-strong); transition:background-color 150ms ease; }
 .cg-group[data-group="identified"] .is-on { background:var(--color-success); }
-.cg-group[data-group="falseAlarm"] .is-on { background:var(--color-data-amber); }
+.cg-group[data-group="falseAlarm"] .is-on { border:1.5px solid var(--color-warning); background:var(--color-data-amber); }
 .cg-takeaway { margin:0; color:var(--color-text-primary); font-size:var(--text-lead); font-weight:500; line-height:1.5; }
 .cg-footer { display:flex; align-items:center; justify-content:space-between; gap:var(--space-4); }
 .cg-note { margin:0; color:var(--color-text-secondary); font-size:var(--text-xs); }
 .cg-controls { display:flex; flex:none; gap:var(--space-1); }
 /* Keeps its space, so nothing moves when the demonstration ends. */
 .cg-controls [hidden] { visibility:hidden; }
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .client-groups { gap:var(--space-5); }
   .cg-groups { grid-template-columns:minmax(0,1fr); gap:var(--space-5); max-width:520px; }
   .cg-dots, .cg-group[data-group="identified"] .cg-dots { grid-auto-flow:row; grid-template-rows:none; grid-template-columns:repeat(13,minmax(0,1fr)); }
@@ -1288,5 +1288,12 @@ footer p { margin:0; max-width:none; }
   .cg-choice { padding:var(--space-1); font-size:var(--text-xs); line-height:1.2; }
   .cg-takeaway { min-height:4.5em; }
 }
-@media (max-width: 360px) { .cg-takeaway { min-height:6em; } }
+@media (max-width: 380px) {
+  .cg-choices { grid-template-columns:repeat(3,auto); gap:var(--space-1); }
+  .cg-group p span { font-size:var(--text-secondary); }
+  .cg-choice { padding:var(--space-1); }
+  .cg-takeaway { min-height:6em; }
+}
+/* High contrast modes drop backgrounds, which are the whole picture here. */
+@media (forced-colors: active) { .cg-dots i, .cg-choice[aria-pressed="true"] { forced-color-adjust:none; } }
 @media (prefers-reduced-motion: reduce) { .cg-dots i, .cg-choice { transition:none; } }

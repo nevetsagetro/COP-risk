@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-- Estado: activo.
+- Estado: completado.
 - Fecha inicial: 2026-12-26.
 - Última actualización: 2026-12-26.
 - Responsable: `coordinator`.
@@ -62,7 +62,7 @@ real credit decisions" stay visible.
 ## Registro de progreso
 
 - 2026-12-26 — Component, tests and browser checks: completado.
-- Independent review and closure: pendiente.
+- 2026-12-26 — Independent review, fixes and closure: completado.
 
 ## Hallazgos inesperados
 
@@ -72,11 +72,17 @@ real credit decisions" stay visible.
 
 - 2026-12-26: lit dots fill each group from the start instead of being
   scattered, so the share can be read at a glance. Dot order has no meaning.
-- 2026-12-26: groups stack below 900 px, where side by side labels wrap.
+- 2026-12-26: groups stack up to 960 px, where side by side labels wrap.
 
 ## Resultados y retrospectiva
 
-Pending the independent review.
+- The section is 649 px tall at 1280 px (before: 1,098) and 766 px at 390 px
+  (before: 1,544).
+- The independent review found no logic defects. Its two medium and six low
+  findings, all visual, accessibility or test details, are fixed:
+  `docs/reviews/0054-uci-client-groups-review.md`.
+- Remaining risk: no test runs the JavaScript, because the repository has no
+  JavaScript test runner. Behaviour was checked in headless Chromium.
 
 ## Version-control allowlist
 
