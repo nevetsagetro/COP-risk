@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Fixed the UCI alert line: resuming from a pause, or two very quick clicks,
+  could leave the counters on the wrong scenario. Also fixed a page jump on
+  very small phones, the dataset opened after a reload, the header highlight
+  for "Methodology", and the picture's accessible name during the intro.
+
 - Rebuilt the UCI view for non-technical readers. It has its own top section
   with figures read from the cached evidence, and header links that stay
   inside the active dataset. The seven technical panels are now in a

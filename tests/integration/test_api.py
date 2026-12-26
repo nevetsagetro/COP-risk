@@ -144,14 +144,14 @@ def test_health_and_static_frontend() -> None:
     assert "assets/core/presentation.js?v=core-6" in frontend.text
     assert "assets/core/runtime.js?v=core-3" in frontend.text
     assert "assets/shared/model-lab.js?v=shared-5" in frontend.text
-    assert "assets/uci/controller.js?v=uci-6" in frontend.text
+    assert "assets/uci/controller.js?v=uci-7" in frontend.text
     assert "assets/home/overview.js?v=home-2" in frontend.text
     assert "assets/home/eda.js?v=home-4" in frontend.text
     assert "assets/home/academic.js?v=home-26" in frontend.text
     assert "How to read the trade-off" in frontend.text
     assert 'id="home-policy-feasibility"' in frontend.text
     assert "assets/home/controller.js?v=home-8" in frontend.text
-    assert 'href="assets/styles.css?v=design-system-12"' in frontend.text
+    assert 'href="assets/styles.css?v=design-system-13"' in frontend.text
     assert 'class="model-contract-flow"' in frontend.text
     assert "TARGET probability" in frontend.text
     assert 'id="roc-chart" class="chart uci-chart chart-wide"' in frontend.text
@@ -193,7 +193,7 @@ def test_health_and_static_frontend() -> None:
     assert model_lab.status_code == 200
     assert "CopModelLab" in model_lab.text
     assert 'querySelector("#journey-decision")' not in model_lab.text
-    uci_controller = request("GET", "/assets/uci/controller.js?v=uci-6")
+    uci_controller = request("GET", "/assets/uci/controller.js?v=uci-7")
     assert uci_controller.status_code == 200
     assert "CopUci" in uci_controller.text
     for path, marker in (
@@ -277,7 +277,7 @@ def test_health_and_static_frontend() -> None:
         in home_academic.text
     )
     assert "assets/app.js?v=frontend-modular-5" in frontend.text
-    assert 'href="assets/styles.css?v=design-system-12"' in frontend.text
+    assert 'href="assets/styles.css?v=design-system-13"' in frontend.text
     assert "data-home-view-jump" in home_eda.text
     assert "Seven questions, one visual journey" not in frontend.text
     language_script = request("GET", "/assets/language.js?v=toggle-3")
@@ -708,7 +708,7 @@ def test_site_header_links_every_story_section() -> None:
 
 
 def test_stylesheet_uses_design_tokens() -> None:
-    css = request("GET", "/assets/styles.css?v=design-system-12").text
+    css = request("GET", "/assets/styles.css?v=design-system-13").text
     root, rules = css.split("\n}\n", 1)
     for token in (
         "--color-primary:",
@@ -757,7 +757,7 @@ def test_hero_has_animation_kpis_and_impact_panel() -> None:
     impact = request("GET", "/assets/shared/review-impact.js?v=shared-4").text
     # The panel belongs to Home Credit; UCI reads its own figures.
     assert "CopRuntime.api" not in impact
-    uci = request("GET", "/assets/uci/controller.js?v=uci-6").text
+    uci = request("GET", "/assets/uci/controller.js?v=uci-7").text
     assert 'new CustomEvent("cop-dataset-change"' in uci
 
 
@@ -891,7 +891,7 @@ def test_demo_intro_has_a_live_current_scenario_panel() -> None:
         "row.defaults_found" in script and "renderModelComparison(row, model)" in script
     )
     assert 'id="home-demo-model-spread"' in page
-    css = request("GET", "/assets/styles.css?v=design-system-12").text
+    css = request("GET", "/assets/styles.css?v=design-system-13").text
     assert "transition:transform 400ms ease" in css
 
 
@@ -994,7 +994,7 @@ def test_uci_technical_panels_are_in_a_collapsed_deep_dive() -> None:
 
 
 def test_uci_header_links_and_threshold_buttons() -> None:
-    controller = request("GET", "/assets/uci/controller.js?v=uci-6").text
+    controller = request("GET", "/assets/uci/controller.js?v=uci-7").text
     for anchor in ("#uci-overview", "#metrics-panel", "#model-lab-panel"):
         assert f'"{anchor}"' in controller
     # Named positions: "more selective" must still raise a useful number of alerts.
@@ -1037,9 +1037,9 @@ def test_uci_alert_line_component_is_served_in_plain_language() -> None:
     decision = page.index('id="uci-decision"')
     assert decision < page.index('id="uci-deep-dive"')
     assert "Why there's no perfect setting" in page
-    assert "assets/uci/alert-line.js?v=uci-1" in page
+    assert "assets/uci/alert-line.js?v=uci-2" in page
 
-    script = request("GET", "/assets/uci/alert-line.js?v=uci-1").text
+    script = request("GET", "/assets/uci/alert-line.js?v=uci-2").text
     assert "/api/threshold-sweep?model=lightgbm" in script
     assert "Math.random" not in script
     copy = script[script.index("const copy = {") : script.index("// ---------- Counts")]
@@ -1051,7 +1051,7 @@ def test_uci_alert_line_component_is_served_in_plain_language() -> None:
 
 
 def test_uci_alert_line_story_is_motion_aware() -> None:
-    script = request("GET", "/assets/uci/alert-line.js?v=uci-1").text
+    script = request("GET", "/assets/uci/alert-line.js?v=uci-2").text
     start = script.index("const DEMONSTRATION = [")
     steps = script[start : script.index("];", start)]
     order = re.findall(r'stage: "(\w+)"(?:, scenario: "(\w+)")?', steps)
@@ -1073,5 +1073,5 @@ def test_uci_alert_line_story_is_motion_aware() -> None:
         assert feature in script
     for text in ("additional false alarms.", "falsas alarmas adicionales."):
         assert text in script
-    css = request("GET", "/assets/styles.css?v=design-system-12").text
+    css = request("GET", "/assets/styles.css?v=design-system-13").text
     assert ".al-delta, .is-shifting .al-dots .is-changing { animation:none; }" in css
